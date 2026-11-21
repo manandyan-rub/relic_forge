@@ -89,7 +89,7 @@
   "autoStop": "Putar otomatis dapat dihentikan kapan saja. Putaran yang berjalan akan diselesaikan.",
   "confirmPurchase": "Konfirmasikan total biaya pembelian untuk memulai bonus.",
   "rulesBoard": "5 gulungan, 5 baris, 20 garis pembayaran tetap. Simbol cocok membayar dari gulungan paling kiri. Semua garis termasuk dalam taruhan.",
-  "rulesWild": "3 Scatter memberi 10 putaran gratis tanpa pemicu ulang. Wild menggantikan simbol pembayaran dan mengembang di seluruh gulungan. Selama putaran gratis, gulungan Wild dan pengalinya menetap. Pengali garis dijumlahkan sekali per gulungan. Garis penuh Wild membayar sebagai Keeper.",
+  "rulesWild": "3 Scatter memberi 10 Putaran Gratis, tanpa pemicu ulang. Wild menggantikan simbol pembayar. Wild meluas ke gulungannya sendiri dan gulungan berikutnya (di gulungan terakhir, gulungan sebelumnya), kecuali gulungan itu sudah Wild. Selama Putaran Gratis, gulungan Wild dan penggandanya tetap di tempat. Pengganda tiap Wild dihitung sekali per garis, walaupun garis melewati kedua gulungannya. Garis yang seluruhnya Wild dibayar seperti Keeper.",
   "rulesBuy": "Standar: 10 Putaran Gratis. Super: Wild meluas yang dijamin pada putaran pertama. Mythic: Wild awal minimal 8× di Bloom atau 20× di Blight. Wild yang dijamin tidak menjamin kemenangan. Konfirmasi terpisah menampilkan biaya penuh.",
   "rulesCap": "Total pembayaran maksimum 5.000× taruhan dasar, termasuk semua putaran gratis. Saat batas tercapai, kemenangan dikreditkan sesuai urutan garis dan fitur berakhir.",
   "rulesWorlds": "Bloom memberi fitur lebih sering dengan hasil lebih kecil. Blight memberi fitur lebih jarang dan rentang pembayaran lebih luas.",
@@ -141,6 +141,6 @@
   "tabFeatures": "Fitur",
   "tabLines": "Garis",
   "valuesAtBet": "Jumlah untuk taruhan {bet}.",
-  "wildCard": "Menggantikan setiap simbol pembayar dan meluas memenuhi gulungannya.",
+  "wildCard": "Menggantikan setiap simbol pembayar dan meluas memenuhi dua gulungan.",
   "scatterCard": "3 Scatter di mana saja memberi 10 Putaran Gratis."
 }

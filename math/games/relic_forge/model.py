@@ -25,10 +25,22 @@ def attach_purchase_cost(book,cost):
         book['events'][0]['purchaseCostMultiplier']=cost
     return book
 
-def evaluate(board, expanded, budget=CAP):
-    """Best LTR match/line; all-Wild pays keeper. Sum participating reel
-    multipliers once (identity 1). Cap credits lines in ascending line order.
+def partner(reel):
+    """A Wild expands across its own reel and the next one (the last reel takes the one before)."""
+    return reel + 1 if reel < 4 else reel - 1
+
+def cover(reel, taken):
+    """Reels a new Wild on `reel` fills: two reels, or only its own when the partner is already Wild."""
+    other = partner(reel)
+    return [reel] if other in taken else sorted((reel, other))
+
+def evaluate(board, expanded, budget=CAP, links=None):
+    """Best LTR match/line; all-Wild pays keeper. `expanded` maps every Wild reel to its
+    multiplier and `links` maps it to the anchor reel of its (double) Wild. A line adds each
+    participating Wild's multiplier once, however many of its reels it crosses (identity 1).
+    Cap credits lines in ascending line order.
     """
+    links = links or {}
     wins = []
     for index, line in enumerate(RULES['lines'], 1):
         cells = [board[r][line[r]] for r in range(5)]
@@ -41,7 +53,8 @@ def evaluate(board, expanded, budget=CAP):
                 count += 1
             if count < 3:
                 continue
-            mult = max(1, sum(expanded.get(r, 0) for r in range(count) if cells[r] == 'wild'))
+            anchors = {links.get(r, r) for r in range(count) if cells[r] == 'wild' and r in expanded}
+            mult = max(1, sum(expanded[a] for a in anchors))
             base = pays[count - 3]
             value = base * mult
             if best is None or value > best['uncappedWin']:
@@ -64,7 +77,7 @@ def generate(mode, seed, scenario=None):
     if purchase:
         settings.update(freeWildChance=purchase['freeWildChance'],multipliers=purchase['multipliers'])
     spin = 0
-    events, sticky = [], {}
+    events, sticky, sticky_links = [], {}, {}
     total = base_win = feature_win = 0
     def emit(kind, **data):
         events.append(dict(index=len(events), type=kind, **data))
@@ -75,33 +88,52 @@ def generate(mode, seed, scenario=None):
             stop = rng.randrange(len(strip))
             board.append([strip[(stop + row) % len(strip)] for row in range(5)])
         expanding = dict(sticky) if free else {}
+        links = dict(sticky_links) if free else {}
         new = []
+        def add(reel, multiplier, row):
+            reels = cover(reel, expanding)
+            for r in reels:
+                expanding[r] = multiplier
+                links[r] = reel
+            new.append(dict(reel=reel, row=row, multiplier=multiplier, reels=reels))
+        def drop(group):
+            for r in group['reels']:
+                expanding.pop(r, None)
+                links.pop(r, None)
+            new.remove(group)
         chance = settings['freeWildChance' if free else 'baseWildChance']
         for reel in range(5):
             if reel not in expanding and rng.random() < chance:
-                expanding[reel] = rng.choice(settings['multipliers'])
-                new.append(dict(reel=reel, row=rng.randrange(5), multiplier=expanding[reel]))
+                add(reel, rng.choice(settings['multipliers']), rng.randrange(5))
         if purchase and free and spin==1 and purchase['startingWildReels']:
             # Pick the guaranteed reel and enhanced value on the server before reveal.
             reel = rng.randrange(5)
             multiplier = rng.choice([m for m in settings['multipliers'] if m>=purchase['minimumStartingMultiplier']])
-            expanding[reel] = multiplier
-            new = [w for w in new if w['reel']!=reel]
-            new.append(dict(reel=reel,row=rng.randrange(5),multiplier=multiplier))
+            # The guaranteed Wild is placed first; the other new Wilds are then re-placed in reel
+            # order, so every Wild's cover follows the same rule the client checks in event order.
+            others = [(w['reel'], w['multiplier'], w['row']) for w in new]
+            for group in list(new):
+                drop(group)
+            add(reel, multiplier, rng.randrange(5))
+            for other, m, row in others:
+                if other not in expanding:
+                    add(other, m, row)
         if force in ('expanding','multiple','cap'):
-            expanding = {1:2} if force == 'expanding' else {1:2,3:3} if force == 'multiple' else {r:max(settings['multipliers']) for r in range(5)}
-            new = [dict(reel=r,row=2,multiplier=m) for r,m in expanding.items()]
+            expanding, links, new = {}, {}, []
+            seeds = [(1,2)] if force == 'expanding' else [(1,2),(3,3)] if force == 'multiple' else [(r,max(settings['multipliers'])) for r in (0,2,4)]
+            for reel, multiplier in seeds:
+                add(reel, multiplier, 2)
             for r in range(5):
                 board[r][2] = 'keeper'
         if force == 'small':
-            expanding, new = {}, []
+            expanding, links, new = {}, {}, []
             for r in range(3):
                 board[r][0] = 'flower'
         if force == 'lines':
-            expanding, new = {}, []
+            expanding, links, new = {}, {}, []
             board = [['guardian'] * 5 for _ in range(5)]
         if force == 'loss':
-            expanding, new = {}, []
+            expanding, links, new = {}, {}, []
             # Keep showcase losses on natural reel strips, with mixed symbols.
             # This forced scenario never changes ordinary outcome sampling.
             for attempt in range(1001):
@@ -113,14 +145,14 @@ def generate(mode, seed, scenario=None):
                 for strip in REELS:
                     stop = rng.randrange(len(strip))
                     board.append([strip[(stop + row) % len(strip)] for row in range(5)])
+        # Sticky reels show fully Wild; each new Wild shows only its seed before expanding.
         for reel in expanding:
             if free and reel in sticky:
                 board[reel] = ['wild'] * 5
-            else:
-                row = next(w['row'] for w in new if w['reel'] == reel)
-                board[reel][row] = 'wild'
+        for w in new:
+            board[w['reel']][w['row']] = 'wild'
         if force == 'bonus':
-            expanding, new = {}, []
+            expanding, links, new = {}, {}, []
             # Remove seed Wilds to avoid an unexpanded special on trigger boards.
             board = [[s if s != 'wild' else 'flower' for s in col] for col in board]
             for r in (0,2,4):
@@ -133,8 +165,10 @@ def generate(mode, seed, scenario=None):
             board[reel] = ['wild'] * 5
         if free:
             sticky.update(expanding)
-            emit('stickyWildState', wilds=[dict(reel=r,multiplier=m) for r,m in sorted(sticky.items())])
-        value, wins = evaluate(board, expanding, CAP-total)
+            sticky_links.update(links)
+            anchors = sorted(set(sticky_links.values()))
+            emit('stickyWildState', wilds=[dict(reel=a, multiplier=sticky[a], reels=sorted(r for r, x in sticky_links.items() if x == a)) for a in anchors])
+        value, wins = evaluate(board, expanding, CAP-total, links)
         emit('winInfo', totalWin=value, wins=wins)
         total += value
         if free:

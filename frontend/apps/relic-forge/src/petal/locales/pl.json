@@ -89,7 +89,7 @@
   "autoStop": "Autogrę można zatrzymać w każdej chwili. Trwający obrót zostanie dokończony.",
   "confirmPurchase": "Potwierdź pełną cenę zakupu, aby rozpocząć bonus.",
   "rulesBoard": "5 bębnów, 5 rzędów i 20 stałych linii. Pasujące symbole płacą od lewego bębna. Wszystkie linie są wliczone w stawkę.",
-  "rulesWild": "3 Scatter dają 10 darmowych obrotów bez ponownego wyzwolenia. Wild zastępuje płatne symbole i rozszerza się na cały bęben. W darmowych obrotach bębny Wild i ich mnożniki pozostają. Mnożniki linii sumują się raz na bęben. Linia samych Wildów płaci jak Keeper.",
+  "rulesWild": "3 Scattery dają 10 darmowych spinów, bez ponownego wywołania. Wild zastępuje płatne symbole. Wild rozszerza się na swój bęben i następny (na ostatnim bębnie na poprzedni), chyba że ten bęben jest już Wild. Podczas darmowych spinów bębny Wild i ich mnożniki zostają na miejscu. Mnożnik każdego Wild liczy się raz na linię, nawet gdy linia przechodzi przez oba jego bębny. Linia złożona z samych Wild płaci jak Keeper.",
   "rulesBuy": "Standard: 10 darmowych spinów. Super: gwarantowany rozszerzający się Wild w pierwszym spinie. Mythic: startowy Wild co najmniej 8× w Bloom lub 20× w Blight. Gwarantowany Wild nie gwarantuje wygranej. Osobne potwierdzenie pokazuje pełny koszt.",
   "rulesCap": "Maksymalna łączna wypłata to 5 000× stawki bazowej, ze wszystkimi darmowymi obrotami. Przy limicie wygrane nalicza się w kolejności linii i funkcja się kończy.",
   "rulesWorlds": "Bloom oferuje częstsze, mniejsze funkcje. Blight oferuje rzadsze funkcje i szerszy zakres wypłat.",
@@ -141,6 +141,6 @@
   "tabFeatures": "Funkcje",
   "tabLines": "Linie",
   "valuesAtBet": "Kwoty dla stawki {bet}.",
-  "wildCard": "Zastępuje każdy płatny symbol i rozszerza się na cały bęben.",
+  "wildCard": "Zastępuje każdy płatny symbol i rozszerza się na dwa bębny.",
   "scatterCard": "3 Scattery w dowolnym miejscu dają 10 darmowych spinów."
 }

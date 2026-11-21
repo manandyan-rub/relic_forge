@@ -89,7 +89,7 @@
   "autoStop": "You can stop autoplay at any time. A spin already in progress will finish.",
   "confirmPurchase": "Confirm the full purchase cost to enter the bonus.",
   "rulesBoard": "5 reels, 5 rows, 20 fixed paylines. Matching symbols pay from the leftmost reel. All lines are included in the bet.",
-  "rulesWild": "3 Scatters award 10 Free Spins, with no retriggers. Wilds substitute for paying symbols and expand across their reel. During Free Spins, Wild reels and their multipliers stay in place. Line multipliers add once per reel. An all-Wild line pays the Keeper.",
+  "rulesWild": "3 Scatters award 10 Free Spins, with no retriggers. Wilds substitute for paying symbols. A Wild expands over its own reel and the next one (on the last reel, the one before), unless that reel is already Wild. During Free Spins, Wild reels and their multipliers stay in place. Each Wild's multiplier counts once per line, even when the line crosses both of its reels. An all-Wild line pays the Keeper.",
   "rulesBuy": "Standard: 10 Free Spins. Super: a guaranteed expanding Wild on the first spin. Mythic: a starting Wild of at least 8× in Bloom or 20× in Blight. A guaranteed Wild does not guarantee a win. A separate confirmation shows the full cost.",
   "rulesCap": "Maximum total return: 5,000× the base bet, including all Free Spins. At the cap, wins are credited in payline order and the feature ends.",
   "rulesWorlds": "Bloom offers more frequent, smaller features. Blight offers rarer features and a wider range of payouts.",
@@ -141,6 +141,6 @@
   "tabFeatures": "Features",
   "tabLines": "Paylines",
   "valuesAtBet": "Amounts shown for a bet of {bet}.",
-  "wildCard": "Substitutes for every paying symbol and expands to fill its reel.",
+  "wildCard": "Substitutes for every paying symbol and expands to fill two reels.",
   "scatterCard": "3 Scatters anywhere award 10 Free Spins."
 }

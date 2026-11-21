@@ -89,7 +89,7 @@
   "autoStop": "Vous pouvez arrêter le jeu automatique à tout moment. Le tour en cours se terminera.",
   "confirmPurchase": "Confirmez le coût total pour lancer le bonus.",
   "rulesBoard": "5 rouleaux, 5 rangées, 20 lignes fixes. Les symboles identiques paient depuis le rouleau de gauche. Toutes les lignes sont comprises dans la mise.",
-  "rulesWild": "3 Scatter donnent 10 tours gratuits, sans redéclenchement. Les Wild remplacent les symboles payants et s’étendent sur leur rouleau. Durant les tours gratuits, les rouleaux Wild et leurs multiplicateurs restent en place. Les multiplicateurs d’une ligne s’additionnent une fois par rouleau. Une ligne entièrement Wild paie comme le Keeper.",
+  "rulesWild": "3 Scatters offrent 10 tours gratuits, sans relance. Les Wild remplacent les symboles payants. Un Wild s’étend sur son rouleau et le suivant (sur le dernier rouleau, le précédent), sauf si ce rouleau est déjà Wild. Pendant les tours gratuits, les rouleaux Wild et leurs multiplicateurs restent en place. Le multiplicateur de chaque Wild compte une fois par ligne, même si la ligne traverse ses deux rouleaux. Une ligne entièrement Wild paie comme le Keeper.",
   "rulesBuy": "Standard : 10 tours gratuits. Super : un Wild étendu garanti au premier tour. Mythic : un Wild de départ d’au moins 8× dans Bloom ou 20× dans Blight. Un Wild garanti ne garantit pas un gain. Une confirmation séparée affiche le coût total.",
   "rulesCap": "Retour total maximal : 5 000× la mise de base, tous tours gratuits compris. Au plafond, les gains sont crédités dans l’ordre des lignes et la fonction se termine.",
   "rulesWorlds": "Bloom propose des fonctions plus fréquentes et plus petites. Blight propose des fonctions plus rares et des gains plus variés.",
@@ -141,6 +141,6 @@
   "tabFeatures": "Fonctions",
   "tabLines": "Lignes",
   "valuesAtBet": "Montants affichés pour une mise de {bet}.",
-  "wildCard": "Remplace tout symbole payant et s’étend sur tout son rouleau.",
+  "wildCard": "Remplace tout symbole payant et s’étend sur deux rouleaux.",
   "scatterCard": "3 Scatters n’importe où offrent 10 tours gratuits."
 }

@@ -89,7 +89,7 @@
   "autoStop": "Du kan stoppe autospil når som helst. Et igangværende spin afsluttes.",
   "confirmPurchase": "Bekræft den fulde købspris for at starte bonussen.",
   "rulesBoard": "5 hjul, 5 rækker og 20 faste gevinstlinjer. Ens symboler betaler fra venstre hjul. Alle linjer er inkluderet i indsatsen.",
-  "rulesWild": "3 Scatter giver 10 gratis spins uden genudløsning. Wilds erstatter betalende symboler og udvider sig over deres hjul. Under gratis spins bliver Wild-hjul og multiplikatorer på plads. Linjemultiplikatorer lægges sammen én gang pr. hjul. En ren Wild-linje betaler som Keeper.",
+  "rulesWild": "3 Scatters giver 10 gratis spins uden genudløsning. Wilds erstatter betalende symboler. Et Wild udvider sig over sit eget hjul og det næste (på det sidste hjul det forrige), medmindre det hjul allerede er Wild. Under gratis spins bliver Wild-hjul og deres multiplikatorer stående. Hvert Wilds multiplikator tæller én gang pr. linje, selv når linjen krydser begge dets hjul. En linje kun med Wild betaler som Keeper.",
   "rulesBuy": "Standard: 10 gratis spins. Super: en garanteret udvidende Wild i første spin. Mythic: en start-Wild på mindst 8× i Bloom eller 20× i Blight. En garanteret Wild garanterer ikke en gevinst. En separat bekræftelse viser den fulde pris.",
   "rulesCap": "Maksimal samlet udbetaling: 5.000× grundindsatsen inklusive alle gratis spins. Ved loftet krediteres gevinster i linjerækkefølge, og funktionen slutter.",
   "rulesWorlds": "Bloom tilbyder hyppigere, mindre funktioner. Blight tilbyder sjældnere funktioner og større variation i gevinster.",
@@ -141,6 +141,6 @@
   "tabFeatures": "Funktioner",
   "tabLines": "Gevinstlinjer",
   "valuesAtBet": "Beløb vist for en indsats på {bet}.",
-  "wildCard": "Erstatter alle betalende symboler og udvider sig over hele hjulet.",
+  "wildCard": "Erstatter alle betalende symboler og udvider sig over to hjul.",
   "scatterCard": "3 Scatters hvor som helst giver 10 gratis spins."
 }

@@ -89,7 +89,7 @@
   "autoStop": "Automaattipelin voi pysäyttää milloin tahansa. Käynnissä oleva kierros pelataan loppuun.",
   "confirmPurchase": "Vahvista koko ostohinta aloittaaksesi bonuksen.",
   "rulesBoard": "5 kelaa, 5 riviä ja 20 kiinteää voittolinjaa. Samanlaiset symbolit maksavat vasemmalta kelalta alkaen. Kaikki linjat sisältyvät panokseen.",
-  "rulesWild": "3 Scatteria antaa 10 ilmaiskierrosta ilman uudelleenlaukaisua. Wildit korvaavat maksavia symboleja ja laajenevat koko kelalle. Ilmaiskierroksilla Wild-kelat ja kertoimet pysyvät paikoillaan. Linjakertoimet lasketaan yhteen kerran kelaa kohti. Pelkkä Wild-linja maksaa Keeperin mukaan.",
+  "rulesWild": "3 Scatteria antaa 10 ilmaiskierrosta ilman uudelleenkäynnistystä. Wild korvaa maksavat symbolit. Wild laajenee omalle rullalleen ja seuraavalle (viimeisellä rullalla edelliselle), ellei se rulla ole jo Wild. Ilmaiskierrosten aikana Wild-rullat ja niiden kertoimet pysyvät paikallaan. Jokaisen Wildin kerroin lasketaan kerran linjaa kohden, vaikka linja kulkisi sen molempien rullien kautta. Pelkistä Wildeistä koostuva linja maksaa kuin Keeper.",
   "rulesBuy": "Standard: 10 ilmaiskierrosta. Super: taattu laajeneva Wild ensimmäisellä kierroksella. Mythic: aloitus-Wild vähintään 8× Bloomissa tai 20× Blightissa. Taattu Wild ei takaa voittoa. Erillinen vahvistus näyttää koko hinnan.",
   "rulesCap": "Enimmäiskokonaispalautus on 5 000× peruspanos, kaikki ilmaiskierrokset mukaan lukien. Katossa voitot hyvitetään linjajärjestyksessä ja toiminto päättyy.",
   "rulesWorlds": "Bloom tarjoaa useampia pienempiä toimintoja. Blight tarjoaa harvempia toimintoja ja laajemman voittovaihtelun.",
@@ -141,6 +141,6 @@
   "tabFeatures": "Ominaisuudet",
   "tabLines": "Voittolinjat",
   "valuesAtBet": "Summat panoksella {bet}.",
-  "wildCard": "Korvaa minkä tahansa maksavan symbolin ja laajenee koko rullalle.",
+  "wildCard": "Korvaa kaikki maksavat symbolit ja laajenee kahdelle rullalle.",
   "scatterCard": "3 Scatteria missä tahansa antaa 10 ilmaiskierrosta."
 }

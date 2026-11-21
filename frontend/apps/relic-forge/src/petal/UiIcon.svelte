@@ -15,9 +15,9 @@
   <path d="M4.5 21.5 V9.5 H6.2 V6.2 H8.2 V8.4 H10.2 V4.4 L12 2.5 L13.8 4.4 V8.4 H15.8 V6.2 H17.8 V9.5 H19.5 V21.5Z" fill="currentColor" stroke={ink} stroke-width="1.1"/>
   <path d="M10 21.5 V16.6 C10 14 14 14 14 16.6 V21.5Z" fill={ink}/>
  {:else if name==='spin'}
-  <path d="M18.8 7.6 A8 8 0 1 0 20 14.6" fill="none" stroke={ink} stroke-width="4.4"/>
+  <g transform="translate(-0.82 0.44)"><path d="M18.8 7.6 A8 8 0 1 0 20 14.6" fill="none" stroke={ink} stroke-width="4.4"/>
   <path d="M18.8 7.6 A8 8 0 1 0 20 14.6" fill="none" stroke="currentColor" stroke-width="2.4"/>
-  <path d="M21.3 2.8 L20.7 10.2 L14 7.4Z" fill="currentColor" stroke={ink} stroke-width="1.1"/>
+  <path d="M21.3 2.8 L20.7 10.2 L14 7.4Z" fill="currentColor" stroke={ink} stroke-width="1.1"/></g>
  {:else if name==='auto'}
   <path d="M4.4 11.4 A7.6 7.6 0 0 1 17.6 6.6 M19.6 12.6 A7.6 7.6 0 0 1 6.4 17.4" fill="none" stroke={ink} stroke-width="4"/>
   <path d="M4.4 11.4 A7.6 7.6 0 0 1 17.6 6.6 M19.6 12.6 A7.6 7.6 0 0 1 6.4 17.4" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -30,8 +30,8 @@
  {:else if name==='minus'}
   <path d="M5 12 H19" fill="none" stroke="currentColor" stroke-width="3.2"/>
  {:else if name==='help'}
-  <path d="M8.2 8.6 C8.2 3.8 15.8 3.8 15.8 8.4 C15.8 11.4 12 11.4 12 14.6" fill="none" stroke="currentColor" stroke-width="2.6"/>
-  <circle cx="12" cy="19.4" r="1.7" fill="currentColor"/>
+  <g transform="translate(0 -1.04)"><path d="M8.2 8.6 C8.2 3.8 15.8 3.8 15.8 8.4 C15.8 11.4 12 11.4 12 14.6" fill="none" stroke="currentColor" stroke-width="2.6"/>
+  <circle cx="12" cy="19.4" r="1.7" fill="currentColor"/></g>
  {:else if name==='settings'}
   <path d="M3.5 6 H20.5 M3.5 12 H20.5 M3.5 18 H20.5" fill="none" stroke="currentColor" stroke-width="2"/>
   <circle cx="8.5" cy="6" r="2.5" fill="currentColor" stroke={ink} stroke-width="1.1"/>

@@ -204,7 +204,7 @@
 
 	.content {
 		--presentation-ratio: 1.24;
-		width: min(100%, calc((100dvh - 130px) * var(--presentation-ratio)), 680px);
+		width: min(100%, calc((100dvh - 190px) * var(--presentation-ratio)), 980px);
 		margin: auto;
 		container-type: inline-size;
 		animation: award-enter 240ms ease-out both;
@@ -219,8 +219,8 @@
 	.presenter {
 		position: absolute;
 		bottom: 0;
-		left: 18%;
-		height: 60%;
+		left: 16%;
+		height: 78%;
 		aspect-ratio: 453 / 650;
 	}
 
@@ -265,7 +265,7 @@
 
 	.award[data-world='BLIGHT'] .presenter {
 		left: auto;
-		right: 20%;
+		right: 18%;
 		aspect-ratio: 780 / 1300;
 	}
 
@@ -370,8 +370,8 @@
 			--presentation-ratio: 0.95;
 		}
 		.presenter {
-			left: 12%;
-			height: 52%;
+			left: 10%;
+			height: 70%;
 		}
 		.award[data-world='BLIGHT'] .presenter {
 			right: 8%;
@@ -390,8 +390,8 @@
 			--presentation-ratio: 1.24;
 		}
 		.presenter {
-			left: 12%;
-			height: 52%;
+			left: 10%;
+			height: 70%;
 		}
 		.award[data-world='BLIGHT'] .presenter {
 			right: 12%;

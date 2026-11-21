@@ -73,6 +73,8 @@
  const shortPortrait = $derived(portrait && 540 * viewH / viewW < 1000);
  // Phone landscape: header controls move into the side columns so the reels get the full height.
  const shortLandscape = $derived(!portrait && !mini && viewH < 520);
+ // Near-square windows (tablet, small desktop window): stack the win panel under full-width reels.
+ const squarish = $derived(!portrait && !mini && !shortLandscape && viewW / viewH < 1.45);
  const stageW = $derived(mini ? Math.round(Math.min(1000, Math.max(860, 405 * viewW / viewH))) : portrait ? 540 : Math.round(Math.min(1720, Math.max(1280, 720 * viewW / viewH))));
  const stageH = $derived(mini ? 405 : portrait ? Math.round(Math.min(1180, Math.max(960, 540 * viewH / viewW))) : Math.round(Math.min(860, Math.max(720, 1280 * viewH / viewW))));
  const stageScale = $derived(Math.min(viewW / stageW, viewH / stageH));
@@ -233,7 +235,7 @@
    reaction=board.flat().filter(s=>s==='scatter').length>=2?'anticipation':'idle';
   } else if(e.type==='expandWilds') {
    reaction='wild'; if(animate) {chime('wild');await wait(200);}
-   wilds=[...wilds.filter(w=>!e.wilds!.some(n=>n.reel===w.reel)),...e.wilds!]; if(animate)await wait(460);
+   wilds=[...wilds.filter(w=>!e.wilds!.some(n=>(n.reels??[n.reel]).some(r=>(w.reels??[w.reel]).includes(r)))),...e.wilds!]; if(animate)await wait(460);
   } else if(e.type==='stickyWildState') wilds=e.wilds!;
   else if(e.type==='winInfo') {
    winningLines=e.wins??[];activeWin=0;lineStake=stake;showWinningLines=winningLines.length>0;
@@ -369,7 +371,7 @@
 </script>
 
 <svelte:window onkeydown={keydown}/>
-<main class="petal-world" class:blight={world==='BLIGHT'} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${art(world,'room')}')`}>
+<main class="petal-world" class:blight={world==='BLIGHT'} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${art(world,'room')}')`}>
  <div class="scene-art"></div><div class="scene-shade"></div>
  <svg class="svg-defs" aria-hidden="true" focusable="false"><defs>
   <filter id="ink-wobble" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="1.1" xChannelSelector="R" yChannelSelector="G"/></filter>

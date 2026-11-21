@@ -1,5 +1,5 @@
 {
-  "version": "last-petal-v1",
+  "version": "last-petal-v2",
   "reels": 5,
   "rows": 5,
   "lines": [
@@ -195,8 +195,8 @@
   "modes": {
     "BLOOM": {
       "bonusProbability": 0.01,
-      "baseWildChance": 0.008,
-      "freeWildChance": 0.012,
+      "baseWildChance": 0.0015,
+      "freeWildChance": 0.004,
       "multipliers": [
         2,
         2,
@@ -207,8 +207,8 @@
     },
     "BLIGHT": {
       "bonusProbability": 0.001,
-      "baseWildChance": 0.005,
-      "freeWildChance": 0.032,
+      "baseWildChance": 0.0012,
+      "freeWildChance": 0.013,
       "multipliers": [
         2,
         3,

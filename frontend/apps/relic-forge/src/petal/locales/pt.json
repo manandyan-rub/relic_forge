@@ -89,7 +89,7 @@
   "autoStop": "Você pode parar o jogo automático a qualquer momento. O giro em andamento será concluído.",
   "confirmPurchase": "Confirme o custo completo para iniciar o bônus.",
   "rulesBoard": "5 rolos, 5 linhas e 20 linhas de pagamento fixas. Símbolos iguais pagam a partir do rolo esquerdo. Todas as linhas estão incluídas na aposta.",
-  "rulesWild": "3 Scatter concedem 10 giros grátis, sem reativações. Wilds substituem símbolos pagantes e se expandem pelo rolo. Nos giros grátis, os rolos Wild e seus multiplicadores permanecem fixos. Os multiplicadores da linha são somados uma vez por rolo. Uma linha apenas de Wild paga como Keeper.",
+  "rulesWild": "3 Scatters dão 10 rodadas grátis, sem reativação. Os Wild substituem os símbolos pagantes. Um Wild se expande pelo seu rolo e pelo seguinte (no último rolo, pelo anterior), a menos que esse rolo já seja Wild. Nas rodadas grátis, os rolos Wild e seus multiplicadores ficam fixos. O multiplicador de cada Wild conta uma vez por linha, mesmo que a linha passe pelos seus dois rolos. Uma linha só de Wild paga como o Keeper.",
   "rulesBuy": "Padrão: 10 rodadas grátis. Super: um Wild expansivo garantido no primeiro giro. Mythic: um Wild inicial de pelo menos 8× em Bloom ou 20× em Blight. Um Wild garantido não garante um ganho. Uma confirmação separada mostra o custo total.",
   "rulesCap": "Retorno total máximo: 5.000× a aposta base, incluindo todos os giros grátis. No limite, os prêmios são creditados na ordem das linhas e o recurso termina.",
   "rulesWorlds": "Bloom oferece recursos menores e mais frequentes. Blight oferece recursos mais raros e uma faixa maior de prêmios.",
@@ -141,6 +141,6 @@
   "tabFeatures": "Recursos",
   "tabLines": "Linhas",
   "valuesAtBet": "Valores para uma aposta de {bet}.",
-  "wildCard": "Substitui qualquer símbolo pagante e se expande por todo o rolo.",
+  "wildCard": "Substitui qualquer símbolo pagante e se expande por dois rolos.",
   "scatterCard": "3 Scatters em qualquer posição dão 10 rodadas grátis."
 }

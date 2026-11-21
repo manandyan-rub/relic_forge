@@ -89,7 +89,7 @@
   "autoStop": "Bạn có thể dừng tự động bất cứ lúc nào. Lượt đang diễn ra sẽ hoàn tất.",
   "confirmPurchase": "Xác nhận toàn bộ giá mua để vào tính năng thưởng.",
   "rulesBoard": "5 cuộn, 5 hàng và 20 dòng trả thưởng cố định. Biểu tượng trùng khớp trả từ cuộn trái nhất. Tất cả dòng đều nằm trong tiền cược.",
-  "rulesWild": "3 Scatter tặng 10 lượt quay miễn phí, không tái kích hoạt. Wild thay thế biểu tượng trả thưởng và mở rộng cả cuộn. Trong lượt miễn phí, cuộn Wild và hệ số của chúng được giữ lại. Hệ số dòng cộng một lần cho mỗi cuộn. Dòng toàn Wild trả theo Keeper.",
+  "rulesWild": "3 Scatter tặng 10 vòng quay miễn phí, không kích hoạt lại. Wild thay thế các biểu tượng trả thưởng. Wild mở rộng ra cuộn của nó và cuộn kế tiếp (ở cuộn cuối là cuộn trước), trừ khi cuộn đó đã là Wild. Trong vòng quay miễn phí, các cuộn Wild và hệ số nhân của chúng giữ nguyên. Hệ số nhân của mỗi Wild chỉ tính một lần mỗi đường, kể cả khi đường đi qua cả hai cuộn. Đường toàn Wild trả thưởng như Keeper.",
   "rulesBuy": "Tiêu chuẩn: 10 vòng quay miễn phí. Super: một Wild mở rộng được đảm bảo ở vòng đầu. Mythic: Wild khởi đầu ít nhất 8× ở Bloom hoặc 20× ở Blight. Wild được đảm bảo không đảm bảo thắng. Một xác nhận riêng hiển thị tổng chi phí.",
   "rulesCap": "Tổng trả thưởng tối đa là 5.000× cược gốc, gồm mọi lượt miễn phí. Khi đạt trần, tiền thắng được cộng theo thứ tự dòng và tính năng kết thúc.",
   "rulesWorlds": "Bloom có tính năng nhỏ hơn và thường xuyên hơn. Blight có tính năng hiếm hơn và phạm vi trả thưởng rộng hơn.",
@@ -141,6 +141,6 @@
   "tabFeatures": "Tính năng",
   "tabLines": "Đường thắng",
   "valuesAtBet": "Số tiền theo mức cược {bet}.",
-  "wildCard": "Thay thế mọi biểu tượng trả thưởng và mở rộng phủ kín cuộn.",
+  "wildCard": "Thay thế mọi biểu tượng trả thưởng và mở rộng phủ kín hai cuộn.",
   "scatterCard": "3 Scatter ở bất kỳ đâu tặng 10 vòng quay miễn phí."
 }

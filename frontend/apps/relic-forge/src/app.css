@@ -2511,7 +2511,288 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	height: min(70cqh, calc(132cqw / var(--ratio)));
 }
 
-/* Bloom traveler rest pose and loop share one 560x748 canvas. */
-.petal-world:not(.blight) .character-stage {
-	--character-frame-ratio: 0.749;
+
+/* Bet bar: a compact centred panel, never edge-to-edge on wide screens. */
+.bet-controls.bar-v2 {
+	justify-self: center;
+	width: 100%;
+	max-width: 980px;
+}
+.mini .bet-controls.bar-v2 {
+	max-width: 900px;
+}
+.portrait .bet-controls.bar-v2 {
+	max-width: none;
+}
+.bet-controls.bar-v2 {
+	max-width: 1040px;
+}
+.bar-v2 .bar-right {
+	gap: 12px;
+}
+.bar-v2 .bet-picker {
+	gap: 8px;
+}
+.bar-v2 .bet-value {
+	min-width: 92px;
+}
+.bar-v2 .bonus-buy-button {
+	min-width: 0;
+	padding: 0 14px;
+}
+
+/* Blight resting character: the cut-out keeper rig, bottom-aligned in the figure box. */
+.stage-rig-wrap {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	animation: none;
+}
+.stage-rig {
+	position: relative;
+	height: 100%;
+	max-width: 100%;
+	transform-origin: 50% 100%;
+	animation: char-breathe 3.6s ease-in-out infinite;
+}
+.stage-rig .char-part {
+	animation-delay: 0.4s;
+}
+.bonus-panel .bonus-card-art .bonus-rig {
+	z-index: 1;
+	height: 100%;
+	max-width: 100%;
+	filter: drop-shadow(0 6px 8px #08180d);
+}
+.bonus-panel .bonus-card-art .bonus-rig img {
+	position: absolute;
+	width: auto;
+	height: auto;
+	filter: none;
+	object-fit: fill;
+}
+.bonus-panel .bonus-card-art .bonus-rig .char-base {
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.bonus-panel .bonus-card:nth-child(2) .bonus-rig {
+	animation-delay: -1.2s;
+}
+.bonus-panel .bonus-card:nth-child(3) .bonus-rig {
+	animation-delay: -2.4s;
+}
+/* No jump on wins or Wilds: the side characters keep their calm idle motion. */
+.character-stage[data-reaction] .character-art {
+	animation: character-idle 4.6s ease-in-out infinite;
+}
+.character-stage[data-reaction] .stage-rig-wrap {
+	animation: none;
+}
+/* Free-spins banner: inset inside the cabinet's top rail, with a clear gap above the reels. */
+/* The rail never changes height (the board must not move when the feature starts):
+   the banner fits inside it with a small inset and gap above the reels. */
+.board-wrap {
+	--cabinet-header-height: 40px;
+}
+.board-wrap .free-spins-banner {
+	top: 6px;
+	left: 20px;
+	right: 20px;
+	height: 28px;
+	border-radius: 8px;
+}
+
+/* Readability of text drawn straight on the room art: an ink outline on the letters and a soft
+   dark wash behind each block (painted fill, not a glow). */
+.petal-world .title-lockup .eyebrow,
+.petal-world .character-caption small,
+.petal-world .character-caption > span,
+.petal-world .game-footnote {
+	-webkit-text-stroke: 3px #1a120c;
+	paint-order: stroke fill;
+}
+.petal-world .character-caption strong {
+	-webkit-text-stroke: 4px #1a120c;
+}
+.petal-world .title-lockup h1 {
+	-webkit-text-stroke: 3px var(--ink);
+}
+.petal-world .title-lockup > div {
+	padding: 4px 14px 6px 10px;
+	border-radius: 14px;
+	background: #120c0899;
+}
+.character-caption {
+	padding: 8px 16px 10px;
+	border-radius: 16px;
+	background: #120c0899;
+}
+.petal-world .character-caption small {
+	color: #ffd98a;
+}
+.petal-world .character-caption > span {
+	color: #fff3dc;
+}
+.petal-world .game-footnote {
+	color: #f3e4c4;
+}
+
+/* Phones: no side character; the win panel spans the reel width. */
+.portrait .character-stage {
+	display: none;
+}
+.portrait .game-scene {
+	grid-template-columns: var(--cab-w);
+	grid-template-areas: 'reels' 'info';
+}
+/* Equal-width Auto and Turbo keep Spin exactly centred in the bar. */
+.bar-v2 .bar-center .token {
+	width: 76px;
+}
+.mini .bar-v2 .bar-center .token {
+	width: 44px;
+}
+.portrait .bar-v2 .bar-center .token {
+	width: 64px;
+}
+
+/* Squarish: reels span the stage, the win panel sits beneath them; no side character. */
+.squarish .character-stage {
+	display: none;
+}
+.squarish .game-scene {
+	grid-template-columns: auto;
+	grid-template-rows: minmax(0, 1fr) auto;
+	justify-content: center;
+	align-content: center;
+	row-gap: 8px;
+}
+.squarish .slot-stage {
+	--win-h: min(calc(var(--mid-h) - 150px), calc((var(--stage-w-px, 1280px) - 90px) / var(--win-ratio, 1.55)));
+}
+.squarish .info-rail {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 14px;
+	padding: 0;
+}
+.squarish .info-rail .round-details,
+.squarish .info-rail .purchase-summary {
+	grid-column: 1 / -1;
+}
+.squarish .win-presentation {
+	grid-template-columns: auto auto;
+	justify-content: center;
+	align-items: baseline;
+	gap: 14px;
+	padding: 8px 18px;
+}
+.squarish .feature-notes {
+	grid-template-columns: repeat(3, auto);
+	gap: 4px 16px;
+}
+.squarish .game-scene {
+	grid-template-rows: auto auto;
+	grid-template-areas: 'reels' 'info';
+}
+.squarish .slot-stage {
+	grid-area: reels;
+	--win-h: min(calc(var(--mid-h) - 190px), calc((var(--stage-w-px, 1280px) - 90px) / var(--win-ratio, 1.55)));
+}
+.squarish .info-rail {
+	grid-area: info;
+	width: calc(var(--win-h) * var(--win-ratio, 1.55) + 28px);
+	justify-self: center;
+}
+.squarish .win-presentation {
+	min-width: 280px;
+}
+/* Squarish: reel height = space above the bet bar minus the info row (~150) and the cabinet frame (~66). */
+.squarish .slot-stage {
+	--win-h: min(calc(var(--mid-h) - 236px), calc((var(--stage-w-px, 1280px) - 90px) / var(--win-ratio, 1.55)));
+}
+.squarish .game-scene {
+	align-content: start;
+}
+/* Phone landscape: compact controls so Bonus Buy stays inside the bar. */
+.short-landscape .bar-v2 .bar-center .token {
+	width: 62px;
+}
+.short-landscape .bar-v2 .bar-center,
+.short-landscape .bar-v2 .bar-side {
+	gap: 10px;
+}
+.short-landscape .bar-v2 .bonus-buy-button {
+	min-width: 0;
+	padding: 0 10px;
+}
+.short-landscape .bar-v2 .bonus-buy-button > span {
+	font-size: 12px;
+}
+.short-landscape .bet-controls.bar-v2 {
+	padding: 0 14px;
+	gap: 12px;
+}
+/* Phones & squarish: reserve the receipt's row so buying a bonus never shifts the board. */
+.portrait .purchase-receipt.empty,
+.squarish .purchase-receipt.empty {
+	display: grid;
+	visibility: hidden;
+}
+.portrait .purchase-receipt,
+.squarish .purchase-receipt {
+	height: 64px;
+	box-sizing: border-box;
+}
+
+/* Double Wild: the card spans two columns, so the character stands full height and centred. */
+.char-wild.double .char-rig,
+.char-wild.double[data-character] .char-rig {
+	left: 0;
+	height: min(88cqh, calc(92cqw / var(--ratio)));
+}
+.char-wild.double .char-wild-mult {
+	font-size: clamp(38px, 4.2vw, 60px);
+}
+.char-wild.double .char-wild-head small {
+	font-size: 11px;
+}
+
+/* Paylines pass behind the Wild cards (never over the characters); a Wild that is part
+   of the shown line lights up with a pulsing gold frame and its multiplier pops. */
+.reel-window .winning-payline {
+	z-index: 2;
+}
+.char-wild.in-line {
+	border-color: #ffd877;
+	outline: 3px solid #ffd877;
+	outline-offset: -1px;
+	animation: wild-line-pulse 0.9s ease-in-out infinite;
+}
+.blight .char-wild.in-line {
+	border-color: #e48ac2;
+	outline-color: #e48ac2;
+}
+.char-wild.in-line .char-wild-mult {
+	animation: wild-mult-pop 0.9s ease-in-out infinite;
+}
+@keyframes wild-line-pulse {
+	0%,
+	100% {
+		outline-width: 2px;
+	}
+	50% {
+		outline-width: 5px;
+	}
+}
+@keyframes wild-mult-pop {
+	0%,
+	100% {
+		scale: 1;
+	}
+	50% {
+		scale: 1.12;
+	}
 }

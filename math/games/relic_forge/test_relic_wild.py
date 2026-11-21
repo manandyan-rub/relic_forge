@@ -4,12 +4,12 @@ import csv, json, math
 from pathlib import Path
 import pytest
 import zstandard
-from model import RULES,MODES,ALL_MODES,BONUS_MODES,BONUS_RULES,CAP,generate,evaluate
+from model import RULES,MODES,ALL_MODES,BONUS_MODES,BONUS_RULES,CAP,generate,evaluate,partner
 from game_events import EVENT_TYPES
 ROOT=Path(__file__).resolve().parent
 
 def verify(book):
-    total=0;sticky={};feature=False;remaining=0;board=None;exp={};feature_total=0
+    total=0;sticky={};sticky_links={};feature=False;remaining=0;board=None;exp={};links={};feature_total=0
     for i,e in enumerate(book['events']):
         assert e['index']==i and e['type'] in EVENT_TYPES
         if e['type']=='bonusStart':
@@ -19,19 +19,24 @@ def verify(book):
             assert e['contract']==RULES['version']
             assert len(e['board'])==5 and all(len(c)==5 for c in e['board'])
             board=[c[:] for c in e['board']]
-            exp=dict(sticky) if feature else {}
+            exp=dict(sticky) if feature else {};links=dict(sticky_links) if feature else {}
             for r in sticky: assert board[r]==['wild']*5
         elif e['type']=='expandWilds':
             for w in e['wilds']:
                 assert board[w['reel']][w['row']]=='wild'
                 assert w['reel'] not in exp
-                exp[w['reel']]=w['multiplier'];board[w['reel']]=['wild']*5
+                # Double Wild: own reel plus its partner, unless the partner is already Wild.
+                expected=[w['reel']] if partner(w['reel']) in exp else sorted((w['reel'],partner(w['reel'])))
+                assert w['reels']==expected
+                for r in w['reels']:
+                    exp[r]=w['multiplier'];links[r]=w['reel'];board[r]=['wild']*5
         elif e['type']=='stickyWildState':
-            new={w['reel']:w['multiplier'] for w in e['wilds']}
+            new={r:w['multiplier'] for w in e['wilds'] for r in w['reels']}
+            new_links={r:w['reel'] for w in e['wilds'] for r in w['reels']}
             assert all(new.get(r)==v for r,v in sticky.items())
-            assert new==exp;sticky=new
+            assert new==exp and new_links==links;sticky=new;sticky_links=new_links
         elif e['type']=='winInfo':
-            value,wins=evaluate(board,exp,CAP-total)
+            value,wins=evaluate(board,exp,CAP-total,links)
             assert value==e['totalWin'] and wins==e['wins']
             total+=value
             if feature:feature_total+=value
@@ -77,6 +82,30 @@ def test_additive_reel_multipliers_no_double_count():
     total,wins=evaluate(board,{1:2,3:3})
     assert len(wins)==20 and all(w['meta']['lineMultiplier']==5 for w in wins)
     assert total==20*RULES['paytable']['flower'][2]*5
+
+def test_double_wild_multiplier_counts_once_per_wild():
+    # One double Wild (reels 1-2, 3x) and one on reels 3-4 (2x): a five-of-a-kind line crosses
+    # four Wild reels but only two Wilds, so its multiplier is 3+2=5, not 3+3+2+2.
+    board=[['flower']*5]+[['wild']*5 for _ in range(4)]
+    total,wins=evaluate(board,{1:3,2:3,3:2,4:2},CAP,{1:1,2:1,3:3,4:3})
+    assert all(w['meta']['lineMultiplier']==5 for w in wins)
+    # A line that reaches only the partner reel of a double Wild still gets its multiplier.
+    board=[['flower']*5,['flower']*5,['flower']*5,['wild']*5,['book']*5]
+    _,wins=evaluate(board,{3:4,4:4},CAP,{3:4,4:4})
+    assert wins and all(w['kind']==4 and w['meta']['lineMultiplier']==4 for w in wins)
+
+@pytest.mark.parametrize('mode',ALL_MODES)
+def test_double_wild_cover_rules(mode):
+    pairs=singles=0
+    for seed in range(400):
+        book=generate(mode,5000000+seed,'bonus' if mode in MODES else None);verify(book)
+        for e in book['events']:
+            if e['type']=='expandWilds':
+                for w in e['wilds']:
+                    assert len(w['reels']) in (1,2) and w['reel'] in w['reels']
+                    if len(w['reels'])==2: assert sorted(w['reels'])==sorted((w['reel'],partner(w['reel']))); pairs+=1
+                    else: singles+=1
+    assert pairs>0
 
 def test_wild_does_not_substitute_scatter():
     board=[['scatter']*5,['wild']*5,['scatter']*5,['wild']*5,['scatter']*5]

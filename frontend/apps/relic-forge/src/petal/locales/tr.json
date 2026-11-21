@@ -89,7 +89,7 @@
   "autoStop": "Otomatik oyunu istediğiniz an durdurabilirsiniz. Devam eden dönüş tamamlanır.",
   "confirmPurchase": "Bonusa girmek için tam satın alma maliyetini onaylayın.",
   "rulesBoard": "5 makara, 5 satır ve 20 sabit ödeme çizgisi. Eşleşen semboller en soldaki makaradan başlayarak öder. Tüm çizgiler bahse dahildir.",
-  "rulesWild": "3 Scatter, yeniden tetikleme olmadan 10 ücretsiz dönüş verir. Wildlar ödeme sembollerinin yerine geçer ve makara boyunca genişler. Ücretsiz dönüşlerde Wild makaraları ve çarpanları sabit kalır. Çizgi çarpanları makara başına bir kez toplanır. Tamamı Wild olan çizgi Keeper olarak öder.",
+  "rulesWild": "3 Scatter, yeniden tetiklenmeden 10 bedava dönüş verir. Wild ödeme sembollerinin yerine geçer. Bir Wild kendi makarasına ve sonrakine yayılır (son makarada öncekine), o makara zaten Wild değilse. Bedava dönüşlerde Wild makaralar ve çarpanları yerinde kalır. Her Wild'ın çarpanı, çizgi iki makarasından da geçse bile çizgi başına bir kez sayılır. Tamamı Wild olan bir çizgi Keeper gibi öder.",
   "rulesBuy": "Standart: 10 bedava dönüş. Super: ilk dönüşte garantili genişleyen Wild. Mythic: Bloom'da en az 8×, Blight'ta en az 20× başlangıç Wild'ı. Garantili Wild kazancı garanti etmez. Ayrı bir onay toplam maliyeti gösterir.",
   "rulesCap": "En yüksek toplam ödeme, tüm ücretsiz dönüşler dahil ana bahsin 5.000 katıdır. Sınırda kazançlar çizgi sırasıyla eklenir ve özellik sona erer.",
   "rulesWorlds": "Bloom daha sık ve küçük özellikler sunar. Blight daha nadir özellikler ve daha geniş ödeme aralığı sunar.",
@@ -141,6 +141,6 @@
   "tabFeatures": "Özellikler",
   "tabLines": "Çizgiler",
   "valuesAtBet": "Tutarlar {bet} bahis içindir.",
-  "wildCard": "Tüm ödeme sembollerinin yerine geçer ve makarasını doldurur.",
+  "wildCard": "Tüm ödeme sembollerinin yerine geçer ve iki makarayı doldurur.",
   "scatterCard": "Herhangi bir yerde 3 Scatter 10 bedava dönüş verir."
 }

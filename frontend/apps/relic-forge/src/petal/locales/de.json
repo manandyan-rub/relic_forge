@@ -89,7 +89,7 @@
   "autoStop": "Autospiel kann jederzeit gestoppt werden. Eine laufende Drehung wird beendet.",
   "confirmPurchase": "Bestätige den vollen Kaufpreis, um den Bonus zu starten.",
   "rulesBoard": "5 Walzen, 5 Reihen, 20 feste Gewinnlinien. Gleiche Symbole zahlen ab der linken Walze. Alle Linien sind im Einsatz enthalten.",
-  "rulesWild": "3 Scatter gewähren 10 Freispiele ohne erneute Auslösung. Wilds ersetzen zahlende Symbole und breiten sich auf ihrer Walze aus. In Freispielen bleiben Wild-Walzen und Multiplikatoren bestehen. Linienmultiplikatoren werden einmal je Walze addiert. Eine reine Wild-Linie zahlt den Keeper.",
+  "rulesWild": "3 Scatter bringen 10 Freispiele, ohne Retrigger. Wilds ersetzen alle Gewinnsymbole. Ein Wild füllt seine eigene Walze und die nächste (auf der letzten Walze die davor), außer diese ist bereits Wild. In den Freispielen bleiben Wild-Walzen und ihre Multiplikatoren stehen. Der Multiplikator eines Wilds zählt pro Linie einmal, auch wenn die Linie beide Walzen kreuzt. Eine reine Wild-Linie zahlt wie der Keeper.",
   "rulesBuy": "Standard: 10 Freispiele. Super: ein garantiertes erweitertes Wild im ersten Spin. Mythic: ein Start-Wild von mindestens 8× in Bloom oder 20× in Blight. Ein garantiertes Wild garantiert keinen Gewinn. Eine separate Bestätigung zeigt die vollen Kosten.",
   "rulesCap": "Maximale Gesamtauszahlung: 5.000× Grundeinsatz einschließlich aller Freispiele. Am Limit werden Gewinne in Linienreihenfolge gutgeschrieben und das Feature endet.",
   "rulesWorlds": "Bloom bietet häufigere, kleinere Features. Blight bietet seltenere Features mit breiterer Gewinnspanne.",
@@ -141,6 +141,6 @@
   "tabFeatures": "Features",
   "tabLines": "Gewinnlinien",
   "valuesAtBet": "Beträge gelten für einen Einsatz von {bet}.",
-  "wildCard": "Ersetzt jedes Gewinnsymbol und füllt seine ganze Walze.",
+  "wildCard": "Ersetzt jedes Gewinnsymbol und füllt zwei Walzen.",
   "scatterCard": "3 Scatter an beliebiger Stelle bringen 10 Freispiele."
 }

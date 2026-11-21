@@ -22,8 +22,18 @@ export function decodeRound(round: Round, expectedWorld?: World): { world: World
  const costMultiplier=bonus?Number(first.purchaseCostMultiplier):1;
  const multiplierPool = bonus?.multipliers ?? rules.modes[world].multipliers;
  let board: SymbolId[][] | undefined;
+ // Every Wild reel -> its multiplier, and -> the anchor reel of its (double) Wild.
  let expanded = new Map<number, number>();
+ let links = new Map<number, number>();
  let sticky = new Map<number, number>();
+ let stickyLinks = new Map<number, number>();
+ const partner = (reel: number) => reel < 4 ? reel + 1 : reel - 1;
+ // A line adds each participating Wild's multiplier once, however many of its reels it crosses.
+ const lineMultiplier = (path: readonly number[], count: number) => {
+  const anchors = new Set<number>();
+  for (let r = 0; r < count; r++) if (board![r][path[r]] === 'wild' && expanded.has(r)) anchors.add(links.get(r) ?? r);
+  return Math.max(1, [...anchors].reduce((n, a) => n + (expanded.get(a) ?? 0), 0));
+ };
  let feature = false, featureEnded = false, fs = 0, seenWin = false, seenExpansion = false;
  let total = 0, spinWin = 0, baseWin = 0, finals = 0, needFeatureReveal = false;
  const events: BookEvent[] = [];
@@ -33,8 +43,12 @@ export function decodeRound(round: Round, expectedWorld?: World): { world: World
   return value.map(w => {
    assert(object(w) && integer(w.reel,4) && integer(w.multiplier,100) && w.multiplier > 0 && !reels.has(w.reel), 'Wild state');
    assert(multiplierPool.includes(w.multiplier), 'mode multiplier pool');
-   assert(!seeds || integer(w.row,4), 'Wild seed'); reels.add(w.reel);
-   return { reel: w.reel, multiplier: w.multiplier, ...(seeds ? { row: Number(w.row) } : {}) };
+   assert(!seeds || integer(w.row,4), 'Wild seed');
+   const covered = w.reels;
+   assert(Array.isArray(covered) && covered.length >= 1 && covered.length <= 2 && covered.every(r => integer(r,4) && !reels.has(r)) && covered.includes(w.reel)
+    && (covered.length === 1 || (covered.includes(partner(w.reel)) && covered[0] < covered[1])), 'Wild reels');
+   for (const r of covered) reels.add(r);
+   return { reel: w.reel, multiplier: w.multiplier, reels: covered.map(Number), ...(seeds ? { row: Number(w.row) } : {}) };
   });
  };
  for (let index = 0; index < raw.length; index++) {
@@ -53,16 +67,24 @@ export function decodeRound(round: Round, expectedWorld?: World): { world: World
    assert(Array.isArray(e.board) && e.board.length === 5, 'reel count');
    board = e.board.map(col => { assert(Array.isArray(col) && col.length === 5, 'row count'); return col.map(s => { const id = object(s) ? s.name : s; assert(typeof id === 'string' && symbolIds.includes(id as SymbolId), 'symbol'); return id as SymbolId; }); });
    for (const [r] of sticky) assert(board[r].every(s => s === 'wild'), 'sticky reel disappeared');
-   expanded = new Map(sticky); seenWin = false; seenExpansion = false;
+   expanded = new Map(sticky); links = new Map(stickyLinks); seenWin = false; seenExpansion = false;
   } else if (e.type === 'expandWilds') {
    assert(board && !seenWin && !seenExpansion && e.sticky === feature, 'expansion order');
-   for (const w of wilds(e.wilds,true)) { assert(!expanded.has(w.reel) && board[w.reel][w.row!] === 'wild', 'expansion seed'); expanded.set(w.reel,w.multiplier); board[w.reel] = Array(5).fill('wild'); }
+   for (const w of wilds(e.wilds,true)) {
+    assert(!expanded.has(w.reel) && board[w.reel][w.row!] === 'wild', 'expansion seed');
+    // Double Wild: its own reel and the partner reel, unless the partner is already Wild.
+    const expected = expanded.has(partner(w.reel)) ? [w.reel] : [w.reel, partner(w.reel)].sort((a,b)=>a-b);
+    assert(w.reels!.length === expected.length && w.reels!.every((r,i)=>r===expected[i]), 'double Wild reels');
+    for (const r of w.reels!) { expanded.set(r,w.multiplier); links.set(r,w.reel); board[r] = Array(5).fill('wild'); }
+   }
    seenExpansion = true;
   } else if (e.type === 'stickyWildState') {
    assert(feature && !seenWin, 'sticky outside feature');
    const next = wilds(e.wilds);
-   assert(next.length === expanded.size && next.every(w => expanded.get(w.reel) === w.multiplier), 'sticky snapshot');
-   sticky = new Map(next.map(w => [w.reel,w.multiplier]));
+   const nextReels = next.flatMap(w => w.reels!.map(r => [r, w] as const));
+   assert(nextReels.length === expanded.size && nextReels.every(([r,w]) => expanded.get(r) === w.multiplier && links.get(r) === w.reel), 'sticky snapshot');
+   sticky = new Map(nextReels.map(([r,w]) => [r,w.multiplier]));
+   stickyLinks = new Map(nextReels.map(([r,w]) => [r,w.reel]));
   } else if (e.type === 'winInfo') {
    assert(board && !seenWin && Array.isArray(e.wins) && integer(e.totalWin), 'win data');
    if(bonus && fs===1) {
@@ -78,7 +100,7 @@ export function decodeRound(round: Round, expectedWorld?: World): { world: World
      let count=0;
      for (const [r,row] of path.entries()) { if (![symbol,'wild'].includes(board[r][row])) break; count++; }
      if (count<3) continue;
-     const mult=Math.max(1,path.slice(0,count).reduce((n,row,r)=>n+(board![r][row]==='wild'?expanded.get(r)??0:0),0));
+     const mult=lineMultiplier(path,count);
      const base=pays[count-3], raw=base*mult;
      if(!best || raw>best.raw) best={line:line+1,symbol,count,base,mult,raw,credit:Math.min(raw,budget)};
     }
@@ -95,7 +117,7 @@ export function decodeRound(round: Round, expectedWorld?: World): { world: World
     assert(integer(lineIndex,20) && lineIndex > 0 && !lines.has(lineIndex), 'duplicate/invalid line'); lines.add(lineIndex);
     const path = rules.lines[lineIndex-1];
     assert(Array.isArray(v.positions) && v.positions.length === v.kind && v.positions.every((p,r) => object(p) && p.reel === r && p.row === path[r] && (board![r][path[r]] === v.symbol || board![r][path[r]] === 'wild')), 'winning positions');
-    const mult = Math.max(1, path.slice(0,v.kind).reduce((n,row,r) => n + (board![r][row] === 'wild' ? expanded.get(r) ?? 0 : 0),0));
+    const mult = lineMultiplier(path, v.kind);
     const base = rules.paytable[v.symbol as keyof typeof rules.paytable][v.kind-3];
     assert(v.meta.lineMultiplier === mult && v.meta.winWithoutMult === base && v.uncappedWin === base*mult && v.win === Math.min(base*mult,rules.cap-total-sum), 'line reconciliation');
     sum += v.win;

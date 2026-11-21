@@ -23,14 +23,7 @@ CHARACTERS = {
 			poly=[(318, 150), (352, 146), (418, 160), (419, 198), (360, 202), (318, 200)]),
 	]),
 	'bloom-gnome': dict(src='Untitled91_0004-35-53.png', parts=[
-		# Forearm, hand and pot bend at the elbow: the pivot is the rounded forearm end sitting
-		# in the cuff opening. The cuff and shoulder stay still; the forearm end is kept in the
-		# base ('keep') so a small rotation never opens a hole there.
-		dict(name='pot', anim='lift', pivot=(122, 226),
-			poly=[(28, 58), (146, 58), (146, 150), (136, 172), (140, 184), (146, 200), (147, 222), (141, 238), (122, 243), (103, 238), (98, 225), (97, 205), (84, 202), (56, 200), (30, 172)],
-			keep=[(97, 212), (147, 212), (147, 222), (141, 238), (122, 243), (103, 238), (98, 225)]),
-		dict(name='tool', anim='tap', pivot=(364, 256), overlap=18,
-			poly=[(356, 172), (484, 172), (484, 232), (444, 308), (384, 310), (356, 290)]),
+		# Both arms stay still (owner's choice); the gnome only breathes.
 	]),
 	'bloom-traveler': dict(src='Untitled90 (2).png', parts=[
 		dict(name='lantern', anim='swing', pivot=(38, 52), overlap=6,
@@ -45,8 +38,10 @@ CHARACTERS = {
 			poly=[(0, 218), (72, 218), (72, 302), (0, 302)]),
 	]),
 	'blight-keeper': dict(src='Untitled94 (1).png', parts=[
-		dict(name='flail', anim='pendulum', pivot=(78, 162), overlap=8,
-			poly=[(38, 164), (92, 164), (94, 196), (100, 240), (100, 312), (38, 312)]),
+		# Chain and spiked ball only: a narrow column for the chain, a box for the ball,
+		# clear of the hand wrap and hanging cloth strands beside it.
+		dict(name='flail', anim='pendulum', pivot=(75, 172), overlap=4,
+			poly=[(67, 172), (81, 172), (81, 244), (104, 252), (104, 316), (36, 316), (36, 252), (67, 244)]),
 	]),
 }
 
@@ -83,6 +78,15 @@ def main():
 			else:
 				r = part['overlap'] * k
 				ImageDraw.Draw(keep).ellipse([px - r, py - r, px + r, py + r], fill=255)
+			# Seam filler: near the joint, the base also keeps a thin strip along the inside of the
+			# cut line, so a rotating part always has original pixels behind it (no light slivers).
+			hard = Image.new('L', im.size, 0)
+			ImageDraw.Draw(hard).polygon(poly, fill=255)
+			band = ImageChops.subtract(hard, hard.filter(ImageFilter.MinFilter(13)))
+			joint = Image.new('L', im.size, 0)
+			jr = part.get('joint', 46) * k
+			ImageDraw.Draw(joint).ellipse([px - jr, py - jr, px + jr, py + jr], fill=255)
+			keep = ImageChops.lighter(keep, ImageChops.multiply(band, joint))
 			cut = ImageChops.subtract(mask, keep)
 			base_alpha = ImageChops.subtract(base_alpha, cut)
 			piece.save(OUT / f"{key}-{part['name']}.webp", 'WEBP', quality=90, method=6)

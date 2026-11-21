@@ -15,16 +15,18 @@ Studio also needs a **3:4 tile and a 16:9 cover** built in the Media editor: bri
 
 | Mode | Cost | RTP | Hit rate | Max win | Max-win odds | Sims |
 |---|---|---|---|---|---|---|
-| BLOOM | 1× | 96.20% | 40.36% | 5,000× | 1 in 2,000,000 | 110,020 |
-| BLIGHT | 1× | 96.20% | 32.20% | 5,000× | 1 in 2,000,000 | 110,020 |
-| BLOOM_STANDARD_BONUS | 26× | 96.20% | 87.17% | 5,000× | 1 in 8,333 | 50,001 |
-| BLOOM_SUPER_BONUS | 256× | 96.20% | 95.57% | 5,000× | 1 in 236 | 50,001 |
-| BLOOM_MYTHIC_BONUS | 532× | 96.20% | 95.96% | 5,000× | 1 in 200 | 50,001 |
-| BLIGHT_STANDARD_BONUS | 295× | 96.20% | 92.72% | 5,000× | 1 in 200 | 50,001 |
-| BLIGHT_SUPER_BONUS | 927× | 96.20% | 97.39% | 5,000× | 1 in 200 | 50,001 |
-| BLIGHT_MYTHIC_BONUS | 1000× | 96.20% | 96.32% | 5,000× | 1 in 200 | 50,001 |
+| BLOOM | 1× | 96.20% | 35.81% | 5,000× | 1 in 2,000,000 | 110,020 |
+| BLIGHT | 1× | 96.20% | 29.23% | 5,000× | 1 in 2,000,000 | 110,020 |
+| BLOOM_STANDARD_BONUS | 30× | 96.20% | 83.93% | 5,000× | 1 in 16,667 | 50,001 |
+| BLOOM_SUPER_BONUS | 359× | 96.20% | 93.30% | 5,000× | 1 in 200 | 50,001 |
+| BLOOM_MYTHIC_BONUS | 623× | 96.20% | 92.93% | 5,000× | 1 in 200 | 50,001 |
+| BLIGHT_STANDARD_BONUS | 230× | 96.20% | 87.21% | 5,000× | 1 in 200 | 50,001 |
+| BLIGHT_SUPER_BONUS | 824× | 96.20% | 93.81% | 5,000× | 1 in 200 | 50,001 |
+| BLIGHT_MYTHIC_BONUS | 1000× | 96.20% | 90.19% | 5,000× | 1 in 200 | 50,001 |
 
-All critical tests pass: base cost 1×, base std dev ≥ 0.6, RTP 96.0–96.7%, max win ≤ 1,000,000×, cost ≤ 50,000×. All non-critical tests pass too: cost ≤ 5,000×, std dev ≤ 60, CVaR, tail probabilities and ETL are all inside the limits, so no exposure penalty should apply. Every book matches its lookup row and `finalWin`. `run.py --command verify-strict` passes 44/44. Replay IDs for each scenario are in `math/games/relic_forge/library/last_petal_dev/REPLAY_EVENT_IDS.md`.
+Contract v2: every Wild is a **double Wild** (fills its reel and the next; the last reel takes the one before). Each Wild's multiplier counts once per line.
+
+All critical tests pass: base cost 1×, base std dev ≥ 0.6, RTP 96.0–96.7%, max win ≤ 1,000,000×, cost ≤ 50,000×. All non-critical tests pass too: cost ≤ 5,000×, std dev ≤ 60, CVaR, tail probabilities and ETL are all inside the limits, so no exposure penalty should apply. Every book matches its lookup row and `finalWin`. `run.py --command verify-strict` passes 53/53. Replay IDs for each scenario are in `math/games/relic_forge/library/last_petal_dev/REPLAY_EVENT_IDS.md`.
 
 ## 3. Guideline status
 

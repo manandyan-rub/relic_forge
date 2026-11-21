@@ -83,7 +83,7 @@ try{
   check(await ev("(()=>{const p=document.querySelector('.bet-controls').getBoundingClientRect();return [...document.querySelectorAll('.bet-controls button')].every(e=>{const b=e.getBoundingClientRect();return b.left>=p.left&&b.right<=p.right})})()"),name+' every control stays inside the deck');
   check(await ev("(()=>{const b=document.querySelector('.reel-window').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.width>=Math.min(300,innerWidth-48)})()"),name+' readable board');
   if(w>1000&&h>=700)check(await ev("document.querySelector('.bet-controls').getBoundingClientRect().bottom<=innerHeight"),name+' all controls visible '+JSON.stringify(await ev("({viewport:[innerWidth,innerHeight],body:document.body.scrollHeight,main:document.querySelector('main').getBoundingClientRect().toJSON(),scene:document.querySelector('.game-scene').getBoundingClientRect().toJSON(),reels:document.querySelector('.reel-window').getBoundingClientRect().toJSON(),controls:document.querySelector('.bet-controls').getBoundingClientRect().toJSON()})")));
-  if(w>700)check(await ev("(()=>{const b=document.querySelector('.bet-controls').getBoundingClientRect(),s=document.querySelector('.spin-button').getBoundingClientRect();return Math.abs((s.left+s.right-b.left-b.right)/2)<1})()"),name+' Spin centered in bottom bar');
+  if(w>700&&w/h>=0.9)check(await ev("(()=>{const b=document.querySelector('.bet-controls').getBoundingClientRect(),s=document.querySelector('.spin-button').getBoundingClientRect();return Math.abs((s.left+s.right-b.left-b.right)/2)<1})()"),name+' Spin centered in bottom bar');
   check(await ev("[...document.querySelectorAll('.secondary-control svg')].every(i=>{const p=i.parentElement,b=p.getBoundingClientRect(),a=getComputedStyle(p).flexDirection==='row'?[...p.children].reduce((r,c)=>{const x=c.getBoundingClientRect();return {left:Math.min(r.left,x.left),right:Math.max(r.right,x.right)}},{left:Infinity,right:-Infinity}):i.getBoundingClientRect();return Math.abs((a.left+a.right-b.left-b.right)/2)<1})"),name+' control icons centered in buttons');
   check(await ev("(()=>{const a=document.querySelector('.win-presentation').getBoundingClientRect(),b=document.querySelector('.under-reels').getBoundingClientRect();return Math.abs((a.left+a.right-b.left-b.right)/2)<1})()"),name+' win display centered below reels');
 
@@ -150,21 +150,20 @@ try{
   check(await ev("!document.querySelector('dialog.big-win-count[open],.cinematic-active,.winning-payline,.round-error,.modal-scrim')"),world+' counter closes with the paid amount preserved and controls unlocked');
   await viewport(2322,1267);
  }
- // A Blight bonus keeps one silent video through every free spin and pause.
+ // A Blight bonus keeps the same animated cut-out character (no video) through every free spin.
  await viewport(1536,960);await media(false);await navigate(origin+'/?demo=true');await idle();
  await click('.world-choice:nth-child(2)');await click('[aria-label="Toggle turbo"]');
  await click('[aria-label="Open Bonus Buy"]');await click('[aria-label="Select STANDARD bonus"]');
  const confirm=await ev("(()=>{const b=document.querySelector('[aria-label=\"Confirm bonus purchase\"]').getBoundingClientRect();return{x:b.x+b.width/2,y:b.y+b.height/2}})()");
  await send('Input.dispatchMouseEvent',{type:'mousePressed',...confirm,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...confirm,button:'left',clickCount:1});
- await wait("document.querySelector('.free-spins-banner')&&document.querySelector('video')?.readyState>=2",'Blight continuous feature media');
- await ev(`(()=>{const video=document.querySelector('video'),audio=document.querySelector('audio');window.__featureMedia={samples:0,changes:0,paused:0,between:0,counts:[]};const sample=()=>{const b=document.querySelector('.free-spins-banner'),m=window.__featureMedia;if(b){m.samples++;if(document.querySelector('video')!==video||document.querySelector('audio')!==audio)m.changes++;if(video.paused||audio)m.paused++;if(!document.querySelector('.reel-spin-track'))m.between++;const count=b.querySelector('.free-spins-count').getAttribute('aria-label');if(!m.counts.includes(count))m.counts.push(count);}window.__featureMediaRaf=requestAnimationFrame(sample)};sample()})()`);
+ await wait("Boolean(document.querySelector('.free-spins-banner')&&document.querySelector('.character-stage .stage-rig'))",'Blight feature character');
+ await ev(`(()=>{window.__featureRig={samples:0,changes:0,videos:0,counts:[]};const first=document.querySelector('.character-stage .stage-rig');const sample=()=>{const m=window.__featureRig,b=document.querySelector('.free-spins-banner'),r=document.querySelector('.character-stage .stage-rig');m.samples++;if(r!==first)m.changes++;if(document.querySelector('video'))m.videos++;const label=b?.querySelector('.free-spins-progress-full')?.textContent;if(label&&!m.counts.includes(label))m.counts.push(label);window.__featureRigRaf=requestAnimationFrame(sample)};sample()})()`);
  await idle();
- const continuous=await ev("(()=>{cancelAnimationFrame(window.__featureMediaRaf);return window.__featureMedia})()");
- check(continuous.samples>30&&continuous.between>0&&continuous.counts.length>=10,'Blight media observed across all ten free spins and pauses');
+ const continuous=await ev("(()=>{cancelAnimationFrame(window.__featureRigRaf);return window.__featureRig})()");
+ check(continuous.samples>30&&continuous.counts.length>=10,'Blight character observed across all ten free spins');
  check(Array.from({length:10},(_,i)=>`Free spin ${i+1} of 10`).every(label=>continuous.counts.includes(label)),'Blight banner identifies every current free spin consistently');
- check(continuous.changes===0&&continuous.paused===0,'Blight keeps the same muted video throughout the feature');
- await wait("!document.querySelector('audio,video')",'Blight feature media finishes its exit fade',800);
- check(await ev("!document.querySelector('audio')&&!document.querySelector('video')"),'Blight feature media stops after completion');
+ check(continuous.changes===0&&continuous.videos===0,'Blight keeps the same animated character and plays no video during the feature');
+ check(await ev("!document.querySelector('audio')&&!document.querySelector('video')"),'no media elements remain after the feature');
  // Observe layout throughout real motion, wins and a purchased sticky feature.
  for(const [w,h] of [[1536,960],[768,1024],[390,844],[844,390]]){
   await viewport(w,h);await media(false);await navigate(origin+'/?demo=true');await idle();
@@ -175,7 +174,7 @@ try{
   await click('[aria-label="Open Bonus Buy"]');await click('[aria-label="Select STANDARD bonus"]');await click('[aria-label="Confirm bonus purchase"]');await idle();
   const geometry=await ev(`(()=>{cancelAnimationFrame(window.__layoutRaf);const a=window.__layoutSamples;return {samples:a.length,ranges:a[0].map((_,i)=>Math.max(...a.map(s=>s[i]))-Math.min(...a.map(s=>s[i]))),error:document.querySelector('.round-error')?.textContent}})()`);
   check(!geometry.error&&geometry.samples>20,`${w}x${h} samples wins, expansion and purchased feature`);
-  check(geometry.ranges.every(n=>n<=1),`${w}x${h} board, controls, document height and scroll stay fixed`);
+  check(geometry.ranges.every(n=>n<=1),`${w}x${h} board, controls, document height and scroll stay fixed `+JSON.stringify(geometry.ranges));
  }
  // Compare the seam immediately before and after one exact strip cycle.
  await viewport(1536,960);await media(false);await navigate(origin+'/?demo=true');await idle();

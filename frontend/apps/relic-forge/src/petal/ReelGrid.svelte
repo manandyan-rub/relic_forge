@@ -276,8 +276,8 @@
 	<div class="reel-window">
 		{#each board as column, r (r)}<div
 				class="reel-column"
-				class:locked={sticky && wilds.some((w) => w.reel === r)}
-				class:reel-in-motion={phase !== 'idle' && !(sticky && wilds.some((w) => w.reel === r))}
+				class:locked={sticky && wilds.some((w) => (w.reels ?? [w.reel]).includes(r))}
+				class:reel-in-motion={phase !== 'idle' && !(sticky && wilds.some((w) => (w.reels ?? [w.reel]).includes(r)))}
 				class:anticipating={anticipating.includes(r)}
 				style:--reel={r}
 			>
@@ -289,7 +289,7 @@
 					>
 						<ReelSymbol {symbol} {world} />
 					</div>{/each}
-				{#if phase !== 'idle' && !(sticky && wilds.some((w) => w.reel === r))}
+				{#if phase !== 'idle' && !(sticky && wilds.some((w) => (w.reels ?? [w.reel]).includes(r)))}
 					{@const symbols =
 						phase === 'landing'
 							? landingRows[r]
@@ -313,7 +313,7 @@
 				{/if}
 			</div>{/each}
 		<div class="wild-layer">
-			{#each wilds as wild (wild.reel)}<ExpandingWild {wild} {world} {sticky} />{/each}
+			{#each wilds as wild (wild.reel)}<ExpandingWild {wild} {world} {sticky} active={!spinning && phase === 'idle' && !!line && (wild.reels ?? [wild.reel]).some((r) => line!.positions.some((p) => p.reel === r))} />{/each}
 		</div>
 		{#if !spinning && phase === 'idle' && line}{#key line}<WinningPayline
 					{line}
