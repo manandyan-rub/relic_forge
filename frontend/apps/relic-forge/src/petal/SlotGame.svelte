@@ -13,6 +13,7 @@
  import type { World, Wild, Reaction, Round, BookEvent, Mode, PurchaseQuote, PurchaseReceiptData, BonusVariant, LineWin } from './types';
  import WorldSelection from './WorldSelection.svelte';
  import CharacterStage from './CharacterStage.svelte';
+ import RoomFx from './RoomFx.svelte';
  import ReelGrid from './ReelGrid.svelte';
  import FreeSpinsPresentation from './FreeSpinsPresentation.svelte';
  import FreeSpinsAward from './FreeSpinsAward.svelte';
@@ -32,12 +33,11 @@
  let board = $state(initialBoard());
  let wilds = $state<Wild[]>([]);
  let busy = $state(true), moving = $state(false), feature = $state(false);
- let freeSpins = $state(0), freeSpinNumber = $state(0), featureWin = $state(0), win = $state(0);
+ let freeSpins = $state(0), freeSpinNumber = $state(0), win = $state(0);
  let awardedFreeSpins = $state(0);
  let finishFreeSpinsAward: (()=>void) | undefined;
  let startFreeSpinsAward: (()=>void) | undefined;
  let reaction = $state<Reaction>('idle');
- let message = $state(tr('A little magic is waiting.'));
  let error = $state(''), blocked = $state(false), replayDone = $state(false);
  let replayRound = $state.raw<Round | null>(null);
  let replayCost = $state(0);
@@ -86,7 +86,13 @@
  let spinAudio: ReturnType<typeof createBloomWalkingAudio> | undefined;
  let countedWin = $state<number | null>(null), countedMultiplier = $state(0);
  let finishBigWin: (() => void) | undefined;
- let featureBase = 0;
+ // Single source of truth for the feature total: the round's running total win (setTotalWin)
+ // minus whatever the base spin had already won when the feature started.
+ let featureBase = $state(0);
+ const featureWin = $derived(Math.max(0, win - featureBase));
+ let summaryShown = false;
+ let summaryWin = $state<number | null>(null), summaryMultiplier = $state(0);
+ let finishSummary: (() => void) | undefined;
  const abort = new AbortController();
  const betLevels = $derived(demo() ? developmentBets : stateConfig.betAmountOptions.filter(b => Number.isFinite(b) && b>0));
  const bet = $derived(stateBet.betAmount);
@@ -95,13 +101,14 @@
  const canSpin = $derived(!locked && available(world) && validBet && stateBet.balanceAmount >= bet);
  // Shown instead of sending a wager the balance cannot cover (no /wallet/play leaves the browser).
  const lowBalance = $derived(!busy && !replay() && !replayDone && validBet && stateBet.balanceAmount < bet);
- const stoppable = $derived(busy && !quick && !blocked && !replay() && (moving || reaction==='spin') && countedWin===null && awardedFreeSpins===0);
+ const stoppable = $derived(busy && !quick && !blocked && !replay() && (moving || reaction==='spin') && countedWin===null && summaryWin===null && awardedFreeSpins===0);
  const canOpenBonus = $derived(!locked && validBet && !stateConfig.jurisdiction?.disabledBuyFeature);
  function money(n: number) { return formatCurrency(n,stateBet.currency || 'USD'); }
  // Wins count up to each new authoritative total, so multi-win rounds update incrementally.
  const winTween = new Tween(0,{duration:420,easing:cubicOut});
  $effect(()=>{const target=win;winTween.set(target,{duration:reduced||target<=winTween.target?0:Math.min(900,(turbo?180:420)+60*Math.log10(1+target/Math.max(bet,1e-9)))});});
  const shownWin = $derived(winTween.current===win?win:Math.floor(winTween.current/currencyStep(stateBet.currency))*currencyStep(stateBet.currency));
+ const shownFeatureWin = $derived(Math.max(0, shownWin - featureBase));
  const wait = (ms: number, actual = false) => new Promise<void>(resolve => {
   if (!mounted) return resolve();
   const done = () => { clearTimeout(timer); abort.signal.removeEventListener('abort',done); resolve(); };
@@ -177,6 +184,19 @@
    finishBigWin=done;abort.signal.addEventListener('abort',done,{once:true});
   });
  }
+ function presentFeatureSummary(total: number, stake: number) {
+  if(!mounted)return Promise.resolve();
+  showWinningLines=false;summaryWin=total;summaryMultiplier=total/stake;
+  return new Promise<void>(resolve=>{
+   let finished=false;
+   const done=()=>{
+    if(finished)return;finished=true;
+    abort.signal.removeEventListener('abort',done);
+    finishSummary=undefined;summaryWin=null;resolve();
+   };
+   finishSummary=done;abort.signal.addEventListener('abort',done,{once:true});
+  });
+ }
  function presentWinningLines() {
   if(!mounted || !showWinningLines || !winningLines.length || reduced) return Promise.resolve();
   presentingLines=true;activeWin=0;
@@ -214,8 +234,8 @@
   const s=cues();if(!s)return;
   if(kind==='wild')s.wild(world);else s.win(world,win/Math.max(bet,1e-9));
  }
- function fail(e: unknown) { spinAudio?.stop();awardAudio?.stop();countAudio?.stop();finishBigWin?.();finishFreeSpinsAward?.();error=e instanceof Error?tr(e.message):tr('The round could not be presented safely.'); blocked=true;busy=false;moving=false;auto=0; }
- function choose(next: World) { if (locked || !available(next)) return; spinAudio?.stop();awardAudio?.stop();world=next;stateBet.activeBetModeKey=next;board=initialBoard();wilds=[];win=0;receipt=null;winningLines=[];activeWin=0;showWinningLines=false;message=tr('A little magic is waiting.');reaction='idle'; }
+ function fail(e: unknown) { spinAudio?.stop();awardAudio?.stop();countAudio?.stop();finishBigWin?.();finishSummary?.();finishFreeSpinsAward?.();error=e instanceof Error?tr(e.message):tr('The round could not be presented safely.'); blocked=true;busy=false;moving=false;auto=0; }
+ function choose(next: World) { if (locked || !available(next)) return; spinAudio?.stop();awardAudio?.stop();world=next;stateBet.activeBetModeKey=next;board=initialBoard();wilds=[];win=0;receipt=null;winningLines=[];activeWin=0;showWinningLines=false;reaction='idle'; }
  function change(n: number) { if (locked) return; const i=betLevels.indexOf(bet); stateBet.betAmount=betLevels[Math.max(0,Math.min(betLevels.length-1,i+n))] ?? bet; }
  async function showEvent(e: BookEvent, stake: number, animate: boolean) {
   const amount=(v=0) => stake*v/100;
@@ -240,22 +260,29 @@
   else if(e.type==='winInfo') {
    winningLines=e.wins??[];activeWin=0;lineStake=stake;showWinningLines=winningLines.length>0;
   } else if(e.type==='setTotalWin') {
-   win=amount(e.amount); if(feature)featureWin=win-featureBase;
+   win=amount(e.amount);
    if(win/stake>=20 && !feature && animate){await presentWinningLines();if(!mounted)return;}
-   if(e.amount!>0){reaction=win/stake>=20?'big':'win';message=win/stake>=20?tr('A wonderful windfall!'):tr('Your magic is growing.');if(animate){if(reaction!=='big'||reduced)chime('win');await wait(220);}}
+   if(e.amount!>0){reaction=win/stake>=20?'big':'win';if(animate){if(reaction!=='big'||reduced)chime('win');await wait(220);}}
   } else if(e.type==='freeSpinTrigger'||e.type==='bonusStart') {
    const count=e.totalFs!;
-   featureBase=win;feature=true;freeSpins=count;freeSpinNumber=0;featureWin=0;wilds=[];
+   featureBase=win;feature=true;freeSpins=count;freeSpinNumber=0;wilds=[];
    winningLines=[];activeWin=0;showWinningLines=false;
-   reaction='intro';message=e.type==='bonusStart'?tr(`${variantTitle(e.variant!)} · ${count} Free Spins`):tr(`The petals awaken · ${count} Free Spins`);
+   reaction='intro';
    if(animate)await presentFreeSpinsAward(count);
   }
-  else if(e.type==='updateFreeSpin') {freeSpinNumber=e.amount!;freeSpins=11-freeSpinNumber;message=tr(`Free Spin ${freeSpinNumber} of 10`);}
-  else if(e.type==='freeSpinEnd') {freeSpins=0;featureWin=amount(e.amount);reaction='ending';message=tr('Your garden’s gift');if(animate)await wait(900);feature=false;}
-  else if(e.type==='wincap') {message=tr('5,000× · The garden’s greatest gift');reaction='big';}
+  else if(e.type==='updateFreeSpin') {freeSpinNumber=e.amount!;freeSpins=11-freeSpinNumber;}
+  else if(e.type==='freeSpinEnd') {
+   // The feature total always comes from the running total win (setTotalWin); the adapter has
+   // already checked that this event's amount equals it.
+   freeSpins=0;reaction='ending';
+   if(animate){await wait(500);if(!mounted)return;await presentFeatureSummary(featureWin,stake);summaryShown=true;}
+   feature=false;
+  }
+  else if(e.type==='wincap') {reaction='big';}
   else if(e.type==='finalWin') {
-   win=amount(e.amount);if(!win)message=tr('Another petal, another possibility.');freeSpins=0;
-   if(animate && win/stake>=20)await presentBigWin(win,stake);
+   win=amount(e.amount);freeSpins=0;
+   // A feature round already celebrated its total on the summary screen.
+   if(animate && !summaryShown && win/stake>=20)await presentBigWin(win,stake);
   }
  }
  async function consume(round: Round, stake: number, recovering=false, expectedMode?:Mode) {
@@ -268,7 +295,7 @@
   receipt=isBonusMode(decoded.mode)?{world,bonus:variantTitle(bonusConfig[decoded.mode].variant as BonusVariant),multiplier:decoded.costMultiplier,currency:receiptCurrency,baseBet:formatCurrency(stake,receiptCurrency),paid:formatCurrency(stake*decoded.costMultiplier,receiptCurrency),win:null}:null;
   const cursor=round.event==null?-1:Number(round.event);
   if(!Number.isInteger(cursor) || cursor < -1 || cursor>=decoded.events.length)throw new Error(tr('Invalid recovery cursor. Reload to recover this round.'));
-  feature=false;freeSpinNumber=0;wilds=[];win=0;featureWin=0;
+  feature=false;freeSpinNumber=0;wilds=[];win=0;featureBase=0;summaryShown=false;
   for(const e of decoded.events) {
    if(!mounted) return;
    const skip=recovering&&!replay()&&e.index<=cursor;
@@ -278,14 +305,14 @@
   }
   if(!mounted)return;
   await settle(round);
-  if(isBonusMode(decoded.mode)&&receipt)receipt={...receipt,win:formatCurrency(stake*decoded.payout/100,receipt.currency)};
-  if(replay()){replayDone=true;message=tr('Replay complete');}
+  if(isBonusMode(decoded.mode)&&receipt)receipt={...receipt,win:formatCurrency(win,receipt.currency)};
+  if(replay())replayDone=true;
  }
  async function run(mode:Mode=world) {
   const cost=modeCost(mode), purchaseMode=isBonusMode(mode);
   if(busy||blocked||replay()||replayDone||modeWorld(mode)!==world||!validBet||stateBet.balanceAmount<bet*cost)return false;
   if(purchaseMode ? (auto>0||Boolean(bonusUnavailableReason(mode))) : !available(world))return false;
-  busy=true;quick=false;error='';win=0;featureWin=0;winningLines=[];activeWin=0;showWinningLines=false;reaction='spin';moving=true;
+  busy=true;quick=false;error='';win=0;featureBase=0;winningLines=[];activeWin=0;showWinningLines=false;reaction='spin';moving=true;
   cues()?.click();
   const stake=bet, started=Date.now();
   prepareCountAudio()?.unlock();
@@ -360,7 +387,7 @@
    const round=resume as Round;
    const stake=Number(round.amount)/API_AMOUNT_MULTIPLIER;
    if(replay()){
-    try { const decoded=validateWallet(round,stake);world=decoded.world;replayCost=stake*decoded.costMultiplier;replayRound=$state.snapshot(round) as Round;busy=false;message=tr('Replay ready'); }
+    try { const decoded=validateWallet(round,stake);world=decoded.world;replayCost=stake*decoded.costMultiplier;replayRound=$state.snapshot(round) as Round;busy=false; }
     catch(e){fail(e);}
    }else void consume(round,stake,true).then(()=>{if(mounted){stateBet.betToResume=null;busy=false;reaction='idle';}}).catch(fail);
   }else{busy=false;if(replay()){blocked=true;error=tr('This replay has no authoritative round.');}}
@@ -371,15 +398,16 @@
 </script>
 
 <svelte:window onkeydown={keydown}/>
-<main class="petal-world" class:blight={world==='BLIGHT'} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${art(world,'room')}')`}>
- <div class="scene-art"></div><div class="scene-shade"></div>
+<main class="petal-world" class:blight={world==='BLIGHT'} class:in-feature={feature} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${art(world,'room')}')`}>
+ <div class="scene-art"><RoomFx {world} src={art(world,'room')} {reduced}/></div><div class="scene-shade"></div>
+ {#if feature && !reduced}<div class="feature-particles" aria-hidden="true">{#each Array.from({length:30},(_,i)=>i) as i (i)}<span style:--i={i}></span>{/each}</div>{/if}
  <svg class="svg-defs" aria-hidden="true" focusable="false"><defs>
   <filter id="ink-wobble" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="1.1" xChannelSelector="R" yChannelSelector="G"/></filter>
   <filter id="ink-wobble-strong" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="1.8" xChannelSelector="R" yChannelSelector="G"/></filter>
  </defs></svg>
  <div class="stage" style:width={`${stageW}px`} style:height={`${stageH}px`} style:--stage-scale={stageScale} style:--stage-h-px={`${stageH}px`} style:--stage-w-px={`${stageW}px`}>
  <header class="petal-header">
-  <div class="title-lockup"><span class="edition-mark"><UiIcon name="flower" size={26}/></span><div><h1>{tr("The Last Petal")}</h1><span class="eyebrow">{t('twoWorlds')}</span></div></div>
+  <div class="title-lockup"><span class="edition-mark"><UiIcon name="flower" size={26}/></span><div><h1 class="logo-title" style:--logo="url('./art/brand/logo-the-last-petal.webp?v=1')"><span class="visually-hidden">{tr("The Last Petal")}</span></h1></div></div>
   <WorldSelection {world} {locked} {available} select={choose}/>
   <div class="header-tools">
    <button onclick={()=>panel='rules'} aria-label={tr("Open game rules")}><UiIcon name="help" size={21}/></button>
@@ -390,16 +418,12 @@
  <section class="game-scene">
   <CharacterStage {world} {reaction} {feature} {reduced}/>
   <div class="slot-stage">
-   <div class="board-wrap"><FreeSpinsPresentation active={feature} current={freeSpinNumber} remaining={freeSpins} total={money(featureWin)}/><ReelGrid bind:this={reelGrid} {turbo} {quick} {board} {world} spinning={moving} {wilds} sticky={feature} {highlights} {winCells} line={showWinningLines ? selectedWin : undefined} {reduced} onreelstop={reelStopped} onanticipate={()=>cues()?.anticipation(world)}/></div>
+   <div class="board-wrap"><ReelGrid bind:this={reelGrid} {turbo} {quick} {board} {world} spinning={moving} {wilds} sticky={feature} {highlights} {winCells} line={showWinningLines ? selectedWin : undefined} {reduced} onreelstop={reelStopped} onanticipate={()=>cues()?.anticipation(world)}/></div>
   </div>
-  <aside class="under-reels info-rail">
-   <WinPresentation win={money(shownWin)} message={lowBalance ? t('insufficient') : message} big={win/bet>=20} warn={lowBalance}/>
+  <aside class="under-reels info-rail" class:in-feature={feature}>
+   <FreeSpinsPresentation active={feature} current={freeSpinNumber} remaining={freeSpins} total={money(shownFeatureWin)}/>
+   <WinPresentation win={money(shownWin)} label={lowBalance ? t('insufficient') : t('win')} big={win/bet>=20} warn={lowBalance}/>
    <div class="round-details"><div class="line-detail" aria-live="polite" title={lineDetail}>{lineDetail}</div></div>
-   {#if !portrait}<div class="feature-notes">
-    <span class="world-description"><UiIcon name="flower" size={14}/><span>{world==='BLOOM'?tr('More frequent features · Gentler magic'):tr('Rarer features · Greater volatility')}</span></span>
-    <span class="feature-hint"><UiIcon name="sparkle" size={14}/><span>{tr('3 SCATTERS · 10 FREE SPINS')}</span></span>
-    <span class="feature-hint"><UiIcon name="sparkle" size={14}/><span>{tr("5,000× MAX WIN")}</span></span>
-   </div>{/if}
    <div class="purchase-summary"><PurchaseReceipt {receipt}/></div>
   </aside>
  </section>
@@ -413,10 +437,11 @@
  {:else}
   <BetControls bet={money(bet)} balance={money(stateBet.balanceAmount)} balanceValue={stateBet.balanceAmount} win={money(shownWin)} winning={win>0 && !busy} {locked} {canSpin} {busy} {stoppable} {auto} {turbo} {canOpenBonus} openBonus={()=>panel='bonus'} autoAllowed={!stateConfig.jurisdiction?.disabledAutoplay} turboAllowed={!stateConfig.jurisdiction?.disabledTurbo} {change} spin={()=>void spin()} stop={stopReels} toggleAuto={()=>void toggleAuto()} toggleTurbo={()=>turbo=!turbo} {betLevels} betValue={bet} format={money} setBet={v=>{if(!locked&&betLevels.includes(v))stateBet.betAmount=v;}}/>
  {/if}
- <div class="game-footnote"><span>{demo()?tr('DEVELOPMENT DEMO · FIXED SHOWCASE BOOKS'):replay()?tr('READ-ONLY REPLAY'):tr('THE LAST PETAL')}</span><span>{stateConfig.jurisdiction?.displaySessionTimer?tr(`Session ${Math.floor(elapsed/60)}:${String(elapsed%60).padStart(2,'0')}`):''}{stateConfig.jurisdiction?.displayNetPosition?tr(` · Net ${money(netPosition)}`):''}</span></div>
+ <div class="game-footnote"><span>{demo()?tr('DEVELOPMENT DEMO · FIXED SHOWCASE BOOKS'):replay()?tr('READ-ONLY REPLAY'):''}</span><span>{stateConfig.jurisdiction?.displaySessionTimer?tr(`Session ${Math.floor(elapsed/60)}:${String(elapsed%60).padStart(2,'0')}`):''}{stateConfig.jurisdiction?.displayNetPosition?tr(` · Net ${money(netPosition)}`):''}</span></div>
  </div>
  {#if awardedFreeSpins>0}<FreeSpinsAward {world} count={awardedFreeSpins} {reduced} onreveal={()=>startFreeSpinsAward?.()} oncontinue={(stopAutoplay=false)=>{if(stopAutoplay)auto=0;finishFreeSpinsAward?.();}}/>{/if}
  {#if confirmAuto}<AutoPlayConfirm bet={money(bet)} maximum={money(bet*10)} confirm={()=>void startAuto()} close={()=>confirmAuto=false}/>{/if}
+ {#if summaryWin!==null}<BigWinCountUp {world} kicker={t('freeSpins')} title={tr('Feature complete')} amount={summaryWin} multiplier={summaryMultiplier} format={money} {reduced} {sound} {countAudio} oncontinue={(stopAutoplay=false)=>{if(stopAutoplay)auto=0;finishSummary?.();}}/>{/if}
  {#if countedWin!==null}<BigWinCountUp {world} amount={countedWin} multiplier={countedMultiplier} format={money} {reduced} {sound} {countAudio} oncontinue={(stopAutoplay=false)=>{if(stopAutoplay)auto=0;finishBigWin?.();}}/>{/if}
  {#if panel==='bonus'}<BonusBuy {world} stake={bet} currency={stateBet.currency} balance={stateBet.balanceAmount} format={money} reason={bonusUnavailableReason} close={()=>panel=null} {purchase}/>
  {:else if panel}<GameSettings {panel} {world} close={()=>panel=null} {reduced} setReduced={v=>reduced=v} {sound} setSound={v=>sound=v} {bet} format={money} {turbo} turboAllowed={!stateConfig.jurisdiction?.disabledTurbo} setTurbo={v=>turbo=v}/>{/if}

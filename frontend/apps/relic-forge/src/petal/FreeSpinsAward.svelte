@@ -2,6 +2,7 @@
  import { tr, t } from './i18n';
 	import { onMount } from 'svelte';
 	import { art } from './config';
+	import RoomFx from './RoomFx.svelte';
 	import FreeSpinsGift from './FreeSpinsGift.svelte';
 	import type { World } from './types';
 
@@ -20,6 +21,36 @@
 	let giftReady = $state(false);
 	let rewardRevealed = $state(false);
 	let revealTimer: ReturnType<typeof setTimeout> | undefined;
+	let presenter = $state<HTMLElement>();
+	let standOffset = $state('');
+
+	/*
+	 * Bloom: Grandma stands on the round coffee table of the painted room. The room is drawn with
+	 * `background: center / cover`, so find the table top on screen and move the presentation so
+	 * her slippers land on it, at any window size.
+	 */
+	const ROOM_RATIO = 2560 / 1810;
+	const TABLE_TOP = { x: 0.445, y: 0.662 }; // in the room painting
+	const FEET = { x: 0.4, y: 0.975 }; // in the Grandma image
+	function placeOnTable() {
+		if (world !== 'BLOOM' || !dialog || !presenter) { standOffset = ''; return; }
+		const box = dialog.getBoundingClientRect();
+		const coverW = Math.max(box.width, box.height * ROOM_RATIO);
+		const coverH = coverW / ROOM_RATIO;
+		const tx = box.left + (box.width - coverW) / 2 + coverW * TABLE_TOP.x;
+		const ty = box.top + (box.height - coverH) / 2 + coverH * TABLE_TOP.y;
+		const r = presenter.getBoundingClientRect();
+		const [ox, oy] = standOffset ? standOffset.match(/-?[\d.]+/g)!.map(Number) : [0, 0];
+		const fx = r.left - ox + r.width * FEET.x;
+		const fy = r.top - oy + r.height * FEET.y;
+		// Keep the move modest so the presentation never leaves the screen on odd window shapes.
+		const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+		let dy = clamp(ty - fy, box.height * 0.12);
+		// Never push the "YOU WON / 10 FREE SPINS" text off the top of the screen.
+		const reward = presenter.querySelector('.award-reward');
+		if (reward) dy = Math.max(dy, box.top + 8 - (reward.getBoundingClientRect().top - oy));
+		standOffset = `${clamp(tx - fx, box.width * 0.18).toFixed(1)}px ${dy.toFixed(1)}px`;
+	}
 	let loadTimer: ReturnType<typeof setTimeout> | undefined;
 
 	function finishReveal() {
@@ -71,6 +102,11 @@
 		dialog?.showModal();
 		dialog?.addEventListener('keydown', handleKeydown);
 		startButton?.focus({ preventScroll: true });
+		placeOnTable();
+		const settle = requestAnimationFrame(placeOnTable);
+		const afterEnter = setTimeout(placeOnTable, 320); // after the 240 ms enter animation
+		const ro = new ResizeObserver(() => placeOnTable());
+		if (dialog) ro.observe(dialog);
 		// A stalled decorative image must never hold up the feature.
 		if (!giftReady) loadTimer = setTimeout(() => {
 			giftReady = true;
@@ -79,6 +115,9 @@
 		return () => {
 			clearTimeout(loadTimer);
 			clearTimeout(revealTimer);
+			cancelAnimationFrame(settle);
+			clearTimeout(afterEnter);
+			ro.disconnect();
 			dialog?.removeEventListener('keydown', handleKeydown);
 			if (dialog?.open) dialog.close();
 			document.documentElement.style.overflow = previousOverflow;
@@ -104,10 +143,11 @@
 	aria-describedby={`${id}-description`}
 	oncancel={handleCancel}
 >
-	<div class="scene" aria-hidden="true"></div>
+	<div class="scene" aria-hidden="true"><RoomFx {world} src={art(world, 'room')} {reduced} /></div>
 	<div class="content" class:gift-ready={giftReady}>
-		<div class="presentation">
-			<div class="presenter">
+		<div class="presentation" style:translate={standOffset || null}>
+			<div class="presenter" bind:this={presenter}>
+				<span class="presenter-shadow" aria-hidden="true"></span>
 				<img
 					class="presenter-art"
 					src={world === 'BLOOM' ? art(world, 'guardian') : './art/blight-gift-presenter.webp'}
@@ -224,7 +264,28 @@
 		aspect-ratio: 453 / 650;
 	}
 
+	/* Where she stands: a soft contact shadow on the table top under her slippers. */
+	.presenter-shadow {
+		position: absolute;
+		left: 40%;
+		bottom: 0.5%;
+		width: 58%;
+		height: 6.5%;
+		translate: -50% 0;
+		border-radius: 50%;
+		background: radial-gradient(ellipse closest-side, #1a0e08d9, #1a0e0880 45%, transparent);
+		filter: blur(3px);
+		pointer-events: none;
+	}
+
+	.award[data-world='BLIGHT'] .presenter-shadow {
+		left: 50%;
+		width: 56%;
+		background: radial-gradient(ellipse closest-side, #0a0504e6, #0a050490 45%, transparent);
+	}
+
 	.presenter-art {
+		position: relative;
 		display: block;
 		width: 100%;
 		height: 100%;

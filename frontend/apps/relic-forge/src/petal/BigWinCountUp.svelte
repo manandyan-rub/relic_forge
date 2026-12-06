@@ -8,9 +8,12 @@
 	import type { createWinCountAudio } from './winCountAudio';
 
 	let {
-		world, amount, multiplier, format, reduced, sound, countAudio, oncontinue,
+		world, amount, multiplier, format, reduced, sound, countAudio, oncontinue, kicker, title,
 	}: {
 		world: World;
+		/** Defaults give the big-win screen; the free-spins summary passes its own heading. */
+		kicker?: string;
+		title?: string;
 		amount: number;
 		multiplier: number;
 		format: (amount: number) => string;
@@ -116,8 +119,8 @@
 		{#each Array.from({ length: 14 }, (_, i) => i) as i (i)}<span class="falling-petal" style:--i={i}></span>{/each}
 	</div>
 	<div class="count-content">
-		<p class="count-kicker">{tr("THE LAST PETAL")}</p>
-		<h2 id={`${id}-heading`}>{tr("BIG WIN")}</h2>
+		<p class="count-kicker">{kicker ?? tr("THE LAST PETAL")}</p>
+		<h2 id={`${id}-heading`}>{title ?? tr("BIG WIN")}</h2>
 		<div class="count-amount" dir="ltr" style={`--amount-characters:${Math.max(6, target.length)}`} aria-hidden="true">
 			<strong class="count-target">{target}</strong>
 			<strong class="count-value">{format(displayed)}</strong>

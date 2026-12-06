@@ -19,8 +19,7 @@ AUTHOR_H = 600
 
 CHARACTERS = {
 	'bloom-grandma': dict(src='Ռիմա2_20260607152304.png', parts=[
-		dict(name='hand', anim='wave', pivot=(326, 182), overlap=14,
-			poly=[(318, 150), (352, 146), (418, 160), (419, 198), (360, 202), (318, 200)]),
+		# Hand stays still (owner's choice); grandma only breathes.
 	]),
 	'bloom-gnome': dict(src='Untitled91_0004-35-53.png', parts=[
 		# Both arms stay still (owner's choice); the gnome only breathes.

@@ -1,5 +1,6 @@
 <script lang="ts">
- import { tr } from './i18n';
+ import { tr, t } from './i18n';
+	// Shown in the win panel's place during the feature: only the spin counter and the feature total.
 	let {
 		active,
 		current,
@@ -13,20 +14,12 @@
 				? tr(`Free spin ${current} of 10`)
 				: tr(`${remaining} free spins`),
 	);
-	const compactProgress = $derived(
-		remaining === 0 ? tr('Complete') : current > 0 ? tr(`Spin ${current} / 10`) : tr(`${remaining} free spins`),
-	);
 </script>
 
 {#if active}
-	<div class="free-spins-banner" role="status" aria-atomic="true">
-		<span class="free-spins-kicker">{tr("THE PETALS AWAKEN")}</span>
-		<strong class="free-spins-count" aria-label={progress}>
-			<span class="free-spins-progress-full" aria-hidden="true">{progress}</span>
-			<span class="free-spins-progress-compact" aria-hidden="true">{compactProgress}</span>
-		</strong>
-		<span class="free-spins-win"
-			><span>{tr("Feature win")}</span><strong title={total}>{total}</strong></span
-		>
+	<div class="free-spins-panel" role="status" aria-atomic="true">
+		<strong class="free-spins-count">{progress}</strong>
+		<small class="free-spins-label">{t('featureWin')}</small>
+		<strong class="free-spins-total" title={total}>{total}</strong>
 	</div>
 {/if}

@@ -8,7 +8,7 @@ const output=process.env.QA_OUTPUT??join(process.cwd(),'art','qa');mkdirSync(out
 const chrome=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 if(!chrome)throw Error('No installed browser');
 const profile=mkdtempSync(join(tmpdir(),'petal-qa-'));
-const browser=spawn(chrome,['--headless=new','--remote-debugging-port=0',`--user-data-dir=${profile}`,'--no-first-run','--disable-gpu','about:blank'],{stdio:'ignore',windowsHide:true});
+const browser=spawn(chrome,['--headless=new','--mute-audio','--remote-debugging-port=0',`--user-data-dir=${profile}`,'--no-first-run','--disable-gpu','about:blank'],{stdio:'ignore',windowsHide:true});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 let socket;
 const results=[],errors=[],retiredBigMediaRequests=[];
@@ -96,7 +96,7 @@ try{
    await idle();
   }
   await click('.world-choice:nth-child(2)');
-  check(await ev(`document.querySelector('main').dataset.world==='BLIGHT'&&document.querySelector('.world-description').textContent.includes(${JSON.stringify(code==='en'?'Rarer features':pack.blightDesc)})`),code+' localized Blight world');
+  check(await ev(`document.querySelector('main').dataset.world==='BLIGHT'&&[...document.querySelectorAll('.world-choice')].some(e=>e.textContent.includes(${JSON.stringify(pack.blightDesc)}))`),code+' localized Blight world');
   await click('[aria-label='+JSON.stringify((code==='en'?'Open Bonus Buy':pack.bonusBuy))+']');await click('[data-bonus-mode="BLIGHT_MYTHIC_BONUS"] .bonus-select');
   check(await ev(`document.querySelector('.purchase-confirmation h3').textContent.includes(${JSON.stringify(code==='en'?'Mythic':pack.mythic)})&&document.querySelector('.purchase-total dt').textContent===${JSON.stringify(pack.fullCost)}`),code+' localized Blight Mythic confirmation');await click('.modal-close');
   missing[code]=await ev("(async()=>[...(await import('/src/petal/i18n.ts')).untranslatedSources])()");

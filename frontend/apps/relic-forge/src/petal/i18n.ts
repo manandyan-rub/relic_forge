@@ -64,16 +64,13 @@ export function t(key: TextKey, values: Record<string, string | number> = {}) {
 
 const aliases: Partial<Record<TextKey,string[]>> = {
  ready:['A little magic is waiting.','A little garden magic','Make yourself at home'],
- win:['Your magic is growing.'], bigWin:['A wonderful windfall!'], noWin:['Another petal, another possibility.'],
+ win:['Your magic is growing.'], bigWin:['A wonderful windfall!'],
  gift:['Your garden’s gift'], maxWin:['5,000× · The garden’s greatest gift'],
  bloomDesc:['More frequent features · Gentler magic','Where a little kindness grows into magic.'],
  blightDesc:['Rarer features · Greater volatility','Where the last light meets the shadows.'],
- bloomCaption:['EVERY FLOWER HOLDS A LITTLE'], blightCaption:['EVEN IN DARKNESS, THERE IS'],
  bloomGarden:['THE ENCHANTED GARDEN','A garden full of possibility'], blightGarden:['THE WITHERED GARDEN','What sleeps beneath the roots'],
  freeSpins:['THE PETALS AWAKEN','10 Free Spins','10 FREE SPINS','3 SCATTERS · 10 FREE SPINS','· 10 FREE SPINS','Choose a bonus. Ten Free Spins. A little more magic.','3 Scatters award 10 Free Spins.'],
  standard:['A LITTLE WONDER'], super:['ROOTED IN MAGIC'], mythic:['THE RAREST CHAPTER'],
- goodLuck:['Let your fortune blossom.','See what the shadows keep.'],
- twoWorlds:['TWO WORLDS. ONE LAST PETAL.','AN ENCHANTED','TALE OF FORTUNE'],
  settings:['Open settings','Game settings'], rules:['Open game rules'],
  close:['Close dialog','Close Bonus Buy'], bonusBuy:['Open Bonus Buy','Confirm Bonus Buy','Bonus Buy:'],
  spin:['Spin'], start10:['Start 10 autoplay spins','Confirm 10 autoplay spins'], stopAutoplay:['Stop autoplay'], turbo:['Toggle turbo'],

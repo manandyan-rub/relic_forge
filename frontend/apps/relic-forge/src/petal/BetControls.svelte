@@ -47,6 +47,6 @@
     </div>
    {/if}
   </div>
-  <button class="bonus-buy-button" disabled={!canOpenBonus} onclick={openBonus} aria-label={tr("Open Bonus Buy")}><UiIcon name="flower" size={26}/><span>{tr("BONUS BUY")}<small>{tr("10 FREE SPINS")}</small></span></button>
+  <button class="bonus-buy-button" disabled={!canOpenBonus} onclick={openBonus} aria-label={tr("Open Bonus Buy")} style:--banner-bloom="url('./art/brand/bonus-buy-bloom.webp?v=1')" style:--banner-blight="url('./art/brand/bonus-buy-blight.webp?v=1')"><UiIcon name="flower" size={26}/><span>{tr("BONUS BUY")}<small>{tr("10 FREE SPINS")}</small></span></button>
  </div>
 </footer>

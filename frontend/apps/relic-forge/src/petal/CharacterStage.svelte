@@ -7,10 +7,11 @@
  let { world, reaction }: { world: World; reaction: Reaction; feature?: boolean; reduced?: boolean } = $props();
  const key = $derived(world === 'BLOOM' ? 'bloom-traveler' : 'blight-keeper');
  const rig = $derived(rigs[key]);
- const rigSrc = (part: string) => `./art/wild/${key}-${part}.webp?v=5`;
+ const rigSrc = (part: string) => `./art/wild/${key}-${part}.webp?v=6`;
 </script>
 <aside class="character-stage" data-reaction={reaction} aria-label={`${world === 'BLOOM' ? tr('The Lantern Traveler') : tr('The Withered Keeper')}: ${t(({idle:'ready',spin:'spinning',anticipation:'ready',win:'win',wild:'wild',intro:'freeSpins',big:'bigWin',ending:'complete'} as const)[reaction])}`}>
  <div class="character-figure">
+  <div class="stand-spot" aria-hidden="true"></div>
   <div class="character-art stage-rig-wrap" role="img" aria-label={world === 'BLOOM' ? tr('Magical forest traveler holding a lantern staff') : tr('Hooded Blight creature with a chained weapon')}>
    {#key key}
     <div class="stage-rig" style:aspect-ratio={`${rig.width} / ${rig.height}`}>
@@ -24,5 +25,4 @@
    {/key}
   </div>
  </div>
- <div class="character-caption"><small>{world === 'BLOOM' ? tr('EVERY FLOWER HOLDS A LITTLE') : tr('EVEN IN DARKNESS, THERE IS')}</small><strong>{world === 'BLOOM' ? tr('Magic.') : tr('Power.')}</strong><span>{world === 'BLOOM' ? tr('Let your fortune blossom.') : tr('See what the shadows keep.')}</span></div>
 </aside>

@@ -17,11 +17,14 @@
  const label = $derived(symbol === 'wild' ? tr('WILD') : tr('SCATTER'));
  const petal = 'M0 0 C -9 -9 -8 -24 0 -30 C 8 -24 9 -9 0 0Z';
 </script>
-<div class="symbol symbol-{symbol}" aria-label={worldLabels[world][symbol]}>
+<div class="symbol symbol-{symbol}" class:art-wild={symbol === 'wild' && bloom} aria-label={worldLabels[world][symbol]}>
  {#if ['keeper','traveler','guardian'].includes(symbol)}
   <img src={art(world,symbol === 'keeper' ? 'keeper-symbol' : symbol)} alt="" draggable="false" />
  {:else if ['flower','lantern','key','book','mushroom'].includes(symbol)}
   <img class="prop-art" src={art(world,symbol)} alt="" draggable="false"/>
+ {:else if symbol === 'wild' && bloom}
+  <!-- Owner's hand-drawn Bloom Wild on a deep green tile (Blight keeps the drawn one for now). -->
+  <img class="wild-art" src={art(world,'wild')} alt="" draggable="false"/>
  {:else}
   <svg viewBox="0 0 100 100" aria-hidden="true" class="object-symbol special-symbol">
    <defs>

@@ -2,18 +2,7 @@
  "bloom-grandma": {
   "width": 446,
   "height": 640,
-  "parts": [
-   {
-    "name": "hand",
-    "anim": "wave",
-    "left": 75.56053811659193,
-    "top": 25.3125,
-    "width": 24.43946188340807,
-    "height": 8.4375,
-    "originX": 9.847094801223255,
-    "originY": 59.506172839506156
-   }
-  ]
+  "parts": []
  },
  "bloom-gnome": {
   "width": 550,

@@ -16,7 +16,7 @@
  const covered = $derived(wild.reels ?? [wild.reel]);
  const first = $derived(Math.min(...covered));
  const span = $derived(covered.length);
- const src = (name: string) => `./art/wild/${key}-${name}.webp?v=5`;
+ const src = (name: string) => `./art/wild/${key}-${name}.webp?v=6`;
 </script>
 <div class="expanded-wild char-wild" class:sticky class:in-line={active} data-character={key} class:double={span === 2} style:grid-column={`${first + 1} / span ${span}`} aria-label={`${t('reel')} ${wild.reel+1}, ${sticky?t('stickyWild'):t('petalWild')}, ${wild.multiplier}×`}>
  <div class="char-wild-head">

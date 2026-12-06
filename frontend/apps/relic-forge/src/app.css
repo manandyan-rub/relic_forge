@@ -2769,7 +2769,11 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	border-color: #ffd877;
 	outline: 3px solid #ffd877;
 	outline-offset: -1px;
-	animation: wild-line-pulse 0.9s ease-in-out infinite;
+	/* Keep the entry animation in the list: dropping it and adding it back would replay
+	   the card opening every time the line highlight ends. */
+	animation:
+		char-card-in 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) both,
+		wild-line-pulse 0.9s ease-in-out infinite;
 }
 .blight .char-wild.in-line {
 	border-color: #e48ac2;
@@ -2795,4 +2799,517 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	50% {
 		scale: 1.12;
 	}
+}
+
+/* ---------- Clean info rail: just the win; the free-spins panel takes its place in the feature ---------- */
+.info-rail {
+	position: relative;
+}
+.win-presentation:not(.warn) small {
+	font-style: normal;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+/* The panel sits over the rail without changing its size, so the board never moves. */
+.info-rail.in-feature > :not(.free-spins-panel) {
+	visibility: hidden;
+}
+.free-spins-panel {
+	position: absolute;
+	z-index: 2;
+	top: 50%;
+	left: 0;
+	right: 0;
+	translate: 0 -50%;
+	display: grid;
+	justify-items: center;
+	gap: 2px;
+	padding: 14px 16px 16px;
+	border: 2px solid var(--ink);
+	border-radius: 16px;
+	background: var(--panel);
+	box-shadow:
+		inset 0 0 0 1.5px var(--line-soft),
+		0 0 0 3px #ffd87766,
+		0 8px 24px #0008;
+	text-align: center;
+}
+.blight .free-spins-panel {
+	box-shadow:
+		inset 0 0 0 1.5px var(--line-soft),
+		0 0 0 3px #e48ac266,
+		0 8px 24px #000a;
+}
+.petal-world .free-spins-panel .free-spins-count {
+	margin-bottom: 6px;
+	color: #fff1d0;
+	font-family: var(--display-font);
+	font-size: 26px;
+	font-weight: 800;
+	line-height: 1.1;
+	white-space: nowrap;
+	text-shadow: 0 2px 0 var(--ink);
+}
+.free-spins-label {
+	color: #e7d6b0;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+.free-spins-total {
+	max-width: 100%;
+	overflow: hidden;
+	color: var(--gold);
+	font-family: var(--display-font);
+	font-size: 44px;
+	font-weight: 800;
+	line-height: 1.05;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums lining-nums;
+	text-shadow: 0 2px 0 var(--ink);
+}
+/* Under the reels (portrait, square windows): one row, counter left, total right. */
+.portrait .free-spins-panel,
+.squarish .free-spins-panel {
+	grid-template-columns: auto auto;
+	grid-template-rows: auto auto;
+	justify-content: center;
+	align-items: center;
+	column-gap: 22px;
+	row-gap: 0;
+	padding: 8px 18px;
+}
+.portrait .free-spins-panel .free-spins-count,
+.squarish .free-spins-panel .free-spins-count {
+	grid-row: 1 / span 2;
+	margin: 0;
+	font-size: 22px;
+}
+.portrait .free-spins-total,
+.squarish .free-spins-total {
+	font-size: 34px;
+}
+
+/* ---------- Free Spins mode: warmer room, glowing frame, petals (Bloom) or embers and ash (Blight) ---------- */
+.scene-art {
+	transition: filter 0.8s ease;
+}
+.petal-world.in-feature .scene-art {
+	filter: brightness(1.12) saturate(1.2) sepia(0.22);
+}
+.blight.in-feature .scene-art {
+	filter: brightness(1.3) saturate(1.25) sepia(0.18) hue-rotate(-10deg) contrast(1.04);
+}
+.petal-world.in-feature .reel-cabinet::after {
+	content: '';
+	position: absolute;
+	inset: -7px;
+	z-index: -1;
+	border: 5px solid #ffd877;
+	border-radius: 24px;
+	outline: 2px solid var(--ink);
+	pointer-events: none;
+	animation: feature-frame-glow 1.6s ease-in-out infinite alternate;
+}
+.blight.in-feature .reel-cabinet::after {
+	border-color: #ef8f5a;
+}
+@keyframes feature-frame-glow {
+	from {
+		opacity: 0.55;
+	}
+	to {
+		opacity: 1;
+	}
+}
+.feature-particles {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+}
+.feature-particles span {
+	position: absolute;
+	top: -40px;
+	left: calc(var(--i) * 3.3% + 0.5%);
+	width: 22px;
+	height: 30px;
+	border: 2px solid #4a2f22;
+	border-radius: 100% 0 100% 0;
+	background: #f29a8c;
+	opacity: 0.95;
+	animation: feature-petal calc(7s + var(--i) * 0.23s) linear calc(var(--i) * -0.91s) infinite;
+}
+.feature-particles span:nth-child(3n) {
+	background: #fbe6c4;
+}
+.feature-particles span:nth-child(4n + 1) {
+	scale: 0.7;
+}
+@keyframes feature-petal {
+	from {
+		transform: translate(0, 0) rotate(0deg);
+	}
+	50% {
+		transform: translate(46px, 55vh) rotate(210deg);
+	}
+	to {
+		transform: translate(-24px, 115vh) rotate(430deg);
+	}
+}
+.blight .feature-particles span {
+	top: auto;
+	bottom: -20px;
+	width: 12px;
+	height: 12px;
+	border: 1.5px solid #3a1608;
+	border-radius: 50%;
+	background: #ffb062;
+	box-shadow: 0 0 10px 3px #ff6a2a99;
+	animation-name: feature-ember;
+	animation-duration: calc(6s + var(--i) * 0.19s);
+}
+.blight .feature-particles span:nth-child(3n) {
+	width: 10px;
+	height: 6px;
+	border-radius: 40% 60% 50% 50%;
+	background: #8d817a;
+	box-shadow: none;
+	opacity: 0.7;
+}
+@keyframes feature-ember {
+	from {
+		transform: translate(0, 0);
+		opacity: 0;
+	}
+	12% {
+		opacity: 0.9;
+	}
+	55% {
+		transform: translate(-30px, -55vh);
+	}
+	to {
+		transform: translate(26px, -112vh);
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.feature-particles,
+	.petal-world.in-feature .reel-cabinet::after {
+		display: none;
+	}
+}
+
+/* ---------- Symbols fill the cell: ~88% of the cell height, up to 90% of its width ---------- */
+.reel-cell .symbol,
+.reel-spin-cell .symbol {
+	width: 100%;
+	height: 100%;
+}
+.reel-cell .symbol > img,
+.reel-spin-cell .symbol > img {
+	max-width: 90%;
+	height: 88%;
+}
+
+/* ---------- Layout fit fixes (the 40px cabinet header and the reserved receipt row were not counted) ---------- */
+/* Phone landscape and popout: the reels end above the bet bar. */
+.short-landscape .slot-stage {
+	--win-h: calc(var(--mid-h) - 78px);
+}
+.mini .slot-stage {
+	--win-h: calc(var(--mid-h) - 74px);
+}
+/* Square-ish windows: room for the win row and the receipt row under the reels. */
+.squarish .slot-stage {
+	--win-h: min(calc(var(--mid-h) - 250px), calc((var(--stage-w-px, 1280px) - 90px) / var(--win-ratio, 1.55)));
+}
+/* Short portrait (small phones, tablets): the bet bar already shows the win, so the rail keeps only
+   the line detail and the receipt row; a low-balance warning floats over that row. */
+.short-portrait .info-rail > .win-presentation:not(.warn) {
+	display: none;
+}
+.short-portrait .info-rail > .win-presentation.warn {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	left: 0;
+	right: 0;
+}
+.short-portrait .game-scene {
+	--p-win-h: min(calc(var(--stage-w-px, 540px) - 54px), calc(var(--mid-h) - 164px));
+}
+/* Phone landscape: logo and world switch stay clear of the reel frame's top corners. */
+.short-landscape .title-lockup {
+	scale: 0.8;
+	transform-origin: 0 0;
+}
+.short-landscape .world-selection {
+	scale: 0.84;
+	transform-origin: 100% 0;
+}
+/* Long Bonus Buy labels (e.g. Spanish) wrap inside the bar instead of pushing past its edge. */
+.bar-v2 .bar-right {
+	min-width: 0;
+}
+.bar-v2 .bonus-buy-button {
+	flex-shrink: 1;
+	max-width: 100%;
+}
+html:not(:lang(en)) .bar-v2 .bonus-buy-button > span {
+	line-height: 1.1;
+}
+
+/* ---------- Premium symbols: an inked, paper-textured colour fill over the whole cell for the three paying characters ---------- */
+/* One flat colour per tier (Keeper > Traveler > Guardian), no gradient or glow. */
+.symbol-keeper,
+.symbol-traveler,
+.symbol-guardian {
+	isolation: isolate;
+}
+.symbol-keeper::before,
+.symbol-traveler::before,
+.symbol-guardian::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 3px;
+	border: 2px solid var(--ink);
+	border-radius: 10px;
+	outline: 1.5px solid #fff8e04d;
+	outline-offset: -6px;
+	background: var(--paper-noise), var(--tile);
+}
+.symbol-keeper {
+	--tile: #e6b95a;
+}
+.symbol-traveler {
+	--tile: #dc957f;
+}
+.symbol-guardian {
+	--tile: #a3bccb;
+}
+.blight .symbol-keeper {
+	--tile: #c25a4f;
+}
+.blight .symbol-traveler {
+	--tile: #9b7cab;
+}
+.blight .symbol-guardian {
+	--tile: #7fa29a;
+}
+/* The character stands a little inside its card. */
+.reel-cell .symbol-keeper > img,
+.reel-cell .symbol-traveler > img,
+.reel-cell .symbol-guardian > img,
+.reel-spin-cell .symbol-keeper > img,
+.reel-spin-cell .symbol-traveler > img,
+.reel-spin-cell .symbol-guardian > img {
+	height: 86%;
+}
+
+
+/* ---------- Stand spots: every character stands on a place in the room, not in the air ---------- */
+/* Main game: a round braided rug (Bloom) or a mossy root stone with embers (Blight). */
+.character-figure .stand-spot {
+	position: absolute;
+	z-index: 0;
+	left: 50%;
+	bottom: -3.5%;
+	width: min(118%, calc((var(--mid-h) - 120px) * 0.62));
+	aspect-ratio: 3.4;
+	translate: -50% 0;
+	border-radius: 50%;
+	pointer-events: none;
+	background:
+		radial-gradient(ellipse 24% 22% at 50% 46%, #140b06a8, #140b0600),
+		repeating-radial-gradient(ellipse closest-side, #0000 0 5.5%, #7a604a2e 5.5% 7%),
+		radial-gradient(ellipse closest-side, #ead7b2 0 26%, #b9a693 26% 34%, #e4cfa8 34% 46%, #c98f6a 46% 52%, #e2cca5 52% 64%, #a4bfcd 64% 75%, #7f9cae 75% 80%, #7f9cae00 83%);
+	box-shadow: 0 10px 22px -10px #0c070466;
+	filter: brightness(0.86) saturate(0.95);
+}
+.character-figure .stand-spot::before {
+	content: '';
+	position: absolute;
+	inset: -40% -10% 10%;
+	border-radius: 50%;
+	background: radial-gradient(ellipse closest-side, #ffe6b03a, transparent);
+	mix-blend-mode: screen;
+	animation: stand-light 5.5s ease-in-out infinite;
+}
+.blight .character-figure .stand-spot {
+	background:
+		radial-gradient(ellipse 30% 26% at 50% 50%, #050202e0, #05020200),
+		radial-gradient(ellipse closest-side, #3b2a20 0 46%, #2a1b14 46% 64%, #a0531f 64% 69%, #2a1b14 69% 78%, #2a1b1400 82%);
+	box-shadow: 0 0 34px -4px #ff5a1a66;
+	filter: none;
+}
+.blight .character-figure .stand-spot::before {
+	inset: 8% 4%;
+	background: radial-gradient(ellipse closest-side, transparent 58%, #ff6a2a77 72%, transparent 84%);
+	animation-duration: 2.8s;
+}
+.character-stage[data-reaction='win'] .stand-spot::before,
+.character-stage[data-reaction='big'] .stand-spot::before,
+.character-stage[data-reaction='wild'] .stand-spot::before {
+	animation: stand-light-win 0.9s ease-in-out infinite;
+}
+.character-figure .character-art { z-index: 1; }
+
+/* Bonus Buy cards: each character stands on a small rug / root stone. */
+.bonus-panel .bonus-card-art .bonus-stand {
+	position: absolute;
+	z-index: 1;
+	left: 50%;
+	bottom: -5%;
+	width: 62%;
+	max-width: 150px;
+	aspect-ratio: 3.6;
+	translate: -50% 0;
+	border-radius: 50%;
+	pointer-events: none;
+	background:
+		radial-gradient(ellipse 24% 22% at 50% 46%, #0b0805b0, #0b080500),
+		radial-gradient(ellipse closest-side, #ead7b2 0 26%, #b9a693 26% 34%, #e4cfa8 34% 46%, #c98f6a 46% 52%, #e2cca5 52% 64%, #a4bfcd 64% 75%, #7f9cae 75% 80%, #7f9cae00 84%);
+	filter: brightness(0.8);
+}
+.bonus-panel.dark-bonus .bonus-card-art .bonus-stand {
+	background:
+		radial-gradient(ellipse 30% 26% at 50% 50%, #050202e6, #05020200),
+		radial-gradient(ellipse closest-side, #3b2a20 0 46%, #2a1b14 46% 66%, #7a4320 66% 71%, #2a1b14 71% 78%, #2a1b1400 82%);
+	box-shadow: 0 0 22px -4px #ff5a1a50;
+	filter: none;
+}
+.bonus-panel .bonus-card-art .bonus-rig { z-index: 2; }
+
+@keyframes stand-light { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes stand-light-win { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+.reduced .stand-spot::before { animation: none; }
+
+/* ---------- Hand lettering (owner's artwork, scripts/prepare-lettering.py) ---------- */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+.petal-world .title-lockup h1.logo-title {
+	position: relative;
+	width: calc(var(--logo-h, 54px) * 3.42);
+	height: var(--logo-h, 54px);
+	background: var(--logo) center / contain no-repeat;
+	filter: none;
+	-webkit-text-stroke: 0;
+	text-shadow: none !important;
+}
+.portrait .title-lockup h1.logo-title {
+	--logo-h: 40px;
+}
+.title-lockup .logo-title + .eyebrow {
+	margin-top: 2px;
+}
+.world-choice strong.world-word {
+	position: relative;
+	width: calc(var(--word-h, 24px) * 3.1);
+	height: var(--word-h, 24px);
+	background: currentColor;
+	-webkit-mask: var(--word) left center / contain no-repeat;
+	mask: var(--word) left center / contain no-repeat;
+}
+:lang(ar) .world-choice strong.world-word {
+	-webkit-mask-position: right center;
+	mask-position: right center;
+}
+.world-choice:nth-child(2) strong.world-word {
+	width: calc(var(--word-h, 24px) * 2.96);
+}
+/* The logo carries its own ink outline, so it needs no dark wash; keeping the lockup this
+   short keeps the header row (and everything under it) where it was. */
+.petal-world .title-lockup > div {
+	padding: 0;
+	background: none;
+}
+.title-lockup .logo-title + .eyebrow {
+	margin-top: 0;
+}
+.short-landscape .world-choice {
+	--word-h: 18px;
+}
+/* Small phones on their side: the lettering names the worlds, the icons would push the
+   switch into the reel frame. */
+@media (max-width: 720px) {
+	.short-landscape .world-icon {
+		display: none;
+	}
+	.short-landscape .world-choice {
+		padding-inline: 12px;
+	}
+}
+
+/* ---------- Bonus Buy banner (owner's painted lettering, English only: the words are part of the
+   picture, so every other language keeps the translated text button) ---------- */
+html:lang(en) .bonus-buy-button {
+	--banner: var(--banner-bloom);
+	position: relative;
+	isolation: isolate;
+	border-color: transparent !important;
+	background: none !important;
+	box-shadow: none !important;
+}
+html:lang(en) .blight .bonus-buy-button {
+	--banner: var(--banner-blight);
+}
+/* The label stays in the layout (it sizes the button) but the banner is what shows. */
+html:lang(en) .bonus-buy-button > * {
+	visibility: hidden;
+}
+html:lang(en) .bonus-buy-button::before {
+	content: '';
+	position: absolute;
+	inset: -12px -4px;
+	z-index: -1;
+	background: var(--banner) center / contain no-repeat;
+	transition: transform 0.15s;
+}
+html:lang(en) .bonus-buy-button:hover:not(:disabled)::before {
+	transform: scale(1.04);
+}
+html:lang(en) .bonus-buy-button:active:not(:disabled) {
+	transform: translateY(2px);
+}
+html:lang(en) .bonus-buy-button:disabled::before {
+	filter: grayscale(0.6);
+	opacity: 0.55;
+}
+
+/* ---------- Bloom Wild: the owner's folk flower on a deep green inked tile ---------- */
+.symbol.art-wild {
+	isolation: isolate;
+}
+.symbol.art-wild::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 3px;
+	border: 2px solid var(--ink);
+	border-radius: 10px;
+	outline: 1.5px solid #f6c9a259;
+	outline-offset: -6px;
+	background: var(--paper-noise), #2b3a24;
+}
+.symbol.art-wild > .wild-art,
+.reel-cell .symbol.art-wild > .wild-art,
+.reel-spin-cell .symbol.art-wild > .wild-art {
+	max-width: 84%;
+	height: 84%;
 }

@@ -8,7 +8,7 @@ const output=process.env.QA_OUTPUT??join(process.cwd(),'art','qa');mkdirSync(out
 const chrome=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 if(!chrome)throw Error('No installed browser');
 const profile=mkdtempSync(join(tmpdir(),'petal-qa-'));
-const browser=spawn(chrome,['--headless=new','--remote-debugging-port=0',`--user-data-dir=${profile}`,'--no-first-run','--disable-gpu','about:blank'],{stdio:'ignore',windowsHide:true});
+const browser=spawn(chrome,['--headless=new','--mute-audio','--remote-debugging-port=0',`--user-data-dir=${profile}`,'--no-first-run','--disable-gpu','about:blank'],{stdio:'ignore',windowsHide:true});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 let socket;
 const results=[],errors=[],retiredBigMediaRequests=[];
@@ -85,13 +85,13 @@ try{
   if(w>1000&&h>=700)check(await ev("document.querySelector('.bet-controls').getBoundingClientRect().bottom<=innerHeight"),name+' all controls visible '+JSON.stringify(await ev("({viewport:[innerWidth,innerHeight],body:document.body.scrollHeight,main:document.querySelector('main').getBoundingClientRect().toJSON(),scene:document.querySelector('.game-scene').getBoundingClientRect().toJSON(),reels:document.querySelector('.reel-window').getBoundingClientRect().toJSON(),controls:document.querySelector('.bet-controls').getBoundingClientRect().toJSON()})")));
   if(w>700&&w/h>=0.9)check(await ev("(()=>{const b=document.querySelector('.bet-controls').getBoundingClientRect(),s=document.querySelector('.spin-button').getBoundingClientRect();return Math.abs((s.left+s.right-b.left-b.right)/2)<1})()"),name+' Spin centered in bottom bar');
   check(await ev("[...document.querySelectorAll('.secondary-control svg')].every(i=>{const p=i.parentElement,b=p.getBoundingClientRect(),a=getComputedStyle(p).flexDirection==='row'?[...p.children].reduce((r,c)=>{const x=c.getBoundingClientRect();return {left:Math.min(r.left,x.left),right:Math.max(r.right,x.right)}},{left:Infinity,right:-Infinity}):i.getBoundingClientRect();return Math.abs((a.left+a.right-b.left-b.right)/2)<1})"),name+' control icons centered in buttons');
-  check(await ev("(()=>{const a=document.querySelector('.win-presentation').getBoundingClientRect(),b=document.querySelector('.under-reels').getBoundingClientRect();return Math.abs((a.left+a.right-b.left-b.right)/2)<1})()"),name+' win display centered below reels');
+  check(await ev("(()=>{const w=document.querySelector('.win-presentation');if(!w.getClientRects().length)return true;const a=w.getBoundingClientRect(),b=document.querySelector('.under-reels').getBoundingClientRect();return Math.abs((a.left+a.right-b.left-b.right)/2)<1})()"),name+' win display centered below reels');
 
   check(await ev("[...document.querySelectorAll('.world-choice')].every(b=>{const a=b.children[1].getBoundingClientRect(),p=b.getBoundingClientRect();return a.left>=p.left&&a.right<=p.right&&Math.abs((a.top+a.bottom-p.top-p.bottom)/2)<1})"),name+' world labels sit inside the segmented switch');
   check(await ev("[...document.querySelectorAll('.header-tools button,.bet-picker .bet-step')].every(b=>{const i=b.querySelector('svg'),a=i.getBoundingClientRect(),p=b.getBoundingClientRect();return Math.abs((a.left+a.right-p.left-p.right)/2)<1&&Math.abs((a.top+a.bottom-p.top-p.bottom)/2)<1})"),name+' header and bet icons centered on both axes');
   check(await ev("(()=>{const a=document.querySelector('.bonus-buy-button'),b=a.getBoundingClientRect(),x=[...a.children].map(c=>c.getBoundingClientRect());return Math.abs((Math.min(...x.map(p=>p.left))+Math.max(...x.map(p=>p.right))-b.left-b.right)/2)<1&&x.every(p=>Math.abs((p.top+p.bottom-b.top-b.bottom)/2)<1)})()"),name+' bonus icon and label centered as a group');
-  check(await ev("[...document.querySelectorAll('svg.ui-icon')].every(i=>{const b=i.getBBox();return Math.abs(b.x+b.width/2-12)<.5&&Math.abs(b.y+b.height/2-12)<.5})"),name+' visible icon paths centered within viewboxes');
-  check(await ev("(()=>{const p=document.querySelector('.under-reels').getBoundingClientRect();return [...document.querySelectorAll('.world-description,.win-presentation small,.win-presentation strong')].every(e=>{const b=e.getBoundingClientRect();return b.top>=p.top&&b.bottom<=p.bottom})})()"),name+' result text rows fit without clipping');
+  check(await ev("[...document.querySelectorAll('svg.ui-icon')].every(i=>{if(!i.getClientRects().length)return true;const b=i.getBBox();return Math.abs(b.x+b.width/2-12)<.5&&Math.abs(b.y+b.height/2-12)<.5})"),name+' visible icon paths centered within viewboxes');
+  check(await ev("(()=>{const p=document.querySelector('.under-reels').getBoundingClientRect();return [...document.querySelectorAll('.win-presentation small,.win-presentation strong')].filter(e=>e.getClientRects().length).every(e=>{const b=e.getBoundingClientRect();return b.top>=p.top&&b.bottom<=p.bottom})})()"),name+' result text rows fit without clipping');
   if(name==='bloom-desktop')writeFileSync(join(output,'icon-metrics.json'),JSON.stringify(await ev("[...document.querySelectorAll('svg.ui-icon')].map(i=>{const b=i.getBBox();return {name:i.dataset.icon,centerX:b.x+b.width/2,centerY:b.y+b.height/2}})"),null,2));
   check(await ev("(()=>{const footer=document.querySelector('.cabinet-bottom'),f=footer.getBoundingClientRect(),c=[...footer.children].map(e=>e.getBoundingClientRect());return Math.abs((c[0].left+c[2].right-f.left-f.right)/2)<1&&c.every((e,i)=>Math.abs((e.top+e.bottom-f.top-f.bottom)/2+(parseFloat(getComputedStyle(footer.children[i]).marginBottom)||0)/2)<1)&&getComputedStyle(footer.firstElementChild).justifyContent==='center'&&getComputedStyle(footer.lastElementChild).justifyContent==='center'})()"),name+' reel footer captions centered with equal bottom margins');
   await shot(name);
@@ -129,7 +129,7 @@ try{
    await ev("window.__shownLines=[];window.__lineWatch=setInterval(()=>{const n=document.querySelector('.winning-payline')?.dataset.line;if(n&&!window.__shownLines.includes(n))window.__shownLines.push(n)},50)");
   }
   await wait("document.querySelector('dialog.big-win-count[open]')?.dataset.counting==='true'",world+' full-screen big-win count');
-  if(world==='BLOOM')check(await ev("(()=>{clearInterval(window.__lineWatch);return window.__shownLines.length===3})()"),world+' all three winning lines finish before counting');
+  if(world==='BLOOM'){const expected=fixtures.BLOOM[2].events.find(e=>e.type==='winInfo').wins.length;check(await ev(`(()=>{clearInterval(window.__lineWatch);return window.__shownLines.length===${expected}})()`),world+` all ${expected} winning lines finish before counting`);}
   check(await ev("!document.querySelector('video,audio,.character-winnings')&&document.querySelector('main').dataset.busy==='true'&&(document.querySelector('.spin-button').disabled||document.querySelector('.spin-button').classList.contains('stop-mode'))"),world+' counter replaces the cinematic and keeps wagers locked');
   check(await ev("document.querySelector('.count-target').textContent===document.querySelector('.win-presentation strong').textContent"),world+' count target matches the authoritative win');
   await shot(world.toLowerCase()+'-big-win-count');
@@ -156,8 +156,8 @@ try{
  await click('[aria-label="Open Bonus Buy"]');await click('[aria-label="Select STANDARD bonus"]');
  const confirm=await ev("(()=>{const b=document.querySelector('[aria-label=\"Confirm bonus purchase\"]').getBoundingClientRect();return{x:b.x+b.width/2,y:b.y+b.height/2}})()");
  await send('Input.dispatchMouseEvent',{type:'mousePressed',...confirm,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...confirm,button:'left',clickCount:1});
- await wait("Boolean(document.querySelector('.free-spins-banner')&&document.querySelector('.character-stage .stage-rig'))",'Blight feature character');
- await ev(`(()=>{window.__featureRig={samples:0,changes:0,videos:0,counts:[]};const first=document.querySelector('.character-stage .stage-rig');const sample=()=>{const m=window.__featureRig,b=document.querySelector('.free-spins-banner'),r=document.querySelector('.character-stage .stage-rig');m.samples++;if(r!==first)m.changes++;if(document.querySelector('video'))m.videos++;const label=b?.querySelector('.free-spins-progress-full')?.textContent;if(label&&!m.counts.includes(label))m.counts.push(label);window.__featureRigRaf=requestAnimationFrame(sample)};sample()})()`);
+ await wait("Boolean(document.querySelector('.free-spins-panel')&&document.querySelector('.character-stage .stage-rig'))",'Blight feature character');
+ await ev(`(()=>{window.__featureRig={samples:0,changes:0,videos:0,counts:[]};const first=document.querySelector('.character-stage .stage-rig');const sample=()=>{const m=window.__featureRig,b=document.querySelector('.free-spins-panel'),r=document.querySelector('.character-stage .stage-rig');m.samples++;if(r!==first)m.changes++;if(document.querySelector('video'))m.videos++;const label=b?.querySelector('.free-spins-count')?.textContent;if(label&&!m.counts.includes(label))m.counts.push(label);window.__featureRigRaf=requestAnimationFrame(sample)};sample()})()`);
  await idle();
  const continuous=await ev("(()=>{cancelAnimationFrame(window.__featureRigRaf);return window.__featureRig})()");
  check(continuous.samples>30&&continuous.counts.length>=10,'Blight character observed across all ten free spins');
@@ -208,7 +208,7 @@ try{
    const paid=wins.find(w=>w.meta.lineIndex===trail.line);
    check(trail.points===[...paid.positions].sort((a,b)=>a.reel-b.reel).map(p=>`${p.reel*20+10},${p.row*20+10}`).join(' ')&&trail.detail.includes('Line '+trail.line+' ·'),world+' trail connects exact authoritative paid positions and matching text');
    await wait(`Number(document.querySelector('.winning-payline')?.dataset.line)!==${trail.line}`,world+' winning lines cycle');
-   check(await ev("!document.querySelector('.character-wild')&&Boolean(document.querySelector('.expanded-wild svg'))"),world+' original multiplier vines restored');
+   check(await ev("Boolean(document.querySelector('.expanded-wild.char-wild .char-rig'))"),world+' Wild reel shows its character card');
    await shot(world.toLowerCase()+'-winning-payline');
   }await idle();if(i===2)await media(true);check(!(await ev("Boolean(document.querySelector('.round-error'))")),world+` base fixture ${i+1} reconciles`);if(i===2)check(await ev("document.querySelectorAll('.expanded-wild').length===1"),world+' expanding reel');if(i===3)check(await ev("document.querySelectorAll('.expanded-wild').length===2"),world+' multiple expanded reels');}
   check(await ev("document.querySelector('.win-presentation strong').textContent.includes('5,000')"),world+' cap displayed');
