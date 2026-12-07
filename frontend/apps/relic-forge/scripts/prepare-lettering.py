@@ -72,24 +72,8 @@ def banners():
 		print(f'bonus-buy-{w}', im.size)
 
 
-def bloom_wild():
-	# Bloom Wild symbol. The hand-written "wild" under the flower is removed (too thin to read
-	# at reel size, and English-only); the paytable names the symbol instead.
-	im = Image.open(SRC / 'bloom-wild.png').convert('RGBA')
-	px = im.load()
-	for y in range(355, 428):
-		for x in range(185, 338):
-			r, g, b, a = px[x, y]
-			if a and g >= r - 10:  # the green word and its edge; the pink petals stay
-				px[x, y] = (0, 0, 0, 0)
-	im = im.crop(im.getchannel('A').getbbox())
-	im.save(ROOT / 'static' / 'art' / 'bloom-wild.webp', 'WEBP', quality=92, method=6)
-	print('bloom-wild', im.size)
-
-
 if __name__ == '__main__':
 	OUT.mkdir(parents=True, exist_ok=True)
 	logo()
 	worlds()
 	banners()
-	bloom_wild()

@@ -3292,11 +3292,21 @@ html:lang(en) .bonus-buy-button:disabled::before {
 	opacity: 0.55;
 }
 
-/* ---------- Bloom Wild: the owner's folk flower on a deep green inked tile ---------- */
-.symbol.art-wild {
+/* ---------- Wild and Scatter: the owner's drawings, each on an inked colour tile ---------- */
+.symbol.special-art {
 	isolation: isolate;
+	--tile: #2b3a24;
 }
-.symbol.art-wild::before {
+.symbol-scatter.special-art {
+	--tile: #3b2546;
+}
+.blight .symbol-wild.special-art {
+	--tile: #b98f86;
+}
+.blight .symbol-scatter.special-art {
+	--tile: #3a1f33;
+}
+.symbol.special-art::before {
 	content: '';
 	position: absolute;
 	z-index: -1;
@@ -3305,11 +3315,30 @@ html:lang(en) .bonus-buy-button:disabled::before {
 	border-radius: 10px;
 	outline: 1.5px solid #f6c9a259;
 	outline-offset: -6px;
-	background: var(--paper-noise), #2b3a24;
+	background: var(--paper-noise), var(--tile);
 }
-.symbol.art-wild > .wild-art,
-.reel-cell .symbol.art-wild > .wild-art,
-.reel-spin-cell .symbol.art-wild > .wild-art {
+.blight .symbol-wild.special-art::before {
+	outline-color: #3a141459;
+}
+.symbol.special-art > .special-img,
+.reel-cell .symbol.special-art > .special-img,
+.reel-spin-cell .symbol.special-art > .special-img {
 	max-width: 84%;
 	height: 84%;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.reel-cell > .symbol-scatter > .special-img {
+		animation: scatter-sway 4.6s ease-in-out infinite;
+	}
+	.reel-cell > .symbol-wild > .special-img {
+		animation: wild-breathe 3.2s ease-in-out infinite;
+	}
+}
+@keyframes scatter-sway {
+	0%, 100% { rotate: -4deg; }
+	50% { rotate: 4deg; }
+}
+@keyframes wild-breathe {
+	0%, 100% { scale: 1; }
+	50% { scale: 1.05; }
 }

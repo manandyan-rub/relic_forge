@@ -91,37 +91,6 @@
 	animation: symbol-sway 5.2s ease-in-out infinite;
 	animation-delay: calc(0.6s + var(--reel, 0) * 0.41s + var(--row, 0) * 0.29s);
 }
-.special-symbol .wild-bloom {
-	transform-box: fill-box;
-	transform-origin: center;
-	animation: wild-turn 14s linear infinite;
-}
-.special-symbol .wild-halo {
-	transform-box: fill-box;
-	transform-origin: center;
-	animation: halo-pulse 2.4s ease-in-out infinite;
-}
-.special-symbol .scatter-rays {
-	transform-box: fill-box;
-	transform-origin: center;
-	animation: wild-turn 9s linear infinite;
-}
-.special-symbol .last-petal {
-	transform-box: fill-box;
-	transform-origin: 20% 0%;
-	animation: petal-drift 3.2s ease-in-out infinite;
-}
-.petal-world .symbol-word {
-	fill: #fff6df;
-	font-family: var(--display-font);
-	font-size: 10.5px;
-	font-weight: 800;
-	letter-spacing: 0.6px;
-	paint-order: stroke;
-	stroke: #2a1a12;
-	stroke-width: 1.6px;
-}
-
 /* Landing: Scatters and Wilds pop as soon as their reel settles. */
 .just-landed .reel-cell > .symbol-scatter,
 .just-landed .reel-cell > .symbol-wild {
