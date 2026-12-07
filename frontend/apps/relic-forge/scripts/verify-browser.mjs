@@ -322,6 +322,10 @@ try{
  restricted=true;await navigate(live);await idle();
  check(await ev("document.querySelector('[aria-label=\"Toggle turbo\"]').disabled&&document.querySelector('[aria-label=\"Start 10 autoplay spins\"]').disabled&&document.querySelector('[aria-label=\"Open Bonus Buy\"]').disabled"),'jurisdiction blocks Turbo, autoplay and Bonus Buy');
  const beforeSpace=counts.play;await send('Input.dispatchKeyEvent',{type:'keyDown',key:' ',code:'Space',windowsVirtualKeyCode:32});await delay(100);check(counts.play===beforeSpace,'jurisdiction blocks Space');restricted=false;
+ await navigate(live);await idle();await ev("document.querySelector('[aria-label=\"Toggle turbo\"]').focus()");
+ {const turboBefore=await ev("document.querySelector('[aria-label=\"Toggle turbo\"]').getAttribute('aria-pressed')"),playBefore=counts.play;
+ await send('Input.dispatchKeyEvent',{type:'keyDown',key:' ',code:'Space',windowsVirtualKeyCode:32});await send('Input.dispatchKeyEvent',{type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32});await idle();
+ check(counts.play===playBefore+1&&await ev("document.querySelector('[aria-label=\"Toggle turbo\"]').getAttribute('aria-pressed')")===turboBefore,'Space spins (and does not press the button) with focus on a bet-bar button');}
  bad=true;await navigate(live);await idle();await click('.spin-button');await idle();check(await ev("Boolean(document.querySelector('.round-error'))&&(document.querySelector('.spin-button').disabled||document.querySelector('.spin-button').classList.contains('stop-mode'))"),'unsupported live book locks wagering');const afterBad=counts.play;await click('.spin-button');check(counts.play===afterBad,'invalid book never falls back to demo');bad=false;
  for(const mode of ['BLIGHT','BLIGHT_SUPER_BONUS']){
   const snapshot={...counts};await navigate(origin+`/?replay=true&rgs_url=mock.local&game=relic_forge&version=1&mode=${mode}&event=0&amount=200000`);await idle();

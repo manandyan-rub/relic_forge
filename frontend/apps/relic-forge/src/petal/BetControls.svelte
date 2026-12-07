@@ -1,5 +1,5 @@
 <script lang="ts">
- import { tr, t } from './i18n';
+ import { tr, t, social } from './i18n';
  import UiIcon from './UiIcon.svelte';
  let { bet, balance, win, winning=false, locked, canSpin, busy, stoppable=false, auto, turbo, autoAllowed, turboAllowed, canOpenBonus, openBonus, change, balanceValue=Infinity, spin, stop, toggleAuto, toggleTurbo, betLevels=[], betValue=0, format=(n:number)=>String(n), setBet }: { bet: string; balance: string; win: string; winning?: boolean; locked: boolean; canSpin: boolean; busy: boolean; stoppable?: boolean; auto: number; turbo: boolean; autoAllowed: boolean; turboAllowed: boolean; canOpenBonus:boolean;openBonus:()=>void; balanceValue?: number; change: (n: number) => void; spin: () => void; stop?: () => void; toggleAuto: () => void; toggleTurbo: () => void; betLevels?: number[]; betValue?: number; format?: (n:number)=>string; setBet?: (n:number)=>void } = $props();
  let menu = $state(false);
@@ -47,6 +47,6 @@
     </div>
    {/if}
   </div>
-  <button class="bonus-buy-button" disabled={!canOpenBonus} onclick={openBonus} aria-label={tr("Open Bonus Buy")} style:--banner-bloom="url('./art/brand/bonus-buy-bloom.webp?v=1')" style:--banner-blight="url('./art/brand/bonus-buy-blight.webp?v=1')"><UiIcon name="flower" size={26}/><span>{tr("BONUS BUY")}<small>{tr("10 FREE SPINS")}</small></span></button>
+  <button class="bonus-buy-button" class:painted={!social()} disabled={!canOpenBonus} onclick={openBonus} aria-label={tr("Open Bonus Buy")} style:--banner-bloom="url('./art/brand/bonus-buy-bloom.webp?v=1')" style:--banner-blight="url('./art/brand/bonus-buy-blight.webp?v=1')"><UiIcon name="flower" size={26}/><span>{tr("BONUS BUY")}<small>{tr("10 FREE SPINS")}</small></span></button>
  </div>
 </footer>

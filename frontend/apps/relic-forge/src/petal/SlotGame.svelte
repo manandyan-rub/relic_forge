@@ -1,5 +1,5 @@
 <script lang="ts">
- import { tr, t } from './i18n';
+ import { tr, t, locale } from './i18n';
  import UiIcon from './UiIcon.svelte';
  import { onMount } from 'svelte';
  import { stateBet, stateConfig } from 'state-shared';
@@ -40,7 +40,7 @@
  let reaction = $state<Reaction>('idle');
  let error = $state(''), blocked = $state(false), replayDone = $state(false);
  let replayRound = $state.raw<Round | null>(null);
- let replayCost = $state(0);
+ let replayCost = $state(0), replayMultiplier = $state(1);
  let winningLines = $state<LineWin[]>([]), activeWin = $state(0), lineStake = $state(1);
  let presentingLines = $state(false);
  let showWinningLines = $state(false);
@@ -365,7 +365,16 @@
   if(e.defaultPrevented)return;
   if((e.key==='Escape'||(e.code==='Space'&&presentingLines))&&dismissWinningLines()){e.preventDefault();e.stopImmediatePropagation();return;}
   if(e.key==='Escape'){if(panel!=='bonus')panel=null;auto=0;return;}
-  if(e.code==='Space'&&!e.repeat&&!stateConfig.jurisdiction?.disabledSpacebar&&!['INPUT','BUTTON','SELECT','TEXTAREA'].includes((e.target as HTMLElement)?.tagName)){e.preventDefault();if(stoppable)stopReels();else void spin();}
+  if(e.code==='Space'&&!stateConfig.jurisdiction?.disabledSpacebar&&(barButton(e.target)||!['INPUT','BUTTON','SELECT','TEXTAREA'].includes((e.target as HTMLElement)?.tagName))){e.preventDefault();if(e.repeat)return;if(stoppable)stopReels();else void spin();}
+ }
+ // Space always spins, even right after a click left focus on Turbo, Auto, -/+ or Bonus Buy;
+ // only the bet-level list keeps Space for picking a level.
+ function barButton(target: EventTarget|null){
+  return target instanceof HTMLButtonElement&&!!target.closest('.bet-controls')&&!target.closest('.bet-menu, dialog');
+ }
+ function keyup(e: KeyboardEvent){
+  // A focused button would otherwise "click" itself when Space is released.
+  if(e.code==='Space'&&!stateConfig.jurisdiction?.disabledSpacebar&&barButton(e.target))e.preventDefault();
  }
  onMount(()=>{
   mounted=true;
@@ -387,7 +396,7 @@
    const round=resume as Round;
    const stake=Number(round.amount)/API_AMOUNT_MULTIPLIER;
    if(replay()){
-    try { const decoded=validateWallet(round,stake);world=decoded.world;replayCost=stake*decoded.costMultiplier;replayRound=$state.snapshot(round) as Round;busy=false; }
+    try { const decoded=validateWallet(round,stake);world=decoded.world;replayCost=stake*decoded.costMultiplier;replayMultiplier=decoded.costMultiplier;replayRound=$state.snapshot(round) as Round;busy=false; }
     catch(e){fail(e);}
    }else void consume(round,stake,true).then(()=>{if(mounted){stateBet.betToResume=null;busy=false;reaction='idle';}}).catch(fail);
   }else{busy=false;if(replay()){blocked=true;error=tr('This replay has no authoritative round.');}}
@@ -397,7 +406,7 @@
  $effect(()=>{if(stateConfig.jurisdiction?.disabledAutoplay)auto=0;if(stateConfig.jurisdiction?.disabledTurbo)turbo=false;if(stateConfig.jurisdiction?.disabledBuyFeature&&panel==='bonus')panel=null;});
 </script>
 
-<svelte:window onkeydown={keydown}/>
+<svelte:window onkeydown={keydown} onkeyup={keyup}/>
 <main class="petal-world" class:blight={world==='BLIGHT'} class:in-feature={feature} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${art(world,'room')}')`}>
  <div class="scene-art"><RoomFx {world} src={art(world,'room')} {reduced}/></div><div class="scene-shade"></div>
  {#if feature && !reduced}<div class="feature-particles" aria-hidden="true">{#each Array.from({length:30},(_,i)=>i) as i (i)}<span style:--i={i}></span>{/each}</div>{/if}
@@ -431,6 +440,7 @@
  {#if replay()}
   <footer class="replay-controls" aria-label={tr("Replay controls")}>
    <div><small>{tr("REPLAY BET")}</small><strong>{money(bet)}</strong></div>
+   {#if replayMultiplier!==1}<div class="replay-multiplier"><small>{tr("PURCHASE MULTIPLIER")}</small><strong dir="ltr">{new Intl.NumberFormat(locale(),{maximumFractionDigits:2}).format(replayMultiplier)}×</strong></div>{/if}
    <div><small>{tr("TOTAL COST")}</small><strong>{money(replayCost)}</strong></div>
    <button type="button" disabled={busy||blocked||!replayRound} onclick={()=>void startReplay()} aria-label={replayDone?tr('Play replay again'):tr('Play replay')}>{busy?tr('Playing replay…'):replayDone?tr('Play Again'):tr('Play')}</button>
   </footer>

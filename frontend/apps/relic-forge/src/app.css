@@ -1740,9 +1740,10 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	scrollbar-width: thin;
 }
 
-/* Portrait: the row under the reels is exactly as wide as the reel frame and sits right below it. */
+/* Portrait: the row under the reels is exactly as wide as the reel frame and sits right below it.
+   The height cap leaves room for the frame's header/footer strip and the win row (425x812 overlapped). */
 .portrait .game-scene {
-	--p-win-h: min(calc((var(--stage-w-px, 540px) - 54px) / 0.9), calc(var(--mid-h) - 196px));
+	--p-win-h: min(calc((var(--stage-w-px, 540px) - 54px) / 0.9), calc(var(--mid-h) - 258px));
 	--cab-w: calc(var(--p-win-h) * 0.9 + 22px);
 	grid-template-columns: 96px calc(var(--cab-w) - 104px);
 	grid-template-rows: auto auto;
@@ -3256,9 +3257,9 @@ html:not(:lang(en)) .bar-v2 .bonus-buy-button > span {
 	}
 }
 
-/* ---------- Bonus Buy banner (owner's painted lettering, English only: the words are part of the
-   picture, so every other language keeps the translated text button) ---------- */
-html:lang(en) .bonus-buy-button {
+/* ---------- Bonus Buy banner (owner's painted lettering, English only, and not in social mode: the words are part of the
+   picture ("BUY" is restricted on Stake.US), so those keep the translated text button) ---------- */
+html:lang(en) .bonus-buy-button.painted {
 	--banner: var(--banner-bloom);
 	position: relative;
 	isolation: isolate;
@@ -3266,14 +3267,14 @@ html:lang(en) .bonus-buy-button {
 	background: none !important;
 	box-shadow: none !important;
 }
-html:lang(en) .blight .bonus-buy-button {
+html:lang(en) .blight .bonus-buy-button.painted {
 	--banner: var(--banner-blight);
 }
 /* The label stays in the layout (it sizes the button) but the banner is what shows. */
-html:lang(en) .bonus-buy-button > * {
+html:lang(en) .bonus-buy-button.painted > * {
 	visibility: hidden;
 }
-html:lang(en) .bonus-buy-button::before {
+html:lang(en) .bonus-buy-button.painted::before {
 	content: '';
 	position: absolute;
 	inset: -12px -4px;
@@ -3281,13 +3282,13 @@ html:lang(en) .bonus-buy-button::before {
 	background: var(--banner) center / contain no-repeat;
 	transition: transform 0.15s;
 }
-html:lang(en) .bonus-buy-button:hover:not(:disabled)::before {
+html:lang(en) .bonus-buy-button.painted:hover:not(:disabled)::before {
 	transform: scale(1.04);
 }
-html:lang(en) .bonus-buy-button:active:not(:disabled) {
+html:lang(en) .bonus-buy-button.painted:active:not(:disabled) {
 	transform: translateY(2px);
 }
-html:lang(en) .bonus-buy-button:disabled::before {
+html:lang(en) .bonus-buy-button.painted:disabled::before {
 	filter: grayscale(0.6);
 	opacity: 0.55;
 }
