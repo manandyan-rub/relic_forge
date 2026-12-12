@@ -1,12 +1,12 @@
 # The Last Petal: Stake Engine submission guide
 
-Prepared 9 November 2026 against the published approval guidelines (`stake-engine.com/docs/approval-guidelines/*`) and Engine's AI review prompt (guideline IDs in brackets).
+Prepared 9 November 2026, re-checked 12 December 2026 against the published approval guidelines (`stake-engine.com/docs/approval-guidelines/*`) and Engine's AI review prompt (guideline IDs in brackets).
 
 ## 1. What to upload
 
 | Part | Upload this | Notes |
 |---|---|---|
-| Front end | contents of `frontend/apps/relic-forge/build/` (`index.html` at the root) | Rebuild with `pnpm build`. ~12 MB, static files only, no external hosts. |
+| Front end | contents of `frontend/apps/relic-forge/build/` (`index.html` at the root) | Rebuild with `pnpm build`. ~6 MB, 94 files, static only, no external hosts. |
 | Math | the 17 files in `math/games/relic_forge/library/stake_upload/` | `index.json` + 8 `lookUpTable_*.csv` + 8 `books_*.jsonl.zst` (~320 MB). Regenerate with `run.py --sims 100000` (≈5 min), then rebuild this folder. |
 
 Studio also needs a **3:4 tile and a 16:9 cover** built in the Media editor: bright background, one enlarged character, no extra text such as "BONUS" or "5000x".
@@ -26,7 +26,7 @@ Studio also needs a **3:4 tile and a 16:9 cover** built in the Media editor: bri
 
 Contract v2: every Wild is a **double Wild** (fills its reel and the next; the last reel takes the one before). Each Wild's multiplier counts once per line.
 
-All critical tests pass: base cost 1×, base std dev ≥ 0.6, RTP 96.0–96.7%, max win ≤ 1,000,000×, cost ≤ 50,000×. All non-critical tests pass too: cost ≤ 5,000×, std dev ≤ 60, CVaR, tail probabilities and ETL are all inside the limits, so no exposure penalty should apply. Every book matches its lookup row and `finalWin`. `run.py --command verify-strict` passes 53/53. Replay IDs for each scenario are in `math/games/relic_forge/library/last_petal_dev/REPLAY_EVENT_IDS.md`.
+Re-checked 12 December 2026 on the upload files themselves: every one of the 520,046 books matches its lookup row and `finalWin`, all carry contract `last-petal-v2` (the one the front end expects), and 240 real books (30 per mode: its top wins, random wins and losses) decode in the game. All critical tests pass: base cost 1×, base std dev ≥ 0.6, RTP 96.0–96.7%, max win ≤ 1,000,000×, cost ≤ 50,000×. All non-critical tests pass too: cost ≤ 5,000×, std dev ≤ 60, CVaR, tail probabilities and ETL are all inside the limits, so no exposure penalty should apply. Every book matches its lookup row and `finalWin`. `run.py --command verify-strict` passes 53/53. Replay IDs for each scenario are in `math/games/relic_forge/library/last_petal_dev/REPLAY_EVENT_IDS.md`.
 
 ## 3. Guideline status
 
@@ -39,12 +39,12 @@ All critical tests pass: base cost 1×, base std dev ≥ 0.6, RTP 96.0–96.7%, 
 | 219 / 273 | Currencies and sub-cent payouts | PASS. USD, EUR, CAD, MXN, JPY, USDT, BTC (6 dp), SC/GC follow Stake's table; small payouts widen decimals. |
 | 221 | No end-round for 0× | PASS. Skipped when inactive or `payoutMultiplier`/`payout` is 0. |
 | 222 | No play without balance | PASS. The button is disabled and "Insufficient balance" is shown. |
-| 228 / 104 / 31 / 107 | Space bar, autoplay confirm, >2× confirm, mute all sound | PASS. |
+| 228 / 104 / 31 / 107 | Space bar, autoplay confirm, >2× confirm, mute all sound | PASS. Space spins even with focus on a bet-bar button (Turbo, Auto, −/+, Bonus) and never presses that button. |
 | 227 / 193 / 195 / 194 / 223 | No scroll; 1024×576, 400×225, 800×450, 425×812; no double-tap zoom | PASS (screenshots checked). |
 | 25 / 24 / 26 / 27 / 29 / 235 / 185 | Rules: RTP and max win per mode, paytable, lines, mode costs, free spins/no retrigger, controls guide, disclaimer | PASS. Values come from the math reports. |
 | 239 / 240 | English; unknown `lang` falls back | PASS (17 languages, 274 checks). |
-| 77 / 78 / 225 / 188 | Social mode wording, SC/GC, mode names, replay | PASS. A DOM scan with `social=true&currency=XSC` finds no restricted words and no "$". |
-| 171–174 / 243 | Replay: loads, plays, play again, shows cost, popout S | PASS (browser suite); real Stake replay is still to be tried. |
+| 77 / 78 / 225 / 188 | Social mode wording, SC/GC, mode names, replay | PASS. A DOM scan with `social=true&currency=XSC` (main screen, after a spin, every rules tab, settings, bet list, Bonus and its confirmation, autoplay, replay) finds no restricted words and no "$". The painted English "BONUS BUY" banner is not used in social mode (text baked into images counts). |
+| 171–174 / 243 | Replay: loads, plays, play again, shows cost, popout S | PASS on the built files against a faked replay server: no wallet calls, footer shows bet, purchase multiplier and real cost (e.g. "$1.00 · 359× · $359.00"), fits and plays at 400×225, 800×450, 1024×576 and 425×812. A real Stake replay is still to be tried. |
 | 217 | No child-like characters | **NEEDS A HUMAN: high risk.** The Bloom traveler (main character, reel symbol, bonus card) can read as a teenager. Consider redrawing him as clearly adult (taller proportions, older face, stubble). |
 | 253 | Distinct from existing titles | NEEDS A HUMAN. Original hand-drawn art. |
 
