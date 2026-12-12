@@ -33,7 +33,7 @@ export const language = () => social() ? 'en' as Language : normalizeLanguage(st
 /** Stake's restricted-phrase table (approval guidelines › jurisdiction requirements), longest phrases first. */
 const SOCIAL_PHRASES: [string, string][] = [
  ['place your bets','come and play'], ["be awarded to player's accounts","appear in player's accounts"], ['at the cost of','for'],
- ['pays out','wins'], ['paid out','won'], ['pay out','win'], ['buy bonus','get bonus'], ['bonus buy','bonus'],
+ ['pays out','wins'], ['paid out','won'], ['pay out','win'], ['payouts','wins'], ['payout','win'], ['paying','winning'], ['credited','added'], ['credits','balance'], ['buy bonus','get bonus'], ['bonus buy','bonus'],
  ['full purchase cost','total'], ['purchase cost','total'], ['purchase multiplier','multiplier'],
  ['total bet','total play'], ['replay bet','play amount'], ['base bet','base play'], ['win feature','play feature'], ['cost of','can be played for'],
  ['stake session','game session'], ['pay table','win table'], ['paytable','win table'], ['paylines','win lines'], ['payline','win line'],

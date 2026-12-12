@@ -29,10 +29,13 @@
   { id: 'rtp', label: () => t('rtpCol'), icon: 'help' },
   { id: 'controls', label: () => t('controlsTitle'), icon: 'settings' },
  ];
- const controls: { icon: 'spin' | 'plus' | 'auto' | 'turbo' | 'flower' | 'castle' | 'help'; key: TextKey }[] = [
+ const controls: { icon: 'spin' | 'plus' | 'auto' | 'turbo' | 'flower' | 'castle' | 'help' | 'settings' | 'sparkle' | 'close'; key: TextKey }[] = [
   { icon: 'spin', key: 'guideSpin' }, { icon: 'plus', key: 'guideBet' }, { icon: 'auto', key: 'guideAuto' }, { icon: 'turbo', key: 'guideTurbo' },
   { icon: 'flower', key: 'guideBonus' }, { icon: 'castle', key: 'guideWorld' }, { icon: 'help', key: 'guideIcons' },
+  { icon: 'settings', key: 'guideSettings' }, { icon: 'sparkle', key: 'guideScreens' }, { icon: 'close', key: 'guideClose' }, { icon: 'spin', key: 'guideReplay' },
  ];
+ // Button names are filled in from the same text the buttons use, so the guide always matches them.
+ const buttonNames = () => Object.fromEntries((['maximum', 'settings', 'sound', 'reduceMotion', 'turbo', 'skipCount', 'continue', 'startFreeSpins', 'play', 'playAgain'] as TextKey[]).map(k => [k, t(k)]));
  function selectTab(next: Tab, event?: KeyboardEvent) {
   tab = next;
   if (event) dialog.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus();
@@ -130,7 +133,7 @@
 
     <div class="tab-panel" id="rules-controls" role="tabpanel" hidden={tab !== 'controls'}>
      <ul class="controls-guide">
-      {#each controls as c (c.key)}<li><span class="control-icon"><UiIcon name={c.icon} size={20} /></span><span>{t(c.key)}</span></li>{/each}
+      {#each controls as c (c.key)}<li><span class="control-icon"><UiIcon name={c.icon} size={20} /></span><span>{t(c.key, buttonNames())}</span></li>{/each}
      </ul>
     </div>
    </div>

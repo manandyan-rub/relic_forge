@@ -24,7 +24,7 @@
 		<p>
 			{partialSession
 				? tr('This session is incomplete. Both sessionID and rgs_url are required.')
-				: 'A Stake session is required. Add ?demo=true only in local development.'}
+				: tr('A Stake session is required. Add ?demo=true only in local development.')}
 		</p>
 	</main>
 {/if}
