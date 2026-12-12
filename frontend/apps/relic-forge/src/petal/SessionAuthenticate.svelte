@@ -20,6 +20,7 @@
 
 	let authenticated = $state(false);
 	let authenticationError = $state('');
+	let logoFailed = $state(false);
 	type RgsBetConfig = {
 		minBet?: unknown;
 		maxBet?: unknown;
@@ -256,12 +257,14 @@
 {:else if authenticated}
 	{@render props.children()}
 {:else}
-	<main class="petal-loading" aria-busy="true" aria-label={tr("The Last Petal")}><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">{#each [0,60,120,180,240,300] as angle (angle)}<ellipse cx="12" cy="6.5" rx="2.8" ry="4.5" transform={`rotate(${angle} 12 12)`}/>{/each}<circle cx="12" cy="12" r="2.4"/></svg><strong>{tr("The Last Petal")}</strong></main>
+	<main class="petal-loading" aria-busy="true" aria-label={tr("The Last Petal")}>{#if !logoFailed}<img class="loading-logo" src="./art/brand/logo-illustrated.webp?v=1" width="900" height="784" alt="" draggable="false" onerror={() => (logoFailed = true)} />{/if}<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">{#each [0,60,120,180,240,300] as angle (angle)}<ellipse cx="12" cy="6.5" rx="2.8" ry="4.5" transform={`rotate(${angle} 12 12)`}/>{/each}<circle cx="12" cy="12" r="2.4"/></svg>{#if logoFailed}<strong>{tr("The Last Petal")}</strong>{/if}</main>
 {/if}
 
 <style>
 	.petal-loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: #2f3a25; color: #ecc679; font-family: var(--display-font, serif); }
 	.petal-loading svg { animation: petal-load 2.4s linear infinite; }
+	/* Owner's illustrated logo; the spinning petal under it shows the game is still loading. */
+	.loading-logo { display: block; width: min(520px, 78vw, 70vh); height: auto; user-select: none; }
 	.petal-loading strong { color: #fbefd3; font-size: 26px; font-style: italic; font-weight: 800; }
 	@keyframes petal-load { to { transform: rotate(360deg); } }
 	@media (prefers-reduced-motion: reduce) { .petal-loading svg { animation: none; } }

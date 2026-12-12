@@ -3305,7 +3305,7 @@ html:lang(en) .bonus-buy-button.painted:disabled::before {
 	--tile: #b98f86;
 }
 .blight .symbol-scatter.special-art {
-	--tile: #3a1f33;
+	--tile: #a9b6c4;
 }
 .symbol.special-art::before {
 	content: '';
@@ -3342,4 +3342,20 @@ html:lang(en) .bonus-buy-button.painted:disabled::before {
 @keyframes wild-breathe {
 	0%, 100% { scale: 1; }
 	50% { scale: 1.05; }
+}
+
+/* ---------- Header badge: the world's Scatter on its reel-tile colour (was a flower icon) ---------- */
+.petal-world .title-lockup .edition-mark {
+	overflow: hidden;
+	background: var(--paper-noise), #3b2546;
+}
+.petal-world.blight .title-lockup .edition-mark {
+	background: var(--paper-noise), #a9b6c4;
+}
+.edition-mark > .edition-art {
+	display: block;
+	width: 84%;
+	height: 84%;
+	object-fit: contain;
+	user-select: none;
 }

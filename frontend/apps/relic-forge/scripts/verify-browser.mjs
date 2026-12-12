@@ -75,7 +75,7 @@ try{
  check(wrongFonts.length===0,'all game text uses the bundled Alegreya families '+JSON.stringify(wrongFonts));
  check(await ev("document.querySelectorAll('.reel-cell').length===25"),'5 by 5 board');
  check(await ev("document.title==='The Last Petal'"),'new branding');
- check(await ev("!document.querySelector('.title-lockup img')"),'round title logo removed');
+ check(await ev("!document.querySelector('.title-lockup img:not(.edition-art)')"),'round title logo removed');
  for(const [w,h,name] of [[1536,960,'bloom-desktop'],[1366,768,'bloom-laptop'],[1024,650,'bloom-short-desktop'],[1024,651,'bloom-desktop-breakpoint'],[768,1024,'bloom-tablet'],[390,844,'bloom-mobile'],[320,568,'bloom-small-mobile'],[844,390,'bloom-landscape'],[568,320,'bloom-small-landscape']]){
   await viewport(w,h);await delay(150);await wait("[...document.images].every(i=>i.complete)",'images loaded');
   check(await ev("[...document.images].filter(i=>i.closest('.petal-world')).every(i=>i.naturalWidth>0)"),name+' artwork loads');

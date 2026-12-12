@@ -5,7 +5,8 @@
 - bloom-wild:   folk flower; the hand-written "wild" under it is removed (too thin to read
                 at reel size, and English-only); the paytable names the symbol instead.
 - blight-wild:  the spiked star with withered sprigs.
-- scatter:      the flower in its sun of flames, used in both worlds.
+- bloom-scatter:  the flower in its sun of flames.
+- blight-scatter: the dark flower on a crescent moon with clouds.
 
 Stray specks on the canvas are dropped, then each image is trimmed (never upscaled).
 """
@@ -44,9 +45,8 @@ def save(im, name):
 def main():
 	save(clean(without_word(Image.open(SRC / 'bloom-wild.png').convert('RGBA'))), 'bloom-wild')
 	save(clean(Image.open(SRC / 'blight-wild.png').convert('RGBA')), 'blight-wild')
-	scatter = clean(Image.open(SRC / 'scatter.png').convert('RGBA'))
-	save(scatter, 'bloom-scatter')
-	save(scatter, 'blight-scatter')
+	save(clean(Image.open(SRC / 'bloom-scatter.png').convert('RGBA')), 'bloom-scatter')
+	save(clean(Image.open(SRC / 'blight-scatter.png').convert('RGBA')), 'blight-scatter')
 
 
 if __name__ == '__main__':

@@ -72,8 +72,22 @@ def banners():
 		print(f'bonus-buy-{w}', im.size)
 
 
+def illustrated_logo():
+	# Full illustrated logo (lantern, staff, hat): loading screen, and the header on larger
+	# screens (on a dark plaque); phones keep the lettering-only logo.
+	im = Image.open(SRC / 'logo-illustrated.webp').convert('RGBA')
+	a = im.getchannel('A')
+	body = a.point(lambda v: 255 if v > 20 else 0).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))
+	im.putalpha(ImageChops.multiply(a, body.filter(ImageFilter.MaxFilter(9))))
+	im = im.crop(im.getchannel('A').getbbox())
+	im = im.resize((900, round(im.height * 900 / im.width)), Image.Resampling.LANCZOS)
+	im.save(OUT / 'logo-illustrated.webp', 'WEBP', quality=90, method=6)
+	print('logo-illustrated', im.size)
+
+
 if __name__ == '__main__':
 	OUT.mkdir(parents=True, exist_ok=True)
 	logo()
 	worlds()
 	banners()
+	illustrated_logo()

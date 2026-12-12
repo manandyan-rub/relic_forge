@@ -416,7 +416,7 @@
  </defs></svg>
  <div class="stage" style:width={`${stageW}px`} style:height={`${stageH}px`} style:--stage-scale={stageScale} style:--stage-h-px={`${stageH}px`} style:--stage-w-px={`${stageW}px`}>
  <header class="petal-header">
-  <div class="title-lockup"><span class="edition-mark"><UiIcon name="flower" size={26}/></span><div><h1 class="logo-title" style:--logo="url('./art/brand/logo-the-last-petal.webp?v=1')"><span class="visually-hidden">{tr("The Last Petal")}</span></h1></div></div>
+  <div class="title-lockup"><span class="edition-mark"><img class="edition-art" src={art(world,'scatter')} alt="" draggable="false"/></span><div><h1 class="logo-title" style:--logo="url('./art/brand/logo-the-last-petal.webp?v=1')"><span class="visually-hidden">{tr("The Last Petal")}</span></h1></div></div>
   <WorldSelection {world} {locked} {available} select={choose}/>
   <div class="header-tools">
    <button onclick={()=>panel='rules'} aria-label={tr("Open game rules")}><UiIcon name="help" size={21}/></button>
