@@ -46,18 +46,37 @@
  let showWinningLines = $state(false);
  let finishLines: (()=>void) | undefined;
  let suppressLineClick = false;
+ let lineAudioPlayed = new Set<number>();
  const selectedWin = $derived(winningLines[activeWin]);
  const highlights = $derived(showWinningLines ? selectedWin?.positions.map(p=>`${p.reel}:${p.row}`) ?? [] : []);
  const winCells = $derived(showWinningLines ? [...new Set(winningLines.flatMap(w=>w.positions.map(p=>`${p.reel}:${p.row}`)))] : []);
  const lineDetail = $derived(showWinningLines && selectedWin ? `Line ${selectedWin.meta.lineIndex} · ${money(lineStake*selectedWin.meta.winWithoutMult/100)} × ${selectedWin.meta.lineMultiplier} = ${money(lineStake*selectedWin.win/100)}${selectedWin.win<selectedWin.uncappedWin?tr(' · capped'):''}` : '');
+ function playLineCue(index: number, big = false) {
+  if (!sound || !mounted || document.hidden || lineAudioPlayed.has(index)) return;
+  const line = winningLines[index];
+  if (!line) return;
+  lineAudioPlayed.add(index);
+  cues()?.lineDraw(world, index, winningLines.length, line.meta.lineMultiplier, big);
+ }
  $effect(()=>{
   const count=winningLines.length;
   if(count<2 || moving || presentingLines || !showWinningLines) return;
-  const timer=setInterval(()=>{activeWin=(activeWin+1)%count;},1100);
+  const timer=setInterval(()=>{
+   const next=(activeWin+1)%count;
+   activeWin=next;
+   playLineCue(next, false);
+  },LINE_CYCLE_MS);
   return ()=>clearInterval(timer);
  });
  let turbo = $state(false), reduced = $state(false), sound = $state(true);
  let auto = $state(0), sequence = 0;
+ // The world's bird crosses each counted line, then bursts. Idle cycling leaves room for the whole
+ // burst; the big-win review speeds up with the number of lines.
+ const LINE_CYCLE_MS = 1300;
+ const lineStep = $derived(winningLines.length<=4 ? 1000 : winningLines.length<=10 ? 800 : 700);
+ const BIRD_MS = 460;
+ // Fast play moves on before a crossing could finish, so it keeps the plain line.
+ const bird = $derived(!(turbo && busy && (feature || auto>0)));
  let confirmAuto = $state(false);
  let panel = $state<'rules' | 'settings' | 'bonus' | null>(null);
  let receipt = $state<PurchaseReceiptData|null>(null);
@@ -200,10 +219,19 @@
  function presentWinningLines() {
   if(!mounted || !showWinningLines || !winningLines.length || reduced) return Promise.resolve();
   presentingLines=true;activeWin=0;
+  playLineCue(0, true);
   return new Promise<void>(resolve=>{
    const count=winningLines.length;
-   const done=()=>{clearInterval(timer);abort.signal.removeEventListener('abort',done);finishLines=undefined;presentingLines=false;showWinningLines=false;resolve();};
-   const timer=setInterval(()=>{if(activeWin+1>=count)done();else activeWin++;},700);
+   const step=lineStep;
+   let timer: ReturnType<typeof setTimeout>;
+   const done=()=>{clearTimeout(timer);abort.signal.removeEventListener('abort',done);finishLines=undefined;presentingLines=false;showWinningLines=false;resolve();};
+   const next=()=>{
+    if(activeWin+1>=count)return done();
+    activeWin++;playLineCue(activeWin, true);
+    // The last line stays a little longer so its burst is seen before the money count.
+    timer=setTimeout(next,activeWin+1===count&&!turbo?step+300:step);
+   };
+   timer=setTimeout(next,count===1&&!turbo?step+300:step);
    finishLines=done;abort.signal.addEventListener('abort',done,{once:true});
   });
  }
@@ -258,11 +286,16 @@
    wilds=[...wilds.filter(w=>!e.wilds!.some(n=>(n.reels??[n.reel]).some(r=>(w.reels??[w.reel]).includes(r)))),...e.wilds!]; if(animate)await wait(460);
   } else if(e.type==='stickyWildState') wilds=e.wilds!;
   else if(e.type==='winInfo') {
-   winningLines=e.wins??[];activeWin=0;lineStake=stake;showWinningLines=winningLines.length>0;
+   winningLines=e.wins??[];activeWin=0;lineStake=stake;lineAudioPlayed=new Set();showWinningLines=winningLines.length>0;
+   if(animate && winningLines.length>0) playLineCue(0, false);
   } else if(e.type==='setTotalWin') {
    win=amount(e.amount);
    if(win/stake>=20 && !feature && animate){await presentWinningLines();if(!mounted)return;}
-   if(e.amount!>0){reaction=win/stake>=20?'big':'win';if(animate){if(reaction!=='big'||reduced)chime('win');await wait(220);}}
+   if(e.amount!>0){reaction=win/stake>=20?'big':'win';if(animate){
+    if(reaction!=='big'||reduced)chime('win');
+    // Free Spins and autoplay move on by themselves: hold until the bird has crossed and burst.
+    await wait(showWinningLines&&bird&&(feature||auto>0)?900:220);
+   }}
   } else if(e.type==='freeSpinTrigger'||e.type==='bonusStart') {
    const count=e.totalFs!;
    featureBase=win;feature=true;freeSpins=count;freeSpinNumber=0;wilds=[];
@@ -427,7 +460,7 @@
  <section class="game-scene">
   <CharacterStage {world} {reaction} {feature} {reduced}/>
   <div class="slot-stage">
-   <div class="board-wrap"><ReelGrid bind:this={reelGrid} {turbo} {quick} {board} {world} spinning={moving} {wilds} sticky={feature} {highlights} {winCells} line={showWinningLines ? selectedWin : undefined} {reduced} onreelstop={reelStopped} onanticipate={()=>cues()?.anticipation(world)}/></div>
+   <div class="board-wrap"><ReelGrid bind:this={reelGrid} {turbo} {quick} {board} {world} spinning={moving} {wilds} sticky={feature} {highlights} {winCells} {bird} birdMs={BIRD_MS} line={showWinningLines ? selectedWin : undefined} {reduced} onreelstop={reelStopped} onanticipate={()=>cues()?.anticipation(world)}/></div>
   </div>
   <aside class="under-reels info-rail" class:in-feature={feature}>
    <FreeSpinsPresentation active={feature} current={freeSpinNumber} remaining={freeSpins} total={money(shownFeatureWin)}/>

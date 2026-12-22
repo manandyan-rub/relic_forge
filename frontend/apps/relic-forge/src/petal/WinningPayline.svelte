@@ -11,4 +11,5 @@
  <polyline class="payline-shadow" {points}/>
  <polyline class="payline-glow" {points}/>
  <polyline class="payline-core" {points} pathLength="1"/>
+ <polyline class="payline-energy" {points} pathLength="1"/>
 </svg>

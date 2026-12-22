@@ -1,0 +1,242 @@
+{
+  "blight-brute": {
+    "cols": 8,
+    "count": 56,
+    "frameH": 508,
+    "frameMs": 50,
+    "frameW": 360,
+    "rows": 7
+  },
+  "blight-brute-hd": {
+    "cols": 8,
+    "count": 56,
+    "frameH": 762,
+    "frameMs": 50,
+    "frameW": 540,
+    "rows": 7
+  },
+  "blight-brute-sm": {
+    "cols": 8,
+    "count": 56,
+    "frameH": 305,
+    "frameMs": 50,
+    "frameW": 216,
+    "rows": 7
+  },
+  "blight-keeper": {
+    "cols": 10,
+    "count": 80,
+    "frameH": 508,
+    "frameMs": 50,
+    "frameW": 360,
+    "rows": 8
+  },
+  "blight-keeper-hd": {
+    "cols": 10,
+    "count": 80,
+    "frameH": 762,
+    "frameMs": 50,
+    "frameW": 540,
+    "rows": 8
+  },
+  "blight-keeper-sm": {
+    "cols": 10,
+    "count": 80,
+    "frameH": 305,
+    "frameMs": 50,
+    "frameW": 216,
+    "rows": 8
+  },
+  "blight-skull": {
+    "cols": 8,
+    "count": 56,
+    "frameH": 508,
+    "frameMs": 50,
+    "frameW": 360,
+    "rows": 7
+  },
+  "blight-skull-hd": {
+    "cols": 8,
+    "count": 56,
+    "frameH": 762,
+    "frameMs": 50,
+    "frameW": 540,
+    "rows": 7
+  },
+  "blight-skull-sm": {
+    "cols": 8,
+    "count": 56,
+    "frameH": 305,
+    "frameMs": 50,
+    "frameW": 216,
+    "rows": 7
+  },
+  "blight-stage-keeper": {
+    "cols": 10,
+    "count": 70,
+    "frameH": 576,
+    "frameMs": 50,
+    "frameW": 384,
+    "rows": 7
+  },
+  "blight-stage-keeper-hd": {
+    "cols": 10,
+    "count": 70,
+    "frameH": 864,
+    "frameMs": 50,
+    "frameW": 576,
+    "rows": 7
+  },
+  "blight-stage-keeper-sm": {
+    "cols": 10,
+    "count": 70,
+    "frameH": 346,
+    "frameMs": 50,
+    "frameW": 230,
+    "rows": 7
+  },
+  "blight-stage-win": {
+    "cols": 10,
+    "count": 70,
+    "frameH": 510,
+    "frameMs": 50,
+    "frameW": 408,
+    "rows": 7
+  },
+  "blight-stage-win-hd": {
+    "cols": 10,
+    "count": 70,
+    "frameH": 765,
+    "frameMs": 50,
+    "frameW": 612,
+    "rows": 7
+  },
+  "blight-stage-win-sm": {
+    "cols": 10,
+    "count": 70,
+    "frameH": 306,
+    "frameMs": 50,
+    "frameW": 245,
+    "rows": 7
+  },
+  "bloom-gnome": {
+    "cols": 10,
+    "count": 80,
+    "frameH": 508,
+    "frameMs": 50,
+    "frameW": 360,
+    "rows": 8
+  },
+  "bloom-gnome-hd": {
+    "cols": 10,
+    "count": 80,
+    "frameH": 762,
+    "frameMs": 50,
+    "frameW": 540,
+    "rows": 8
+  },
+  "bloom-gnome-sm": {
+    "cols": 10,
+    "count": 80,
+    "frameH": 305,
+    "frameMs": 50,
+    "frameW": 216,
+    "rows": 8
+  },
+  "bloom-grandma": {
+    "cols": 8,
+    "count": 48,
+    "frameH": 508,
+    "frameMs": 50,
+    "frameW": 360,
+    "rows": 6
+  },
+  "bloom-grandma-hd": {
+    "cols": 8,
+    "count": 48,
+    "frameH": 762,
+    "frameMs": 50,
+    "frameW": 540,
+    "rows": 6
+  },
+  "bloom-grandma-sm": {
+    "cols": 8,
+    "count": 48,
+    "frameH": 305,
+    "frameMs": 50,
+    "frameW": 216,
+    "rows": 6
+  },
+  "bloom-stage-bro": {
+    "cols": 8,
+    "count": 31,
+    "frameH": 576,
+    "frameMs": 50,
+    "frameW": 384,
+    "rows": 4
+  },
+  "bloom-stage-bro-hd": {
+    "cols": 8,
+    "count": 31,
+    "frameH": 864,
+    "frameMs": 50,
+    "frameW": 576,
+    "rows": 4
+  },
+  "bloom-stage-bro-sm": {
+    "cols": 8,
+    "count": 31,
+    "frameH": 346,
+    "frameMs": 50,
+    "frameW": 230,
+    "rows": 4
+  },
+  "bloom-stage-win": {
+    "cols": 10,
+    "count": 70,
+    "frameH": 510,
+    "frameMs": 50,
+    "frameW": 408,
+    "rows": 7
+  },
+  "bloom-stage-win-hd": {
+    "cols": 10,
+    "count": 70,
+    "frameH": 765,
+    "frameMs": 50,
+    "frameW": 612,
+    "rows": 7
+  },
+  "bloom-stage-win-sm": {
+    "cols": 10,
+    "count": 70,
+    "frameH": 306,
+    "frameMs": 50,
+    "frameW": 245,
+    "rows": 7
+  },
+  "bloom-traveler": {
+    "cols": 8,
+    "count": 56,
+    "frameH": 508,
+    "frameMs": 50,
+    "frameW": 360,
+    "rows": 7
+  },
+  "bloom-traveler-hd": {
+    "cols": 8,
+    "count": 56,
+    "frameH": 762,
+    "frameMs": 50,
+    "frameW": 540,
+    "rows": 7
+  },
+  "bloom-traveler-sm": {
+    "cols": 8,
+    "count": 56,
+    "frameH": 305,
+    "frameMs": 50,
+    "frameW": 216,
+    "rows": 7
+  }
+}

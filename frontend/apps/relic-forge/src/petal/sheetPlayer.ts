@@ -1,0 +1,265 @@
+export interface SheetMeta {
+	cols: number;
+	rows: number;
+	count: number;
+	frameW: number;
+	frameH: number;
+	frameMs: number;
+}
+
+export interface SheetLoopOptions {
+	initialElapsedMs?: number;
+	loop?: boolean;
+	/** One-shot only: after the last frame, sway back and forth between this frame and the end. */
+	swayFrom?: number;
+	keepPaintedOnCleanup?: boolean;
+	onEnded?: () => void;
+}
+
+const sheetCache = new Map<string, Promise<CanvasImageSource>>();
+const resolvedSheets = new Map<string, CanvasImageSource>();
+
+export function getResolvedSheet(cacheKey: string): CanvasImageSource | null {
+	return resolvedSheets.get(cacheKey) ?? null;
+}
+
+export function loadSheetSource(cacheKey: string, url: string): Promise<CanvasImageSource> {
+	const cached = sheetCache.get(cacheKey);
+	if (cached) return cached;
+	const promise = (async (): Promise<CanvasImageSource> => {
+		if (typeof createImageBitmap === 'function') {
+			try {
+				const res = await fetch(url);
+				if (res.ok) {
+					const bmp = await createImageBitmap(await res.blob());
+					resolvedSheets.set(cacheKey, bmp);
+					return bmp;
+				}
+			} catch {
+				// Fall back to HTMLImageElement decoding below.
+			}
+		}
+		const img = new Image();
+		img.decoding = 'async';
+		img.src = url;
+		if (typeof img.decode === 'function') {
+			await img.decode();
+		} else {
+			await new Promise<void>((resolve, reject) => {
+				img.onload = () => resolve();
+				img.onerror = () => reject(new Error(`Failed to load ${url}`));
+			});
+		}
+		resolvedSheets.set(cacheKey, img);
+		return img;
+	})().catch((err) => {
+		sheetCache.delete(cacheKey);
+		throw err;
+	});
+	sheetCache.set(cacheKey, promise);
+	return promise;
+}
+
+// Every character has a normal sheet, an HD one (`<name>-hd`, 1.5x) and a phone one (`<name>-sm`). HD sheets are large once
+// decoded, so only the last few used stay in memory.
+//
+// A whole sheet can be 6000 px wide: drawing from it makes the GPU re-upload all of it for every
+// frame, which drops animations to a few fps. So a character sheet is cut into small per-frame
+// bitmaps once, when it loads.
+type Frame = { image: CanvasImageSource; x: number; y: number };
+const frameSets = new Map<string, Frame[]>();
+const frameLoads = new Map<string, Promise<Frame[]>>();
+
+function loadFrames(cacheKey: string, url: string, meta: SheetMeta): Promise<Frame[]> {
+	const pending = frameLoads.get(cacheKey);
+	if (pending) return pending;
+	const load = (async () => {
+		const sheet = await loadSheetSource(cacheKey, url);
+		const at = Array.from({ length: meta.count }, (_, i) => ({ x: (i % meta.cols) * meta.frameW, y: Math.floor(i / meta.cols) * meta.frameH }));
+		let frames: Frame[];
+		if (typeof ImageBitmap !== 'undefined' && sheet instanceof ImageBitmap) {
+			const cut = await Promise.all(at.map(({ x, y }) => createImageBitmap(sheet, x, y, meta.frameW, meta.frameH)));
+			frames = cut.map((image) => ({ image, x: 0, y: 0 }));
+			resolvedSheets.delete(cacheKey);
+			sheetCache.delete(cacheKey);
+			sheet.close();
+		} else frames = at.map((spot) => ({ image: sheet, ...spot }));
+		frameSets.set(cacheKey, frames);
+		dropUnusedHd();
+		return frames;
+	})().catch((err) => {
+		frameLoads.delete(cacheKey);
+		throw err;
+	});
+	frameLoads.set(cacheKey, load);
+	return load;
+}
+
+const HD = '-hd';
+const SMALL = '-sm';
+const HD_KEPT = 4;
+const playing = new Map<string, number>();
+
+/**
+ * The sheet to use for this canvas: HD where it is drawn big enough to show the difference, and a
+ * small one with softened highlights (`-sm`) where fine detail would only turn into white dots.
+ */
+export function sheetFor(canvas: HTMLCanvasElement, name: string, sheets: Record<string, SheetMeta>): string {
+	const base = sheets[name];
+	if (!base) return name;
+	const share = drawnWidth(canvas, base) / base.frameW;
+	if (share > 0 && share <= 0.6 && sheets[name + SMALL]) return name + SMALL;
+	const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+	return share >= 0.7 && sheets[name + HD] && !(memory !== undefined && memory < 4) ? name + HD : name;
+}
+
+/** Screen pixels the character covers: layout size times the stage scale, so entry animations do not count. */
+function drawnWidth(canvas: HTMLCanvasElement, meta: SheetMeta): number {
+	const stage = canvas.closest<HTMLElement>('.stage');
+	const scale = stage?.offsetWidth ? stage.getBoundingClientRect().width / stage.offsetWidth : 1;
+	return Math.min(canvas.offsetWidth, (canvas.offsetHeight * meta.frameW) / meta.frameH) * scale * (window.devicePixelRatio || 1);
+}
+
+function dropUnusedHd() {
+	const loaded = [...frameSets.keys()].filter((key) => key.endsWith(HD));
+	let extra = loaded.length - HD_KEPT;
+	for (const key of loaded) {
+		if (extra <= 0) return;
+		if (playing.get(key)) continue;
+		for (const { image } of frameSets.get(key) ?? []) if (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) image.close();
+		frameSets.delete(key);
+		frameLoads.delete(key);
+		extra--;
+	}
+}
+
+export function startCanvasSheetLoop(
+	canvas: HTMLCanvasElement,
+	meta: SheetMeta,
+	cacheKey: string,
+	url: string,
+	optionsOrPhase: number | SheetLoopOptions = 0,
+): () => void {
+	const opts: SheetLoopOptions =
+		typeof optionsOrPhase === 'number' ? { initialElapsedMs: optionsOrPhase } : optionsOrPhase;
+	const loop = opts.loop ?? true;
+	const keepPainted = opts.keepPaintedOnCleanup ?? false;
+	const initialElapsedMs = opts.initialElapsedMs ?? 0;
+
+	const stillImg = canvas.previousElementSibling;
+	if (!keepPainted || canvas.dataset.painted !== '1') {
+		stillImg?.classList.remove('canvas-ready');
+	}
+	const ctx = canvas.getContext('2d');
+	if (!ctx) return () => {};
+	// The canvas gets the size it is shown at. Letting CSS shrink a big canvas skips pixels, which
+	// turned the ink outlines into noise on phones; drawImage scales down properly.
+	const fit = () => {
+		const wanted = Math.ceil(drawnWidth(canvas, meta));
+		const width = wanted > 0 ? Math.min(meta.frameW, wanted) : meta.frameW;
+		const height = Math.round((width * meta.frameH) / meta.frameW);
+		if (canvas.width === width && canvas.height === height) return;
+		canvas.width = width;
+		canvas.height = height;
+		ctx.imageSmoothingEnabled = true;
+		ctx.imageSmoothingQuality = 'high';
+		if (lastFrame >= 0) {
+			const shown = lastFrame;
+			lastFrame = -1;
+			drawFrame(shown);
+		}
+	};
+
+	const stepBias = Math.min(8, meta.frameMs * 0.14);
+	const totalMs = Math.max(meta.frameMs, meta.count * meta.frameMs);
+	let disposed = false;
+	let ended = false;
+	let markedReady = false;
+	let raf = 0;
+	let lastFrame = -1;
+	let prevNow: number | null = null;
+	let elapsed = loop ? initialElapsedMs % totalMs : Math.max(0, initialElapsedMs);
+	let frames: Frame[] | null = frameSets.get(cacheKey) ?? null;
+	playing.set(cacheKey, (playing.get(cacheKey) ?? 0) + 1);
+	if (frames) {
+		// Most recently used last.
+		frameSets.delete(cacheKey);
+		frameSets.set(cacheKey, frames);
+	}
+
+	const drawFrame = (idx: number) => {
+		if (!frames || idx === lastFrame) return;
+		lastFrame = idx;
+		const { image, x, y } = frames[idx];
+		ctx.clearRect(0, 0, canvas.width, canvas.height);
+		ctx.drawImage(image, x, y, meta.frameW, meta.frameH, 0, 0, canvas.width, canvas.height);
+		if (!markedReady) {
+			markedReady = true;
+			canvas.dataset.painted = '1';
+			stillImg?.classList.add('canvas-ready');
+		}
+	};
+
+	const tick = (now: number) => {
+		if (disposed || ended) return;
+		if (document.hidden) {
+			prevNow = null;
+		} else if (frames) {
+			if (prevNow !== null) {
+				const dt = now - prevNow;
+				elapsed += dt > 220 ? meta.frameMs : dt;
+			}
+			prevNow = now;
+			const rawIdx = Math.floor((elapsed + stepBias) / meta.frameMs);
+			if (!loop && rawIdx >= meta.count && opts.swayFrom !== undefined) {
+				const span = meta.count - 1 - opts.swayFrom;
+				const step = (rawIdx - meta.count + 1) % (span * 2);
+				drawFrame(meta.count - 1 - (step <= span ? step : span * 2 - step));
+				raf = requestAnimationFrame(tick);
+				return;
+			}
+			if (!loop && rawIdx >= meta.count) {
+				drawFrame(meta.count - 1);
+				ended = true;
+				opts.onEnded?.();
+				return;
+			}
+			drawFrame(loop ? rawIdx % meta.count : Math.min(meta.count - 1, Math.max(0, rawIdx)));
+		}
+		raf = requestAnimationFrame(tick);
+	};
+
+	fit();
+	const resized = new ResizeObserver(fit);
+	resized.observe(canvas);
+	window.addEventListener('resize', fit);
+
+	const rawFirst = Math.floor((elapsed + stepBias) / meta.frameMs);
+	const firstIdx = loop ? rawFirst % meta.count : Math.min(meta.count - 1, Math.max(0, rawFirst));
+	if (frames) {
+		drawFrame(firstIdx);
+		raf = requestAnimationFrame(tick);
+	} else {
+		loadFrames(cacheKey, url, meta)
+			.then((loaded) => {
+				if (disposed) return;
+				frames = loaded;
+				drawFrame(firstIdx);
+				raf = requestAnimationFrame(tick);
+			})
+			.catch(() => {});
+	}
+
+	return () => {
+		if (disposed) return;
+		disposed = true;
+		playing.set(cacheKey, Math.max(0, (playing.get(cacheKey) ?? 1) - 1));
+		cancelAnimationFrame(raf);
+		resized.disconnect();
+		window.removeEventListener('resize', fit);
+		if (!keepPainted) {
+			delete canvas.dataset.painted;
+			stillImg?.classList.remove('canvas-ready');
+		}
+	};
+}

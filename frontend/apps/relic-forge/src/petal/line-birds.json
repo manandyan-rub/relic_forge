@@ -1,0 +1,76 @@
+{
+  "azure-swift": {
+    "fly": {
+      "cols": 3,
+      "rows": 3,
+      "count": 9,
+      "frameW": 298,
+      "frameH": 340,
+      "frameMs": 38,
+      "anchorX": 0.4,
+      "anchorY": 0.6375,
+      "body": 0.7917,
+      "size": 0.6,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        1,
+        0
+      ]
+    },
+    "burst": {
+      "cols": 5,
+      "rows": 4,
+      "count": 20,
+      "frameW": 400,
+      "frameH": 300,
+      "frameMs": 34,
+      "anchorX": 0.5,
+      "anchorY": 0.55,
+      "pop": true
+    }
+  },
+  "archaeopteryx": {
+    "fly": {
+      "cols": 3,
+      "rows": 3,
+      "count": 8,
+      "frameW": 333,
+      "frameH": 340,
+      "frameMs": 38,
+      "anchorX": 0.4817,
+      "anchorY": 0.6097,
+      "body": 0.923,
+      "size": 0.76,
+      "order": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0,
+        6,
+        7
+      ]
+    },
+    "burst": {
+      "cols": 5,
+      "rows": 4,
+      "count": 20,
+      "frameW": 400,
+      "frameH": 300,
+      "frameMs": 34,
+      "anchorX": 0.5,
+      "anchorY": 0.55,
+      "pop": false
+    }
+  }
+}

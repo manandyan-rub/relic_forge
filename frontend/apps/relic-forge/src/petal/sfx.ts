@@ -126,6 +126,62 @@ export function createSfx(context: AudioContext) {
 			const start = now();
 			for (let i = 0; i < count; i++) pluck(notes[i % notes.length], start + i * 0.075, 0.05 + i * 0.004, 0.8);
 		},
+		/** Drawn payline trace + ascending musical chime + crisp price-tally ticks. */
+		lineDraw(world: World, index: number, total: number, lineMultiplier = 1, big = false) {
+			if (!live()) return;
+			const start = now();
+			const notes = scales[world];
+			const step = index % notes.length;
+			const octave = index >= notes.length ? 1.5 : 1;
+			const freq = notes[step] * octave;
+
+			// 1. Silky ribbon trace sweep synchronized with the 280ms SVG line draw.
+			const src = context.createBufferSource();
+			src.buffer = noiseBuffer();
+			const band = context.createBiquadFilter();
+			band.type = 'bandpass';
+			band.Q.value = 5.5;
+			const lo = world === 'BLOOM' ? 900 : 620;
+			const hi = world === 'BLOOM' ? 3600 : 2500;
+			band.frequency.setValueAtTime(lo + Math.min(index, 8) * 90, start);
+			band.frequency.exponentialRampToValueAtTime(hi, start + 0.23);
+			const whoosh = context.createGain();
+			whoosh.gain.setValueAtTime(0.0001, start);
+			whoosh.gain.exponentialRampToValueAtTime(0.042, start + 0.05);
+			whoosh.gain.exponentialRampToValueAtTime(0.0001, start + 0.26);
+			src.connect(band);
+			band.connect(whoosh);
+			whoosh.connect(bus);
+			src.start(start, Math.random() * 0.2, 0.28);
+			src.onended = () => { src.disconnect(); band.disconnect(); whoosh.disconnect(); };
+
+			// 2. Ascending enchanted harp/bell note for this line.
+			const energy = big ? 0.068 : 0.054;
+			pluck(freq, start + 0.02, energy, 0.62);
+			// Warm harmonic 5th/octave shimmer on rising lines.
+			voice(freq * (world === 'BLOOM' ? 1.5 : 1.334), start + 0.055, 0.42, energy * 0.34, 'sine');
+
+			// 3. Crisp price-counting tally ticks (like refined coin/register pips).
+			const ticks = big || lineMultiplier > 1 ? 4 : 3;
+			const tickBase = world === 'BLOOM' ? 1760 : 1480;
+			for (let i = 0; i < ticks; i++) {
+				const t = start + 0.085 + i * 0.046;
+				const f = tickBase * Math.pow(1.075, i + Math.min(index, 6) * 0.35);
+				voice(f, t, 0.055, 0.024, 'triangle');
+				voice(f * 2.02, t, 0.032, 0.011, 'sine');
+			}
+
+			// 4. Extra crystalline sparkle bell whenever a Wild multiplier boosts this line.
+			if (lineMultiplier > 1) {
+				const boostFreq = freq * 2;
+				voice(boostFreq, start + 0.13, 0.55, 0.034, 'sine');
+				voice(boostFreq * (world === 'BLOOM' ? 1.25 : 1.2), start + 0.175, 0.48, 0.026, 'sine');
+			}
+			// Gentle finale flourish on the final counted line of a multi-line win.
+			if (total > 1 && index === total - 1) {
+				pluck(notes[Math.min(notes.length - 1, step + 2)] * octave, start + 0.19, energy * 0.72, 0.75);
+			}
+		},
 		wild(world: World) {
 			if (!live()) return;
 			const start = now();

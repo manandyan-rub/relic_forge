@@ -7,6 +7,9 @@
 	import WinningPayline from './WinningPayline.svelte';
 	import ReelSymbol from './ReelSymbol.svelte';
 	import ExpandingWild from './ExpandingWild.svelte';
+	import ReelVfxCanvas from './ReelVfxCanvas.svelte';
+	import PaylineBird from './PaylineBird.svelte';
+	import './animations.css';
 	let {
 		board,
 		world,
@@ -19,6 +22,8 @@
 		turbo = false,
 		quick = false,
 		winCells = [],
+		bird = true,
+		birdMs,
 		onreelstop,
 		onanticipate,
 	}: {
@@ -33,13 +38,27 @@
 		turbo?: boolean;
 		quick?: boolean;
 		winCells?: string[];
+		/** Let the world's bird fly the counted line; birdMs is one crossing. */
+		bird?: boolean;
+		birdMs?: number;
 		onreelstop?: (reel: number, column: SymbolId[]) => void;
 		onanticipate?: () => void;
 	} = $props();
 	let anticipating = $state<number[]>([]);
+	let thumped = $state<number[]>([]);
 	let justLanded = $state(false);
 	let landedTimer: ReturnType<typeof setTimeout> | undefined;
 	let stopTimers: ReturnType<typeof setTimeout>[] = [];
+	let thumpTimers: ReturnType<typeof setTimeout>[] = [];
+	let vfx = $state<{
+		burstReelStop: (reel: number, specialRows?: { row: number; kind: 'scatter' | 'wild' }[]) => void;
+		burstWildExpand: (reels: number[]) => void;
+		burstWinLine: (positions: { reel: number; row: number }[], big?: boolean, comet?: boolean) => void;
+		setAnticipation: (reels: number[]) => void;
+		clear: () => void;
+	}>();
+	let knownWilds = new Set<string>();
+	let lastLineRef: LineWin | undefined;
 
 	let phase = $state<'idle' | 'rolling' | 'landing'>('idle');
 	let rollingBoard = $state<SymbolId[][]>(board.map((column) => [...column]));
@@ -63,7 +82,11 @@
 		landings.clear();
 		for (const timer of stopTimers) clearTimeout(timer);
 		stopTimers = [];
+		for (const timer of thumpTimers) clearTimeout(timer);
+		thumpTimers = [];
 		anticipating = [];
+		thumped = [];
+		vfx?.setAnticipation([]);
 	}
 
 	/** Slam-stop: finish every landing reel immediately (same authoritative board). */
@@ -211,10 +234,21 @@
 				if (stopped || generation !== currentGeneration) return;
 				stopped = true;
 				anticipating = anticipating.filter((r) => r !== reel);
+				vfx?.setAnticipation(anticipating);
+				if (!reduced) {
+					thumped = [...thumped.filter((r) => r !== reel), reel];
+					thumpTimers.push(setTimeout(() => { thumped = thumped.filter((r) => r !== reel); }, 280));
+					const specials: { row: number; kind: 'scatter' | 'wild' }[] = [];
+					column.forEach((sym, row) => {
+						if (sym === 'scatter' || sym === 'wild') specials.push({ row, kind: sym });
+					});
+					vfx?.burstReelStop(reel, specials);
+				}
 				onreelstop?.(reel, column);
 				const following = slowReels.filter((r) => r > reel);
 				if (following.length && reel === Math.min(...following) - 1) {
 					anticipating = following;
+					vfx?.setAnticipation(following);
 					onanticipate?.();
 				}
 			};
@@ -257,7 +291,31 @@
 			wasSpinning = active;
 		});
 	});
-	onDestroy(() => { cancelMotion(); clearTimeout(landedTimer); });
+	$effect(() => {
+		const currentWilds = wilds;
+		const reduce = reduced;
+		untrack(() => {
+			const nextKeys = new Set(currentWilds.map((w) => `${w.reel}:${w.multiplier}:${(w.reels ?? [w.reel]).join(',')}`));
+			if (!reduce) {
+				for (const w of currentWilds) {
+					const k = `${w.reel}:${w.multiplier}:${(w.reels ?? [w.reel]).join(',')}`;
+					if (!knownWilds.has(k)) vfx?.burstWildExpand(w.reels ?? [w.reel]);
+				}
+			}
+			knownWilds = nextKeys;
+		});
+	});
+	$effect(() => {
+		const activeLine = !spinning && phase === 'idle' ? line : undefined;
+		const reduce = reduced;
+		untrack(() => {
+			if (activeLine && activeLine !== lastLineRef && !reduce) {
+				vfx?.burstWinLine(activeLine.positions, activeLine.win >= 2000, !bird);
+			}
+			lastLineRef = activeLine;
+		});
+	});
+	onDestroy(() => { cancelMotion(); clearTimeout(landedTimer); vfx?.clear(); });
 </script>
 
 <div
@@ -278,6 +336,7 @@
 				class="reel-column"
 				class:locked={sticky && wilds.some((w) => (w.reels ?? [w.reel]).includes(r))}
 				class:reel-in-motion={phase !== 'idle' && !(sticky && wilds.some((w) => (w.reels ?? [w.reel]).includes(r)))}
+				class:reel-thump={thumped.includes(r)}
 				class:anticipating={anticipating.includes(r)}
 				style:--reel={r}
 			>
@@ -313,14 +372,16 @@
 				{/if}
 			</div>{/each}
 		<div class="wild-layer">
-			{#each wilds as wild (wild.reel)}<ExpandingWild {wild} {world} {sticky} active={!spinning && phase === 'idle' && !!line && (wild.reels ?? [wild.reel]).some((r) => line!.positions.some((p) => p.reel === r))} />{/each}
+			{#each wilds as wild (wild.reel)}<ExpandingWild {wild} {world} {sticky} {reduced} active={!spinning && phase === 'idle' && !!line && (wild.reels ?? [wild.reel]).some((r) => line!.positions.some((p) => p.reel === r))} />{/each}
 		</div>
 		{#if !spinning && phase === 'idle' && line}{#key line}<WinningPayline
 					{line}
 					{world}
 					{reduced}
 				/>{/key}{/if}
+		<ReelVfxCanvas bind:this={vfx} {world} {reduced} />
 	</div>
+	<PaylineBird line={bird && !spinning && phase === 'idle' ? line : undefined} {world} {reduced} flightMs={birdMs} />
 	<div class="cabinet-bottom">
 		<span>{tr("20 FIXED LINES")}</span><span><UiIcon name="flower" size={17} /></span><span
 			>{tr("5,000× MAX WIN")}</span
