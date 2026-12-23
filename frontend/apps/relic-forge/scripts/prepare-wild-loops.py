@@ -40,13 +40,15 @@ HD_SCALE = 1.5
 # Phones: a third, small sheet with the hair-thin highlights calmed (see small_frame).
 SM_SCALE = 0.6
 FRAME_MS = 50  # Exact 3x 16.67ms refresh on 60Hz / 6x on 120Hz displays
+SWAY_MS = 1000 / 30
 MAX_SHEET_DIM = 4096
 
 # (key, filename, role, h_frac, start_frame, end_frame, seam_k)
 # roles:
 #   'wild'       -> 360x508, planted feet stabilized, optical-flow loop bridge, contact shadow
 #   'walk'       -> 384x576, free walking stride, pose-matched cut (seam_k=0), no contact shadow
-#   'stage_loop' -> 384x576, planted feet stabilized, optical-flow loop bridge, no contact shadow
+#   'sway'       -> 384x576, planted feet stabilized, no contact shadow; one swing between two still
+#                   poses, resampled to 30 fps and played there and back, so there is no seam at all
 CLIPS = [
     ('bloom-grandma',       '01_breathing_c2175719_4K.mp4',         'wild',       0.74, 30, 68, 9),
     ('bloom-gnome',         '08_breathing_16558a5b_4K.mp4',         'wild',       0.65, 21, 91, 9),
@@ -55,7 +57,7 @@ CLIPS = [
     ('blight-brute',        '09_breathing_a41aeec9_4K.mp4',         'wild',       0.75,  0, 47, 8),
     ('blight-keeper',       '07_breathing_8187b912_4K.mp4',         'wild',       0.81, 10, 81, 8),
     ('bloom-stage-bro',     '02_left_bro_run_7c5c73a6_4K.mp4',      'walk',       0.94, 14, 44, 0),
-    ('blight-stage-keeper', '04_moving_staff_82280a29_4K.mp4',      'stage_loop', 0.95, 26, 89, 6),
+    ('blight-stage-keeper', '04_moving_staff_82280a29_4K.mp4',      'sway',       0.95, 35, 68, 0),
 ]
 
 
@@ -437,6 +439,53 @@ def track_foot_camera_drift(
     return smooth_vec(dxs, 0.0), smooth_vec(dys, 0.0), smooth_vec(scales, 1.0)
 
 
+def flow_pair(a_pm: np.ndarray, b_pm: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    def feat(pm: np.ndarray) -> np.ndarray:
+        lum = 0.299 * pm[:, :, 0] + 0.587 * pm[:, :, 1] + 0.114 * pm[:, :, 2] + 0.35 * pm[:, :, 3]
+        return np.clip(lum, 0, 255).astype(np.uint8)
+
+    fa, fb = feat(a_pm), feat(b_pm)
+    flag = cv2.OPTFLOW_FARNEBACK_GAUSSIAN
+    return (
+        cv2.calcOpticalFlowFarneback(fa, fb, None, 0.5, 4, 27, 4, 7, 1.5, flag),
+        cv2.calcOpticalFlowFarneback(fb, fa, None, 0.5, 4, 27, 4, 7, 1.5, flag),
+    )
+
+
+def frame_between(a_pm: np.ndarray, b_pm: np.ndarray, flows: tuple[np.ndarray, np.ndarray], t: float) -> np.ndarray:
+    """The frame a share `t` of the way from a to b, moved along the optical flow."""
+    h, w = a_pm.shape[:2]
+    gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    t = np.float32(t)
+
+    def warp(pm: np.ndarray, flow: np.ndarray, share: np.float32) -> np.ndarray:
+        mx, my = (gx - share * flow[:, :, 0]).astype(np.float32), (gy - share * flow[:, :, 1]).astype(np.float32)
+        return cv2.remap(pm, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0.0, 0.0, 0.0, 0.0))
+
+    return (1.0 - t) * warp(a_pm, flows[0], t) + t * warp(b_pm, flows[1], np.float32(1.0 - t))
+
+
+def sway_frames(frames: list[np.ndarray]) -> list[np.ndarray]:
+    """One swing at 30 fps and the speed the 20 fps loops have, easing off towards both still poses."""
+    last = len(frames) - 1
+    spots = [0.0]
+    while spots[-1] < last:
+        to_end = min(spots[-1] + 0.3, last - spots[-1])
+        spots.append(spots[-1] + (SWAY_MS / FRAME_MS) * (0.35 + 0.65 * min(1.0, max(0.0, to_end) / 5.0)))
+    out: list[np.ndarray] = []
+    flows, pair = None, -1
+    for spot in (p * last / spots[-1] for p in spots):
+        i = min(int(spot), last - 1)
+        t = spot - i
+        if t < 0.02 or t > 0.98:
+            out.append(frames[i + round(t)])
+            continue
+        if pair != i:
+            flows, pair = flow_pair(frames[i], frames[i + 1]), i
+        out.append(frame_between(frames[i], frames[i + 1], flows, t))
+    return out
+
+
 def build_framed_sequence(
     rgba_frames: list[np.ndarray],
     h_frac: float,
@@ -449,7 +498,7 @@ def build_framed_sequence(
 ) -> list[np.ndarray]:
     """Union-bounds non-clipping framing, foot drift stabilization, temporal edge smoothing, and optional 2x loop bridge."""
     is_walk = role == 'walk'
-    is_stage = role in ('walk', 'stage_loop', 'win')
+    is_stage = role in ('walk', 'sway', 'win')
 
     ref = rgba_frames[0]
     ref_ys, ref_xs = np.where(ref[:, :, 3] > 190)
@@ -522,36 +571,13 @@ def build_framed_sequence(
             hi_stabilized.append(avg3 * (1.0 - motion_w) + p_curr * motion_w)
         hi_pm = hi_stabilized
 
-    if seam_k <= 0:
+    if role == 'sway':
+        seq_hi = sway_frames(hi_pm)
+    elif seam_k <= 0:
         seq_hi = list(hi_pm)
     else:
-        gx, gy = np.meshgrid(np.arange(hi_w, dtype=np.float32), np.arange(hi_h, dtype=np.float32))
-        a_pm, b_pm = hi_pm[-1], hi_pm[0]
-        feat_a = np.clip(0.299 * a_pm[:, :, 0] + 0.587 * a_pm[:, :, 1] + 0.114 * a_pm[:, :, 2] + 0.35 * a_pm[:, :, 3], 0, 255).astype(np.uint8)
-        feat_b = np.clip(0.299 * b_pm[:, :, 0] + 0.587 * b_pm[:, :, 1] + 0.114 * b_pm[:, :, 2] + 0.35 * b_pm[:, :, 3], 0, 255).astype(np.uint8)
-        flow_ab = cv2.calcOpticalFlowFarneback(feat_a, feat_b, None, 0.5, 4, 27, 4, 7, 1.5, cv2.OPTFLOW_FARNEBACK_GAUSSIAN)
-        flow_ba = cv2.calcOpticalFlowFarneback(feat_b, feat_a, None, 0.5, 4, 27, 4, 7, 1.5, cv2.OPTFLOW_FARNEBACK_GAUSSIAN)
-
-        bridge_hi: list[np.ndarray] = []
-        for i in range(1, seam_k + 1):
-            t = np.float32(i / (seam_k + 1))
-            wa = cv2.remap(
-                a_pm,
-                (gx - t * flow_ab[:, :, 0]).astype(np.float32),
-                (gy - t * flow_ab[:, :, 1]).astype(np.float32),
-                cv2.INTER_LINEAR,
-                borderMode=cv2.BORDER_CONSTANT,
-                borderValue=(0.0, 0.0, 0.0, 0.0),
-            )
-            wb = cv2.remap(
-                b_pm,
-                (gx - np.float32(1.0 - t) * flow_ba[:, :, 0]).astype(np.float32),
-                (gy - np.float32(1.0 - t) * flow_ba[:, :, 1]).astype(np.float32),
-                cv2.INTER_LINEAR,
-                borderMode=cv2.BORDER_CONSTANT,
-                borderValue=(0.0, 0.0, 0.0, 0.0),
-            )
-            bridge_hi.append((1.0 - t) * wa + t * wb)
+        flows = flow_pair(hi_pm[-1], hi_pm[0])
+        bridge_hi = [frame_between(hi_pm[-1], hi_pm[0], flows, i / (seam_k + 1)) for i in range(1, seam_k + 1)]
         seq_hi = hi_pm + bridge_hi
 
     shadow_w = core_w * (scale_hi * (0.42 if key == 'bloom-grandma' else 0.50))
@@ -599,6 +625,41 @@ def verify_sheet_cadence(sheet_path: Path, cols: int, count: int, fw: int, fh: i
     return diffs[peak_i], peak_i, diffs[-1]
 
 
+# Finished HD frames of these still carried light bits along the outline; the number is how light a
+# pixel must be to count. The others are left alone: darkening the edge would speckle grandma's hair.
+INK_EDGE = {'bloom-gnome': 78.0, 'blight-stage-keeper': 50.0, 'blight-keeper': 50.0, 'blight-skull': 60.0}
+
+
+def ink_edge(rgba: np.ndarray, light: float, reach: float = 4.0) -> np.ndarray:
+    """Paint light, colourless pixels on the silhouette with the ink next to them; drop loose specks.
+
+    Works on a finished HD frame. The alpha of the figure itself stays as it is, so the outline
+    neither shrinks nor starts to shimmer from frame to frame.
+    """
+    disc = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+    weights = np.array([0.299, 0.587, 0.114], np.float32)
+    out = rgba.copy()
+    a = out[:, :, 3]
+    n, labels, stats, _ = cv2.connectedComponentsWithStats((a > 100).astype(np.uint8), connectivity=8)
+    for i in range(1, n):
+        if stats[i, cv2.CC_STAT_AREA] < 160 and stats[i, cv2.CC_STAT_TOP] < rgba.shape[0] * 0.86:
+            own = labels == i
+            a[(cv2.dilate(own.astype(np.uint8), disc(5)) > 0) & (own | (labels == 0))] = 0
+    solid = (a > 110).astype(np.uint8)
+    depth = cv2.distanceTransform(solid, cv2.DIST_L2, 5)
+    rgb = out[:, :, :3].astype(np.float32)
+    lum = rgb @ weights
+    ink = cv2.erode(np.where(solid[:, :, None] > 0, rgb, 255.0).astype(np.float32), disc(7))
+    ink_lum = ink @ weights
+    grey = 1.0 - smoothstep(75.0, 125.0, rgb.max(2) - rgb.min(2))
+    edge = (1.0 - smoothstep(reach - 1.2, reach + 0.6, depth)) * smoothstep(light, light + 30.0, lum)
+    edge = edge * smoothstep(18.0, 45.0, lum - ink_lum) * (1.0 - smoothstep(62.0, 100.0, ink_lum))
+    fringe = np.where((a > 2) & (ink_lum < 100.0), smoothstep(light * 0.6, light, lum), 0.0)
+    w = (np.where(a > 110, edge, fringe) * grey)[:, :, None]
+    out[:, :, :3] = np.clip(rgb * (1.0 - w) + ink * w, 0, 255).astype(np.uint8)
+    return out
+
+
 def process_clip(
     key: str,
     filename: str,
@@ -635,6 +696,8 @@ def process_clip(
     small_w, small_h = {'wild': (WILD_W, WILD_H), 'win': (WIN_W, WIN_H)}.get(role, (STAGE_W, STAGE_H))
     fw, fh = (round(small_w * HD_SCALE), round(small_h * HD_SCALE)) if hd else (small_w, small_h)
     final_rgba = build_framed_sequence(rgba_seg, h_frac=h_frac, seam_k=seam_k, key=key, role=role, out_w=fw, out_h=fh, hd=hd)
+    if hd and key in INK_EDGE:
+        final_rgba = [ink_edge(f, INK_EDGE[key]) for f in final_rgba]
     small = [from_premult(cv2.resize(to_premult(f), (small_w, small_h), interpolation=cv2.INTER_AREA)) for f in final_rgba]
     tiny = [small_frame(f, (round(small_w * SM_SCALE), round(small_h * SM_SCALE)), key) for f in final_rgba]
     return {
@@ -701,10 +764,11 @@ def save_sheet(name: str, final_rgba: list[np.ndarray], role: str, limit: int = 
     if legacy_loop.exists():
         legacy_loop.unlink()
 
+    frame_ms = SWAY_MS if role == 'sway' else FRAME_MS
     peak_diff, peak_i, seam_diff = verify_sheet_cadence(sheet_path, cols, count, fw=fw, fh=fh)
     print(
-        f'{name:22s} {count:2d}f ({cols:2d}x{rows} = {cols * fw}x{rows * fh}) @ {1000 / FRAME_MS:.0f}fps '
-        f'({count * FRAME_MS}ms) seam={seam_diff:.2f} peak={peak_diff:.2f}@{peak_i} -> '
+        f'{name:22s} {count:2d}f ({cols:2d}x{rows} = {cols * fw}x{rows * fh}) @ {1000 / frame_ms:.0f}fps '
+        f'({count * frame_ms:.0f}ms) seam={seam_diff:.2f} peak={peak_diff:.2f}@{peak_i} -> '
         f'sheet={sheet_path.stat().st_size // 1024} KB, still={still_path.stat().st_size // 1024} KB'
     )
     return {
@@ -713,7 +777,8 @@ def save_sheet(name: str, final_rgba: list[np.ndarray], role: str, limit: int = 
         'count': count,
         'frameW': fw,
         'frameH': fh,
-        'frameMs': FRAME_MS,
+        'frameMs': round(frame_ms, 4),
+        **({'pingpong': True} if role == 'sway' else {}),
     }
 
 

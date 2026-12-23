@@ -73,27 +73,30 @@
   },
   "blight-stage-keeper": {
     "cols": 10,
-    "count": 70,
+    "count": 59,
     "frameH": 576,
-    "frameMs": 50,
+    "frameMs": 33.3333,
     "frameW": 384,
-    "rows": 7
+    "pingpong": true,
+    "rows": 6
   },
   "blight-stage-keeper-hd": {
     "cols": 10,
-    "count": 70,
+    "count": 59,
     "frameH": 864,
-    "frameMs": 50,
+    "frameMs": 33.3333,
     "frameW": 576,
-    "rows": 7
+    "pingpong": true,
+    "rows": 6
   },
   "blight-stage-keeper-sm": {
     "cols": 10,
-    "count": 70,
+    "count": 59,
     "frameH": 346,
-    "frameMs": 50,
+    "frameMs": 33.3333,
     "frameW": 230,
-    "rows": 7
+    "pingpong": true,
+    "rows": 6
   },
   "bloom-gnome": {
     "cols": 10,

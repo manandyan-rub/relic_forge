@@ -5,6 +5,8 @@ export interface SheetMeta {
 	frameW: number;
 	frameH: number;
 	frameMs: number;
+	/** Play the frames there and back: a swing between two still poses. */
+	pingpong?: boolean;
 }
 
 export interface SheetLoopOptions {
@@ -178,7 +180,12 @@ export function startCanvasSheetLoop(
 	};
 
 	const stepBias = Math.min(8, meta.frameMs * 0.14);
-	const totalMs = Math.max(meta.frameMs, meta.count * meta.frameMs);
+	const steps = loop && meta.pingpong ? Math.max(1, meta.count * 2 - 2) : meta.count;
+	const loopFrame = (raw: number) => {
+		const step = raw % steps;
+		return step < meta.count ? step : steps - step;
+	};
+	const totalMs = Math.max(meta.frameMs, steps * meta.frameMs);
 	let disposed = false;
 	let ended = false;
 	let markedReady = false;
@@ -225,7 +232,7 @@ export function startCanvasSheetLoop(
 				opts.onEnded?.();
 				return;
 			}
-			drawFrame(loop ? rawIdx % meta.count : Math.min(meta.count - 1, Math.max(0, rawIdx)));
+			drawFrame(loop ? loopFrame(rawIdx) : Math.min(meta.count - 1, Math.max(0, rawIdx)));
 		}
 		raf = requestAnimationFrame(tick);
 	};
@@ -236,7 +243,7 @@ export function startCanvasSheetLoop(
 	window.addEventListener('resize', fit);
 
 	const rawFirst = Math.floor((elapsed + stepBias) / meta.frameMs);
-	const firstIdx = loop ? rawFirst % meta.count : Math.min(meta.count - 1, Math.max(0, rawFirst));
+	const firstIdx = loop ? loopFrame(rawFirst) : Math.min(meta.count - 1, Math.max(0, rawFirst));
 	if (frames) {
 		drawFrame(firstIdx);
 		raf = requestAnimationFrame(tick);

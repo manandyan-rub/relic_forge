@@ -142,14 +142,17 @@
   return new Promise<void>(resolve=>{
    let finished=false;
    let timer: ReturnType<typeof setTimeout> | undefined;
-   const done=()=>{
+   const done=(ringOut=false)=>{
     if(finished)return;finished=true;
-    clearTimeout(timer);abort.signal.removeEventListener('abort',done);
-    awardAudio?.stop();finishFreeSpinsAward=undefined;startFreeSpinsAward=undefined;awardedFreeSpins=0;resolve();
+    clearTimeout(timer);abort.signal.removeEventListener('abort',stop);
+    if(!ringOut)awardAudio?.stop();
+    finishFreeSpinsAward=undefined;startFreeSpinsAward=undefined;awardedFreeSpins=0;resolve();
    };
-   // Start the reading time only after the count has emerged from the gift.
-   startFreeSpinsAward=()=>{if(!finished&&timer===undefined)timer=setTimeout(done,2200);};
-   finishFreeSpinsAward=done;abort.signal.addEventListener('abort',done,{once:true});
+   const stop=()=>done();
+   // A beat to read the count, then the spins; the chime rings out over the first one.
+   // Reduced motion shows everything at once and keeps its reading time.
+   startFreeSpinsAward=()=>{if(!finished&&timer===undefined)timer=setTimeout(()=>done(true),reduced?2200:1100);};
+   finishFreeSpinsAward=stop;abort.signal.addEventListener('abort',stop,{once:true});
   });
  }
  function prepareCountAudio() {

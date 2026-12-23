@@ -29,6 +29,7 @@
 		const { key, meta, url } = giftSheet(world);
 		return startCanvasSheetLoop(canvas, meta, key, url, {
 			loop: false,
+			initialElapsedMs: 200, // the box only sits there at first
 			onStart: notifyReady,
 			onError: fail,
 		});

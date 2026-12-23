@@ -69,7 +69,7 @@
 		clearTimeout(loadTimer);
 		giftReady = true;
 		if (reduced) finishReveal();
-		else revealTimer = setTimeout(finishReveal, 2850);
+		else revealTimer = setTimeout(finishReveal, 2500);
 	}
 
 	function continueOnce(stopAutoplay = false) {
@@ -251,7 +251,7 @@
 
 	.reward-motion {
 		transform-origin: center bottom;
-		animation: reward-emerge 1000ms cubic-bezier(0.2, 0.75, 0.2, 1) 1700ms both;
+		animation: reward-emerge 900ms cubic-bezier(0.2, 0.75, 0.2, 1) 1200ms both;
 		animation-play-state: paused;
 	}
 

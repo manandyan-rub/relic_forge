@@ -21,7 +21,7 @@
 	const covered = $derived(wild.reels ?? [wild.reel]);
 	const first = $derived(Math.min(...covered));
 	const span = $derived(covered.length);
-	const src = (name: string) => `./art/wild/${key}-${name}.webp?v=28`;
+	const src = (name: string) => `./art/wild/${key}-${name}.webp?v=29`;
 
 	let canvasEl = $state<HTMLCanvasElement | null>(null);
 	let stillImgEl = $state<HTMLImageElement | null>(null);
@@ -35,7 +35,7 @@
 		}
 		const phaseMs = ((wild.reel % 5) * 680) % (meta.count * meta.frameMs);
 		const sheet = sheetFor(canvas, key, sheets);
-		return startCanvasSheetLoop(canvas, sheets[sheet], sheet, `./art/wild/${sheet}-sheet.webp?v=28`, phaseMs);
+		return startCanvasSheetLoop(canvas, sheets[sheet], sheet, `./art/wild/${sheet}-sheet.webp?v=29`, phaseMs);
 	});
 </script>
 <div class="expanded-wild char-wild" class:sticky class:in-line={active} class:has-loop={hasBreathLoop} data-character={key} class:double={span === 2} style:grid-column={`${first + 1} / span ${span}`} aria-label={`${t('reel')} ${wild.reel+1}, ${sticky?t('stickyWild'):t('petalWild')}, ${wild.multiplier}×`}>

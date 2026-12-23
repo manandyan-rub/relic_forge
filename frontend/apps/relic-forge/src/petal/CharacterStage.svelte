@@ -27,7 +27,7 @@
 	const idleMeta = $derived(sheets[idleSheetKey]);
 	const rig = $derived(rigs[key]);
 	const rigSrc = (part: string) => `./art/wild/${key}-${part}.webp?v=6`;
-	const sheetUrl = (sKey: string, name: 'sheet' | 'still') => `./art/wild/${sKey}-${name}.webp?v=28`;
+	const sheetUrl = (sKey: string, name: 'sheet' | 'still') => `./art/wild/${sKey}-${name}.webp?v=29`;
 
 	let canvasEl = $state<HTMLCanvasElement | null>(null);
 	$effect(() => {
