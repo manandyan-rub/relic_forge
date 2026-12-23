@@ -69,8 +69,10 @@
 		raf = 0;
 		const ctx = canvas?.getContext('2d');
 		if (!canvas || !ctx) return;
-		ctx.setTransform(scale, 0, 0, scale, 0, 0);
+		// Clear in real pixels: under a scale below 1 the right and bottom edge would keep old feathers.
+		ctx.setTransform(1, 0, 0, 1, 0, 0);
 		ctx.clearRect(0, 0, canvas.width, canvas.height);
+		ctx.setTransform(scale, 0, 0, scale, 0, 0);
 		const burstLength = (f: Flight) => birds[f.bird].burst.count * birds[f.bird].burst.frameMs;
 		flights = flights.filter((f) => now - f.start < f.duration + burstLength(f) && !(f.leaving && now - f.leaving > FADE_MS));
 		// Sizes follow the cell, capped by its height where the cells are wide.

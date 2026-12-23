@@ -3,7 +3,7 @@
 	import { startCanvasSheetLoop } from './sheetPlayer';
 	import type { World } from './types';
 
-	// The ribbon unties, the lid lifts and light pours out; the last frames keep twinkling.
+	// The ribbon unties, the lid lifts and light pours out. Plays once and stays open.
 	let {
 		world,
 		reduced,
@@ -29,7 +29,6 @@
 		const { key, meta, url } = giftSheet(world);
 		return startCanvasSheetLoop(canvas, meta, key, url, {
 			loop: false,
-			swayFrom: meta.count - 6,
 			onStart: notifyReady,
 			onError: fail,
 		});
@@ -48,26 +47,15 @@
 	.gift {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 1;
+		aspect-ratio: 480 / 348;
 		pointer-events: none;
 		user-select: none;
 	}
 
-	/* The frame is wider than the box: ribbons, lid and light need the room around it. */
 	canvas,
 	img {
-		position: absolute;
-		left: 50%;
-		bottom: -24%;
 		display: block;
-		width: 180%;
-		max-width: none;
-		height: auto;
-		aspect-ratio: 480 / 348;
-		transform: translateX(-50.4%);
-	}
-
-	.gift[data-world='BLIGHT'] :is(canvas, img) {
-		bottom: -18%;
+		width: 100%;
+		height: 100%;
 	}
 </style>

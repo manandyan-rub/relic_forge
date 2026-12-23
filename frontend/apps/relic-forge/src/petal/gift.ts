@@ -4,14 +4,18 @@ import type { World } from './types';
 
 const sheets = rawSheets as Record<string, SheetMeta>;
 
+/** Width of the gift on the award screen: as large as fits with the prize above and the button below. */
+export function giftWidth() {
+	const chrome = innerHeight <= 300 ? 64 : innerHeight <= 500 ? 76 : 130;
+	return Math.round(Math.min(innerWidth, (innerHeight - chrome) / 0.88, 660));
+}
+
 /** The gift animation for this world, in the size that suits the screen (see scripts/prepare-gift.py). */
 export function giftSheet(world: World) {
 	const base = `${world.toLowerCase()}-gift`;
-	// The award scene is laid out from the window alone, so its size is known before it opens.
-	const scene = Math.min(innerWidth, (innerHeight - 190) * 1.24, 980);
-	const drawn = Math.min(210, Math.max(110, scene * 0.3)) * 1.8 * (window.devicePixelRatio || 1);
+	const drawn = giftWidth() * (window.devicePixelRatio || 1);
 	const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-	const hd = drawn >= 520 && scene > 600 && !(memory !== undefined && memory < 4);
+	const hd = drawn >= 520 && innerWidth > 600 && !(memory !== undefined && memory < 4);
 	const key = drawn <= 300 ? `${base}-sm` : hd ? `${base}-hd` : base;
 	return { key, meta: sheets[key], url: `./art/gift/${key}-sheet.webp?v=1` };
 }

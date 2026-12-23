@@ -4,6 +4,7 @@
 	import { art } from './config';
 	import RoomFx from './RoomFx.svelte';
 	import FreeSpinsGift from './FreeSpinsGift.svelte';
+	import { giftWidth } from './gift';
 	import type { World } from './types';
 
 	let {
@@ -21,35 +22,38 @@
 	let giftReady = $state(false);
 	let rewardRevealed = $state(false);
 	let revealTimer: ReturnType<typeof setTimeout> | undefined;
-	let presenter = $state<HTMLElement>();
-	let standOffset = $state('');
+	let content = $state<HTMLElement>();
+	let giftW = $state(giftWidth());
+	let sceneExtra = $state(0);
+	let lift = $state(0);
 
 	/*
-	 * Bloom: Grandma stands on the round coffee table of the painted room. The room is drawn with
-	 * `background: center / cover`, so find the table top on screen and move the presentation so
-	 * her slippers land on it, at any window size.
+	 * Bloom: the gift stands on the round coffee table of the painted room. The table is left of the
+	 * middle of the painting, so the scene is made a little wider to bring it to the centre of the
+	 * screen; the presentation then moves up or down until the box rests on the table top.
 	 */
 	const ROOM_RATIO = 2560 / 1810;
 	const TABLE_TOP = { x: 0.445, y: 0.662 }; // in the room painting
-	const FEET = { x: 0.4, y: 0.975 }; // in the Grandma image
-	function placeOnTable() {
-		if (world !== 'BLOOM' || !dialog || !presenter) { standOffset = ''; return; }
-		const box = dialog.getBoundingClientRect();
-		const coverW = Math.max(box.width, box.height * ROOM_RATIO);
-		const coverH = coverW / ROOM_RATIO;
-		const tx = box.left + (box.width - coverW) / 2 + coverW * TABLE_TOP.x;
-		const ty = box.top + (box.height - coverH) / 2 + coverH * TABLE_TOP.y;
-		const r = presenter.getBoundingClientRect();
-		const [ox, oy] = standOffset ? standOffset.match(/-?[\d.]+/g)!.map(Number) : [0, 0];
-		const fx = r.left - ox + r.width * FEET.x;
-		const fy = r.top - oy + r.height * FEET.y;
-		// Keep the move modest so the presentation never leaves the screen on odd window shapes.
-		const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
-		let dy = clamp(ty - fy, box.height * 0.12);
-		// Never push the "YOU WON / 10 FREE SPINS" text off the top of the screen.
-		const reward = presenter.querySelector('.award-reward');
-		if (reward) dy = Math.max(dy, box.top + 8 - (reward.getBoundingClientRect().top - oy));
-		standOffset = `${clamp(tx - fx, box.width * 0.18).toFixed(1)}px ${dy.toFixed(1)}px`;
+	const BOX_FOOT = 0.835; // lowest corner of the box, in the gift frame
+	function place() {
+		if (!dialog) return;
+		giftW = giftWidth();
+		const { clientWidth: w, clientHeight: h } = dialog;
+		if (world !== 'BLOOM' || !w) return;
+		const off = 1 - 2 * TABLE_TOP.x;
+		const byHeight = h * ROOM_RATIO;
+		sceneExtra = w + off * byHeight <= byHeight ? off * byHeight : (w * off) / (1 - off);
+		const paintingH = Math.max(w + sceneExtra, byHeight) / ROOM_RATIO;
+		const table = h / 2 + (TABLE_TOP.y - 0.5) * paintingH;
+		requestAnimationFrame(() => {
+			const gift = content?.querySelector<HTMLElement>('.gift');
+			if (!content || !gift) return;
+			// offsetTop ignores the entry animation and the current lift.
+			const top = content.offsetTop;
+			const foot = top + gift.offsetTop + gift.offsetHeight * BOX_FOOT;
+			const spare = 8;
+			lift = Math.round(Math.max(spare - top, Math.min(h - spare - top - content.offsetHeight, table - foot)));
+		});
 	}
 	let loadTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -102,10 +106,8 @@
 		dialog?.showModal();
 		dialog?.addEventListener('keydown', handleKeydown);
 		startButton?.focus({ preventScroll: true });
-		placeOnTable();
-		const settle = requestAnimationFrame(placeOnTable);
-		const afterEnter = setTimeout(placeOnTable, 320); // after the 240 ms enter animation
-		const ro = new ResizeObserver(() => placeOnTable());
+		place();
+		const ro = new ResizeObserver(() => place());
 		if (dialog) ro.observe(dialog);
 		// A stalled decorative image must never hold up the feature.
 		if (!giftReady) loadTimer = setTimeout(() => {
@@ -115,8 +117,6 @@
 		return () => {
 			clearTimeout(loadTimer);
 			clearTimeout(revealTimer);
-			cancelAnimationFrame(settle);
-			clearTimeout(afterEnter);
 			ro.disconnect();
 			dialog?.removeEventListener('keydown', handleKeydown);
 			if (dialog?.open) dialog.close();
@@ -143,30 +143,18 @@
 	aria-describedby={`${id}-description`}
 	oncancel={handleCancel}
 >
-	<div class="scene" aria-hidden="true"><RoomFx {world} src={art(world, 'room')} {reduced} /></div>
-	<div class="content" class:gift-ready={giftReady}>
-		<div class="presentation" style:translate={standOffset || null}>
-			<div class="presenter" bind:this={presenter}>
-				<span class="presenter-shadow" aria-hidden="true"></span>
-				<img
-					class="presenter-art"
-					src={world === 'BLOOM' ? art(world, 'guardian') : './art/blight-gift-presenter.webp'}
-					width={world === 'BLOOM' ? 453 : 780}
-					height={world === 'BLOOM' ? 650 : 1300}
-					alt=""
-				/>
-				<div class="award-copy">
-					<FreeSpinsGift {world} {reduced} onready={reveal} />
-					<div class="award-reward">
-						<div class="reward-motion" class:revealed={rewardRevealed || reduced} onanimationend={finishReveal}>
-							<p class="kicker">{tr("YOU WON")}</p>
-							<strong class="count" aria-hidden="true">{count}</strong>
-							<h2 id={`${id}-heading`}>{tr("FREE SPINS")}</h2>
-						</div>
-					</div>
-				</div>
+	<div class="scene-clip" aria-hidden="true">
+		<div class="scene" style:right={`${-sceneExtra}px`}><RoomFx {world} src={art(world, 'room')} {reduced} /></div>
+	</div>
+	<div class="content" class:gift-ready={giftReady} bind:this={content} style:--gift-w={`${giftW}px`} style:translate={`0 ${lift}px`}>
+		<div class="award-reward">
+			<div class="reward-motion" class:revealed={rewardRevealed || reduced} onanimationend={finishReveal}>
+				<p class="kicker">{tr("YOU WON")}</p>
+				<strong class="count" aria-hidden="true">{count}</strong>
+				<h2 id={`${id}-heading`}>{tr("FREE SPINS")}</h2>
 			</div>
 		</div>
+		<FreeSpinsGift {world} {reduced} onready={reveal} />
 		<p id={`${id}-description`} class="visually-hidden">
 			{t('freeSpins')}: {count}. {t('startFreeSpins')}.
 		</p>
@@ -188,11 +176,8 @@
 		max-width: none;
 		max-height: none;
 		margin: 0;
-		padding: max(24px, env(safe-area-inset-top, 0px))
-			max(24px, env(safe-area-inset-right, 0px))
-			max(24px, env(safe-area-inset-bottom, 0px))
-			max(24px, env(safe-area-inset-left, 0px));
-		overflow: auto;
+		padding: max(24px, env(safe-area-inset-top, 0px)) 0 max(24px, env(safe-area-inset-bottom, 0px));
+		overflow: hidden auto;
 		overscroll-behavior: contain;
 		border: 0;
 		box-sizing: border-box;
@@ -219,10 +204,17 @@
 		background: #090d09;
 	}
 
-	.scene {
+	.scene-clip {
 		position: absolute;
 		inset: 0;
 		z-index: -1;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.scene {
+		position: absolute;
+		inset: 0;
 		background: var(--award-room) center / cover no-repeat;
 		pointer-events: none;
 	}
@@ -243,70 +235,17 @@
 	}
 
 	.content {
-		--presentation-ratio: 1.24;
-		width: min(100%, calc((100dvh - 190px) * var(--presentation-ratio)), 980px);
-		margin: auto;
+		position: relative;
+		width: var(--gift-w);
 		container-type: inline-size;
 		animation: award-enter 240ms ease-out both;
 	}
 
-	.presentation {
-		position: relative;
-		width: 100%;
-		aspect-ratio: var(--presentation-ratio);
-	}
-
-	.presenter {
-		position: absolute;
-		bottom: 0;
-		left: 16%;
-		height: 78%;
-		aspect-ratio: 453 / 650;
-	}
-
-	/* Where she stands: a soft contact shadow on the table top under her slippers. */
-	.presenter-shadow {
-		position: absolute;
-		left: 40%;
-		bottom: 0.5%;
-		width: 58%;
-		height: 6.5%;
-		translate: -50% 0;
-		border-radius: 50%;
-		background: radial-gradient(ellipse closest-side, #1a0e08d9, #1a0e0880 45%, transparent);
-		filter: blur(3px);
-		pointer-events: none;
-	}
-
-	.award[data-world='BLIGHT'] .presenter-shadow {
-		left: 50%;
-		width: 56%;
-		background: radial-gradient(ellipse closest-side, #0a0504e6, #0a050490 45%, transparent);
-	}
-
-	.presenter-art {
-		position: relative;
-		display: block;
-		width: 100%;
-		height: 100%;
-	}
-
-	.award-copy {
-		position: absolute;
-		left: 90%;
-		top: 28%;
-		width: clamp(110px, 30cqw, 210px);
-		transform: translate(-50%, -96%);
-		text-shadow: 0 3px 16px #000c;
-	}
-
+	/* Sits above the box; the light and stars rise into its lower edge. */
 	.award-reward {
-		position: absolute;
+		position: relative;
 		z-index: 2;
-		left: 50%;
-		bottom: 60%;
-		width: 48cqw;
-		transform: translateX(-50%);
+		margin-bottom: -13cqw;
 		pointer-events: none;
 	}
 
@@ -324,30 +263,20 @@
 		animation: none;
 	}
 
-	.award[data-world='BLIGHT'] .presenter {
-		left: auto;
-		right: 18%;
-		aspect-ratio: 780 / 1300;
-	}
-
-	.award[data-world='BLIGHT'] .award-copy {
-		left: -6%;
-		top: 46%;
-	}
-
 	.kicker {
-		margin: 0 0 10px;
+		margin: 0 0 1.4cqw;
 		color: var(--award-accent);
-		font-size: clamp(10px, 2.1cqw, 14px);
+		font-size: max(min(12px, 5cqw), 2.4cqw);
 		font-weight: 700;
 		letter-spacing: 0.24em;
+		text-shadow: 0 1px 8px #000c;
 	}
 
 	.count {
 		display: block;
 		font-family: var(--display-font, serif);
 		color: var(--award-accent);
-		font-size: clamp(64px, 19cqw, 130px);
+		font-size: 19cqw;
 		font-weight: 800;
 		font-variant-numeric: tabular-nums lining-nums;
 		line-height: 0.88;
@@ -356,9 +285,9 @@
 	}
 
 	h2 {
-		margin: 12px 0 0;
+		margin: 1.7cqw 0 0;
 		font-family: var(--display-font, serif);
-		font-size: clamp(14px, 4.2cqw, 28px);
+		font-size: max(11px, 5cqw);
 		font-weight: 700;
 		line-height: 1.2;
 		letter-spacing: 0.15em;
@@ -370,7 +299,9 @@
 	button {
 		min-width: min(100%, 220px);
 		min-height: 52px;
-		margin-top: 24px;
+		position: relative;
+		z-index: 2;
+		margin-top: 12px;
 		padding: 14px 26px;
 		border: 1px solid #fff2c870;
 		border-radius: 12px;
@@ -406,7 +337,7 @@
 	@keyframes reward-emerge {
 		from {
 			opacity: 0;
-			transform: translateY(100px) scale(0.2);
+			transform: translateY(24cqw) scale(0.2);
 		}
 		25% {
 			opacity: 0;
@@ -428,50 +359,23 @@
 		}
 	}
 
-	@media (max-width: 600px) {
-		.content {
-			--presentation-ratio: 0.95;
+	@media (max-height: 500px) {
+		.award {
+			padding-block: 8px;
 		}
-		.presenter {
-			left: 10%;
-			height: 70%;
-		}
-		.award[data-world='BLIGHT'] .presenter {
-			right: 8%;
-		}
-		.count {
-			font-size: clamp(64px, 24cqw, 120px);
-		}
-		h2 {
-			margin-top: 10px;
-			font-size: clamp(17px, 5.2cqw, 26px);
+		button {
+			min-height: 44px;
+			margin-top: 4px;
+			padding-block: 8px;
 		}
 	}
 
-	@media (max-height: 500px) {
-		.content {
-			--presentation-ratio: 1.24;
-		}
-		.presenter {
-			left: 10%;
-			height: 70%;
-		}
-		.award[data-world='BLIGHT'] .presenter {
-			right: 12%;
-		}
-		.count {
-			font-size: clamp(48px, 20cqw, 100px);
-		}
-		.kicker {
-			margin-bottom: 6px;
-		}
-		h2 {
-			margin-top: 8px;
-			font-size: clamp(13px, 4.2cqw, 22px);
-		}
+	@media (max-height: 300px) {
 		button {
-			min-height: 46px;
-			margin-top: 12px;
+			min-height: 34px;
+			margin-top: 0;
+			padding-block: 4px;
+			font-size: 13px;
 		}
 	}
 

@@ -10,8 +10,6 @@ export interface SheetMeta {
 export interface SheetLoopOptions {
 	initialElapsedMs?: number;
 	loop?: boolean;
-	/** One-shot only: after the last frame, sway back and forth between this frame and the end. */
-	swayFrom?: number;
 	keepPaintedOnCleanup?: boolean;
 	/** The first frame is on screen. */
 	onStart?: () => void;
@@ -221,13 +219,6 @@ export function startCanvasSheetLoop(
 			}
 			prevNow = now;
 			const rawIdx = Math.floor((elapsed + stepBias) / meta.frameMs);
-			if (!loop && rawIdx >= meta.count && opts.swayFrom !== undefined) {
-				const span = meta.count - 1 - opts.swayFrom;
-				const step = (rawIdx - meta.count + 1) % (span * 2);
-				drawFrame(meta.count - 1 - (step <= span ? step : span * 2 - step));
-				raf = requestAnimationFrame(tick);
-				return;
-			}
 			if (!loop && rawIdx >= meta.count) {
 				drawFrame(meta.count - 1);
 				ended = true;

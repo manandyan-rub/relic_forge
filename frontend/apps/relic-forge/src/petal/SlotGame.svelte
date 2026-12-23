@@ -301,6 +301,11 @@
    }}
   } else if(e.type==='freeSpinTrigger'||e.type==='bonusStart') {
    const count=e.totalFs!;
+   if(e.type==='freeSpinTrigger'&&animate){
+    // Let the three Scatters be seen before the gift covers the reels.
+    winningLines=[];activeWin=0;showWinningLines=false;
+    await wait(turbo?500:1000,true);if(!mounted)return;
+   }
    featureBase=win;feature=true;freeSpins=count;freeSpinNumber=0;wilds=[];
    winningLines=[];activeWin=0;showWinningLines=false;
    reaction='intro';

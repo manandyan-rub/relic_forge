@@ -1,5 +1,5 @@
 {
-  "use": "Full-screen Free Spins award: the box unties, opens and pours out light in the presenter's hand.",
+  "use": "Full-screen Free Spins award: the box unties, opens and pours out light. No character holds it; in Bloom it stands on the round table.",
   "source": "art/sources/gift/opening-gift-box.mp4 (supplied by the owner, 1280x720, 24 fps)",
   "upscale": "3x to 3840x2160 with Video2X 6.4.0, Real-ESRGAN realesr-animevideov3",
   "script": "scripts/prepare-gift.py",
@@ -7,22 +7,5 @@
   "variants": {
     "BLOOM": "original colours",
     "BLIGHT": "box recoloured to dark wine, ribbon to copper"
-  },
-  "presenter": {
-    "world": "BLIGHT",
-    "source": "art/sources/blight-gift-presenter.png",
-    "sourceSha256": "d1632e26f48e13419f82d500e05a5801a105010d4bd1095683ba00eca8f6c2d0",
-    "file": "static/art/blight-gift-presenter.webp",
-    "dimensions": [
-      780,
-      1300
-    ],
-    "trimBounds": [
-      492,
-      443,
-      2467,
-      3735
-    ],
-    "edit": "User-supplied transparent artwork; trimmed empty margins and resized for display; no redraw"
   }
 }
