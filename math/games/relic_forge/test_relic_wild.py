@@ -107,6 +107,16 @@ def test_double_wild_cover_rules(mode):
                     else: singles+=1
     assert pairs>0
 
+def test_scatters_land_anywhere():
+    combos,rows=set(),set()
+    for seed in range(600):
+        first=generate('BLOOM' if seed%2 else 'BLIGHT',100000+seed,'bonus')['events'][0]
+        spots=[(r,y) for r,col in enumerate(first['board']) for y,s in enumerate(col) if s=='scatter']
+        assert len(spots)==3 and len({r for r,_ in spots})==3
+        assert first['anticipation']==[int(sum(s<r for s,_ in spots)>=2) for r in range(5)]
+        combos.add(tuple(r for r,_ in spots));rows.update(y for _,y in spots)
+    assert len(combos)==10 and rows==set(range(5))
+
 def test_wild_does_not_substitute_scatter():
     board=[['scatter']*5,['wild']*5,['scatter']*5,['wild']*5,['scatter']*5]
     assert evaluate(board,{1:10,3:10})[0]==0

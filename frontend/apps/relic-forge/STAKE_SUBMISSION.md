@@ -1,12 +1,12 @@
 # The Last Petal: Stake Engine submission guide
 
-Prepared 9 November 2026, re-checked 12 December 2026 against the published approval guidelines (`stake-engine.com/docs/approval-guidelines/*`) and Engine's AI review prompt (guideline IDs in brackets).
+Prepared 9 November 2026, re-checked 23 December 2026 against the published approval guidelines (`stake-engine.com/docs/approval-guidelines/*`) and Engine's AI review prompt (guideline IDs in brackets).
 
 ## 1. What to upload
 
 | Part | Upload this | Notes |
 |---|---|---|
-| Front end | contents of `frontend/apps/relic-forge/build/` (`index.html` at the root) | Rebuild with `pnpm build`. ~6 MB, 94 files, static only, no external hosts. |
+| Front end | contents of `frontend/apps/relic-forge/build/` (`index.html` at the root) | Rebuild with `pnpm build`. 62 MB, 149 files, static only, no external hosts. Characters and the gift come in three sizes; a player only downloads the size and world they see. |
 | Math | the 17 files in `math/games/relic_forge/library/stake_upload/` | `index.json` + 8 `lookUpTable_*.csv` + 8 `books_*.jsonl.zst` (~320 MB). Regenerate with `run.py --sims 100000` (≈5 min), then rebuild this folder. |
 
 Studio also needs a **3:4 tile and a 16:9 cover** built in the Media editor: bright background, one enlarged character, no extra text such as "BONUS" or "5000x".
@@ -15,8 +15,8 @@ Studio also needs a **3:4 tile and a 16:9 cover** built in the Media editor: bri
 
 | Mode | Cost | RTP | Hit rate | Max win | Max-win odds | Sims |
 |---|---|---|---|---|---|---|
-| BLOOM | 1× | 96.20% | 35.81% | 5,000× | 1 in 2,000,000 | 110,020 |
-| BLIGHT | 1× | 96.20% | 29.23% | 5,000× | 1 in 2,000,000 | 110,020 |
+| BLOOM | 1× | 96.20% | 34.17% | 5,000× | 1 in 2,000,000 | 110,020 |
+| BLIGHT | 1× | 96.20% | 29.30% | 5,000× | 1 in 2,000,000 | 110,020 |
 | BLOOM_STANDARD_BONUS | 30× | 96.20% | 83.93% | 5,000× | 1 in 16,667 | 50,001 |
 | BLOOM_SUPER_BONUS | 359× | 96.20% | 93.30% | 5,000× | 1 in 200 | 50,001 |
 | BLOOM_MYTHIC_BONUS | 623× | 96.20% | 92.93% | 5,000× | 1 in 200 | 50,001 |
@@ -24,9 +24,11 @@ Studio also needs a **3:4 tile and a 16:9 cover** built in the Media editor: bri
 | BLIGHT_SUPER_BONUS | 824× | 96.20% | 93.81% | 5,000× | 1 in 200 | 50,001 |
 | BLIGHT_MYTHIC_BONUS | 1000× | 96.20% | 90.19% | 5,000× | 1 in 200 | 50,001 |
 
+Free Spins trigger: three Scatters on **any three reels and any row**, drawn from each round's own seed (before 23 December they always sat on reels 1, 3 and 5, row 2). Only the BLOOM and BLIGHT files changed; the six bonus-buy files, all prices and `index.json` are the same as before.
+
 Contract v2: every Wild is a **double Wild** (fills its reel and the next; the last reel takes the one before). Each Wild's multiplier counts once per line.
 
-Re-checked 12 December 2026 on the upload files themselves: every one of the 520,046 books matches its lookup row and `finalWin`, all carry contract `last-petal-v2` (the one the front end expects), and 240 real books (30 per mode: its top wins, random wins and losses) decode in the game. All critical tests pass: base cost 1×, base std dev ≥ 0.6, RTP 96.0–96.7%, max win ≤ 1,000,000×, cost ≤ 50,000×. All non-critical tests pass too: cost ≤ 5,000×, std dev ≤ 60, CVaR, tail probabilities and ETL are all inside the limits, so no exposure penalty should apply. Every book matches its lookup row and `finalWin`. `run.py --command verify-strict` passes 53/53. Replay IDs for each scenario are in `math/games/relic_forge/library/last_petal_dev/REPLAY_EVENT_IDS.md`.
+Re-checked 23 December 2026 on the upload files themselves: every one of the 520,046 books matches its lookup row and `finalWin`, all carry contract `last-petal-v2` (the one the front end expects), and 320 real books (30 per bonus mode, 70 per world: top wins, random wins, losses, Free Spins triggers) decode in the game. All critical tests pass: base cost 1×, base std dev ≥ 0.6, RTP 96.0–96.7%, max win ≤ 1,000,000×, cost ≤ 50,000×. All non-critical tests pass too: cost ≤ 5,000×, std dev ≤ 60, CVaR, tail probabilities and ETL are all inside the limits, so no exposure penalty should apply. Every book matches its lookup row and `finalWin`. `run.py --command verify-strict` passes 54/54. Replay IDs for each scenario are in `math/games/relic_forge/library/last_petal_dev/REPLAY_EVENT_IDS.md`.
 
 ## 3. Guideline status
 
@@ -49,6 +51,8 @@ Re-checked 12 December 2026 on the upload files themselves: every one of the 520
 | 253 | Distinct from existing titles | NEEDS A HUMAN. Original hand-drawn art. |
 
 ## 4. Before you press Submit
+
+In the game description, do not write that the art is "not AI-generated": several character clips were made with a video generator.
 
 1. Upload both parts and launch the game from Studio. Play a normal spin, a win, a Bonus Buy, and a reload mid-feature.
 2. Use Studio's **Social Mode** toggle and play once.

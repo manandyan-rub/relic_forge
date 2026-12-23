@@ -184,18 +184,6 @@ input:focus-visible {
 	white-space: nowrap;
 	text-shadow: 0 1px 4px #000c;
 }
-.edition-mark {
-	display: grid;
-	flex: none;
-	place-items: center;
-	width: 42px;
-	height: 42px;
-	border: 2px solid var(--line);
-	border-radius: 50%;
-	color: var(--gold);
-	background: var(--panel);
-	box-shadow: 0 3px 10px #0007;
-}
 .header-tools {
 	display: flex;
 	justify-self: end;
@@ -1919,7 +1907,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 }
 .world-selection,
 .header-tools button,
-.edition-mark,
 .win-presentation {
 	border: 2px solid var(--ink);
 }
@@ -3342,20 +3329,4 @@ html:lang(en) .bonus-buy-button.painted:disabled::before {
 @keyframes wild-breathe {
 	0%, 100% { scale: 1; }
 	50% { scale: 1.05; }
-}
-
-/* ---------- Header badge: the world's Scatter on its reel-tile colour (was a flower icon) ---------- */
-.petal-world .title-lockup .edition-mark {
-	overflow: hidden;
-	background: var(--paper-noise), #3b2546;
-}
-.petal-world.blight .title-lockup .edition-mark {
-	background: var(--paper-noise), #a9b6c4;
-}
-.edition-mark > .edition-art {
-	display: block;
-	width: 84%;
-	height: 84%;
-	object-fit: contain;
-	user-select: none;
 }

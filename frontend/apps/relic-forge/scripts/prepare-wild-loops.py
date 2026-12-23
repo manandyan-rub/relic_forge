@@ -47,7 +47,6 @@ MAX_SHEET_DIM = 4096
 #   'wild'       -> 360x508, planted feet stabilized, optical-flow loop bridge, contact shadow
 #   'walk'       -> 384x576, free walking stride, pose-matched cut (seam_k=0), no contact shadow
 #   'stage_loop' -> 384x576, planted feet stabilized, optical-flow loop bridge, no contact shadow
-#   'win'        -> 408x510, planted feet stabilized, one-shot celebration (seam_k=0), no contact shadow
 CLIPS = [
     ('bloom-grandma',       '01_breathing_c2175719_4K.mp4',         'wild',       0.74, 30, 68, 9),
     ('bloom-gnome',         '08_breathing_16558a5b_4K.mp4',         'wild',       0.65, 21, 91, 9),
@@ -57,8 +56,6 @@ CLIPS = [
     ('blight-keeper',       '07_breathing_8187b912_4K.mp4',         'wild',       0.81, 10, 81, 8),
     ('bloom-stage-bro',     '02_left_bro_run_7c5c73a6_4K.mp4',      'walk',       0.94, 14, 44, 0),
     ('blight-stage-keeper', '04_moving_staff_82280a29_4K.mp4',      'stage_loop', 0.95, 26, 89, 6),
-    ('bloom-stage-win',     '06_rejoicing_tools_aa603cb5_4K.mp4',   'win',        0.96,  8, 77, 0),
-    ('blight-stage-win',    '05_evil_laugh_9e19a7f5_4K.mp4',        'win',        0.96,  8, 77, 0),
 ]
 
 
@@ -273,7 +270,7 @@ def key_4k_universal(bgr_4k: np.ndarray, key: str, k: int = 1) -> np.ndarray:
         cap_all = np.where(rb_m > 62.0, rb_m * 0.98, rb_avg)
         g_final = np.minimum(g_u, cap_all)
 
-        if 'keeper' in key or key == 'blight-stage-win':
+        if 'keeper' in key:
             w_inv = (
                 (1.0 - smoothstep(9.0, 18.0, r_u - b_u))
                 * smoothstep(-6.0, 2.0, g_u - r_u)

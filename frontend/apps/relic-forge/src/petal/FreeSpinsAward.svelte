@@ -65,7 +65,7 @@
 		clearTimeout(loadTimer);
 		giftReady = true;
 		if (reduced) finishReveal();
-		else revealTimer = setTimeout(finishReveal, 2250);
+		else revealTimer = setTimeout(finishReveal, 2850);
 	}
 
 	function continueOnce(stopAutoplay = false) {
@@ -156,7 +156,7 @@
 					alt=""
 				/>
 				<div class="award-copy">
-					<FreeSpinsGift {world} {reduced} opened={rewardRevealed} onready={reveal} />
+					<FreeSpinsGift {world} {reduced} onready={reveal} />
 					<div class="award-reward">
 						<div class="reward-motion" class:revealed={rewardRevealed || reduced} onanimationend={finishReveal}>
 							<p class="kicker">{tr("YOU WON")}</p>
@@ -304,7 +304,7 @@
 		position: absolute;
 		z-index: 2;
 		left: 50%;
-		bottom: 55%;
+		bottom: 60%;
 		width: 48cqw;
 		transform: translateX(-50%);
 		pointer-events: none;
@@ -312,7 +312,7 @@
 
 	.reward-motion {
 		transform-origin: center bottom;
-		animation: reward-emerge 1000ms cubic-bezier(0.2, 0.75, 0.2, 1) 1100ms both;
+		animation: reward-emerge 1000ms cubic-bezier(0.2, 0.75, 0.2, 1) 1700ms both;
 		animation-play-state: paused;
 	}
 
@@ -363,6 +363,8 @@
 		line-height: 1.2;
 		letter-spacing: 0.15em;
 		white-space: nowrap;
+		/* Reads over the light and stars that rise out of the gift. */
+		text-shadow: 0 0 3px #1a0f06, 0 0 6px #1a0f06, 0 0 12px #1a0f06e6, 0 2px 20px #1a0f06cc;
 	}
 
 	button {

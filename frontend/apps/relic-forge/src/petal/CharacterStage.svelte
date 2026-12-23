@@ -5,7 +5,7 @@
 	import rawSheets from './wild-sheets.json';
 	import type { World, Reaction } from './types';
 	// Both worlds render their chroma-keyed 4K companion loops (walking Traveler / staff-moving Keeper)
-	// on a persistent <canvas>. The win celebration belongs to the money count (BigWinCountUp), never here.
+	// on a persistent <canvas>. He never reacts to wins.
 	let {
 		world,
 		reaction,
@@ -24,12 +24,10 @@
 	// layout that hides him downloads nothing.
 	let variant = $state<string>();
 	const idleSheetKey = $derived(sheets[idleName + (variant ?? '')] ? idleName + (variant ?? '') : idleName);
-	const winSheetKey = $derived(world === 'BLOOM' ? 'bloom-stage-win' : 'blight-stage-win');
 	const idleMeta = $derived(sheets[idleSheetKey]);
 	const rig = $derived(rigs[key]);
 	const rigSrc = (part: string) => `./art/wild/${key}-${part}.webp?v=6`;
 	const sheetUrl = (sKey: string, name: 'sheet' | 'still') => `./art/wild/${sKey}-${name}.webp?v=28`;
-	const winSheetUrl = (key: string) => `./art/wild/${key}-sheet.webp?v=28`;
 
 	let canvasEl = $state<HTMLCanvasElement | null>(null);
 	$effect(() => {
@@ -59,14 +57,6 @@
 		const key = idleSheetKey;
 		if (!meta || !canvas || reduced || variant === undefined) return;
 		return startCanvasSheetLoop(canvas, meta, key, sheetUrl(key, 'sheet'), { loop: true });
-	});
-
-	// Have the celebration downloaded before the money count opens (it is decoded only when shown).
-	$effect(() => {
-		if (reduced || innerHeight < 560) return; // the count screen has no room for him there
-		const drawn = Math.min(innerWidth - 48, innerHeight * 0.45) * (devicePixelRatio || 1);
-		const name = drawn >= sheets[winSheetKey].frameW * 0.7 ? `${winSheetKey}-hd` : winSheetKey;
-		void fetch(winSheetUrl(name)).then((r) => r.blob()).catch(() => {});
 	});
 </script>
 <aside class="character-stage" data-reaction={reaction} aria-label={`${world === 'BLOOM' ? tr('The Lantern Traveler') : tr('The Withered Keeper')}: ${t(({idle:'ready',spin:'spinning',anticipation:'ready',win:'win',wild:'wild',intro:'freeSpins',big:'bigWin',ending:'complete'} as const)[reaction])}`}>

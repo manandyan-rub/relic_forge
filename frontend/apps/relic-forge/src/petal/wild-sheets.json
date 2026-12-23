@@ -95,30 +95,6 @@
     "frameW": 230,
     "rows": 7
   },
-  "blight-stage-win": {
-    "cols": 10,
-    "count": 70,
-    "frameH": 510,
-    "frameMs": 50,
-    "frameW": 408,
-    "rows": 7
-  },
-  "blight-stage-win-hd": {
-    "cols": 10,
-    "count": 70,
-    "frameH": 765,
-    "frameMs": 50,
-    "frameW": 612,
-    "rows": 7
-  },
-  "blight-stage-win-sm": {
-    "cols": 10,
-    "count": 70,
-    "frameH": 306,
-    "frameMs": 50,
-    "frameW": 245,
-    "rows": 7
-  },
   "bloom-gnome": {
     "cols": 10,
     "count": 80,
@@ -190,30 +166,6 @@
     "frameMs": 50,
     "frameW": 230,
     "rows": 4
-  },
-  "bloom-stage-win": {
-    "cols": 10,
-    "count": 70,
-    "frameH": 510,
-    "frameMs": 50,
-    "frameW": 408,
-    "rows": 7
-  },
-  "bloom-stage-win-hd": {
-    "cols": 10,
-    "count": 70,
-    "frameH": 765,
-    "frameMs": 50,
-    "frameW": 612,
-    "rows": 7
-  },
-  "bloom-stage-win-sm": {
-    "cols": 10,
-    "count": 70,
-    "frameH": 306,
-    "frameMs": 50,
-    "frameW": 245,
-    "rows": 7
   },
   "bloom-traveler": {
     "cols": 8,

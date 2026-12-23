@@ -13,6 +13,9 @@ export interface SheetLoopOptions {
 	/** One-shot only: after the last frame, sway back and forth between this frame and the end. */
 	swayFrom?: number;
 	keepPaintedOnCleanup?: boolean;
+	/** The first frame is on screen. */
+	onStart?: () => void;
+	onError?: () => void;
 	onEnded?: () => void;
 }
 
@@ -95,6 +98,11 @@ function loadFrames(cacheKey: string, url: string, meta: SheetMeta): Promise<Fra
 	return load;
 }
 
+/** Download and cut a sheet ahead of time. */
+export function preloadSheet(cacheKey: string, url: string, meta: SheetMeta) {
+	void loadFrames(cacheKey, url, meta).catch(() => {});
+}
+
 const HD = '-hd';
 const SMALL = '-sm';
 const HD_KEPT = 4;
@@ -115,8 +123,9 @@ export function sheetFor(canvas: HTMLCanvasElement, name: string, sheets: Record
 
 /** Screen pixels the character covers: layout size times the stage scale, so entry animations do not count. */
 function drawnWidth(canvas: HTMLCanvasElement, meta: SheetMeta): number {
-	const stage = canvas.closest<HTMLElement>('.stage');
-	const scale = stage?.offsetWidth ? stage.getBoundingClientRect().width / stage.offsetWidth : 1;
+	// A dialog sits in the top layer, outside the scaled stage.
+	const stage = canvas.closest<HTMLElement>('dialog, .stage');
+	const scale = stage?.matches('.stage') && stage.offsetWidth ? stage.getBoundingClientRect().width / stage.offsetWidth : 1;
 	return Math.min(canvas.offsetWidth, (canvas.offsetHeight * meta.frameW) / meta.frameH) * scale * (window.devicePixelRatio || 1);
 }
 
@@ -197,6 +206,7 @@ export function startCanvasSheetLoop(
 			markedReady = true;
 			canvas.dataset.painted = '1';
 			stillImg?.classList.add('canvas-ready');
+			opts.onStart?.();
 		}
 	};
 
@@ -247,7 +257,7 @@ export function startCanvasSheetLoop(
 				drawFrame(firstIdx);
 				raf = requestAnimationFrame(tick);
 			})
-			.catch(() => {});
+			.catch(() => { if (!disposed) opts.onError?.(); });
 	}
 
 	return () => {

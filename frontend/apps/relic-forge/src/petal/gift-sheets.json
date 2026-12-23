@@ -1,0 +1,50 @@
+{
+  "bloom-gift-hd": {
+    "cols": 7,
+    "rows": 10,
+    "count": 70,
+    "frameW": 720,
+    "frameH": 522,
+    "frameMs": 41.666666666666664
+  },
+  "bloom-gift": {
+    "cols": 7,
+    "rows": 10,
+    "count": 70,
+    "frameW": 480,
+    "frameH": 348,
+    "frameMs": 41.666666666666664
+  },
+  "bloom-gift-sm": {
+    "cols": 7,
+    "rows": 10,
+    "count": 70,
+    "frameW": 288,
+    "frameH": 209,
+    "frameMs": 41.666666666666664
+  },
+  "blight-gift-hd": {
+    "cols": 7,
+    "rows": 10,
+    "count": 70,
+    "frameW": 720,
+    "frameH": 522,
+    "frameMs": 41.666666666666664
+  },
+  "blight-gift": {
+    "cols": 7,
+    "rows": 10,
+    "count": 70,
+    "frameW": 480,
+    "frameH": 348,
+    "frameMs": 41.666666666666664
+  },
+  "blight-gift-sm": {
+    "cols": 7,
+    "rows": 10,
+    "count": 70,
+    "frameW": 288,
+    "frameH": 209,
+    "frameMs": 41.666666666666664
+  }
+}

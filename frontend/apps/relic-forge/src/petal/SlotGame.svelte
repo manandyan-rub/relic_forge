@@ -17,6 +17,7 @@
  import ReelGrid from './ReelGrid.svelte';
  import FreeSpinsPresentation from './FreeSpinsPresentation.svelte';
  import FreeSpinsAward from './FreeSpinsAward.svelte';
+ import { preloadGift } from './gift';
  import PurchaseReceipt from './PurchaseReceipt.svelte';
  import WinPresentation from './WinPresentation.svelte';
  import BigWinCountUp from './BigWinCountUp.svelte';
@@ -275,6 +276,8 @@
    if(animate&&!reduced){const end=Date.now()+(feature?200:260)*(turbo?.3:1);while(mounted&&!quick&&Date.now()<end)await wait(25,true);}
    if(!mounted) return;
    board=e.board!;moving=false;
+   // Free Spins are coming: fetch the gift opening while the reels stop.
+   if(animate&&!reduced&&board.flat().filter(s=>s==='scatter').length>=3)preloadGift(world);
    if(animate) await reelGrid?.settle();
    quick=false;
    spinAudio?.stop();
@@ -436,6 +439,7 @@
   return()=>{mounted=false;auto=0;abort.abort();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);sfx?.dispose();spinAudio?.dispose();awardAudio?.dispose();countAudio?.dispose();clearInterval(timer);media.removeEventListener('change',motion);document.removeEventListener('visibilitychange',silenceHidden);window.removeEventListener('pointerdown',skipLinePointer,true);window.removeEventListener('click',skipLineClick,true);window.removeEventListener('pointercancel',cancelLinePointer,true);void audio?.close();};
  });
  $effect(()=>{countAudio?.setMuted(!sound);sfx?.setMuted(!sound);if(!sound){spinAudio?.stop();awardAudio?.stop();}});
+ $effect(()=>{if(panel==='bonus'&&!reduced)preloadGift(world);});
  $effect(()=>{if(stateConfig.jurisdiction?.disabledAutoplay)auto=0;if(stateConfig.jurisdiction?.disabledTurbo)turbo=false;if(stateConfig.jurisdiction?.disabledBuyFeature&&panel==='bonus')panel=null;});
 </script>
 
@@ -449,7 +453,7 @@
  </defs></svg>
  <div class="stage" style:width={`${stageW}px`} style:height={`${stageH}px`} style:--stage-scale={stageScale} style:--stage-h-px={`${stageH}px`} style:--stage-w-px={`${stageW}px`}>
  <header class="petal-header">
-  <div class="title-lockup"><span class="edition-mark"><img class="edition-art" src={art(world,'scatter')} alt="" draggable="false"/></span><div><h1 class="logo-title" style:--logo="url('./art/brand/logo-the-last-petal.webp?v=1')"><span class="visually-hidden">{tr("The Last Petal")}</span></h1></div></div>
+  <div class="title-lockup"><div><h1 class="logo-title" style:--logo="url('./art/brand/logo-the-last-petal.webp?v=1')"><span class="visually-hidden">{tr("The Last Petal")}</span></h1></div></div>
   <WorldSelection {world} {locked} {available} select={choose}/>
   <div class="header-tools">
    <button onclick={()=>panel='rules'} aria-label={tr("Open game rules")}><UiIcon name="help" size={21}/></button>

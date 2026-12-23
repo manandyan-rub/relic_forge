@@ -61,13 +61,6 @@ def main():
 			raise SystemExit(f'{key}: crop drifted from the shipped asset; refusing to overwrite')
 		if not check:
 			im.save(TARGET / f'{key}.webp', 'WEBP', quality=90, method=6)
-	for world in ('bloom', 'blight'):
-		src = SOURCES / f'{world}-free-spins-gift.png'
-		if src.exists() and not check:
-			im = Image.open(src)
-			im.thumbnail((900, 900), Image.Resampling.LANCZOS)
-			im.save(TARGET / f'{world}-free-spins-gift.webp', 'WEBP', quality=90, method=6)
-			print(f'{world}-free-spins-gift.webp', (TARGET / f'{world}-free-spins-gift.webp').stat().st_size // 1024, 'KB')
 
 
 if __name__ == '__main__':

@@ -4,8 +4,6 @@
 	import { stateBet } from 'state-shared';
 	import { currencyStep } from '../game/currency';
 	import { onMount } from 'svelte';
-	import { sheetFor, startCanvasSheetLoop, type SheetMeta } from './sheetPlayer';
-	import rawSheets from './wild-sheets.json';
 	import type { World } from './types';
 	import type { createWinCountAudio } from './winCountAudio';
 
@@ -29,26 +27,6 @@
 	let dialog = $state<HTMLDialogElement>();
 	let button = $state<HTMLButtonElement>();
 	let fxCanvas = $state<HTMLCanvasElement>();
-	let charCanvas = $state<HTMLCanvasElement>();
-	const sheets = rawSheets as Record<string, SheetMeta>;
-	const winCharKey = $derived(world === 'BLOOM' ? 'bloom-stage-win' : 'blight-stage-win');
-	const winCharMeta = $derived(sheets[winCharKey]);
-
-	$effect(() => {
-		const canvas = charCanvas;
-		const name = winCharKey;
-		if (!canvas || !sheets[name] || reduced) return;
-		let stop: (() => void) | undefined;
-		// The dialog opens after mount, so measure on the next frame; small screens hide the character.
-		const opening = requestAnimationFrame(() => {
-			if (!canvas.offsetWidth) return;
-			const key = sheetFor(canvas, name, sheets);
-			// At the video's own 24 fps; a longer count keeps him cheering instead of freezing on the last frame.
-			const meta = { ...sheets[key], frameMs: 1000 / 24 };
-			stop = startCanvasSheetLoop(canvas, meta, key, `./art/wild/${key}-sheet.webp?v=28`, { loop: false, swayFrom: Math.round(meta.count * 0.6) });
-		});
-		return () => { cancelAnimationFrame(opening); stop?.(); };
-	});
 	const HOLD_MS = 1400;
 	const countMs = $derived(multiplier >= 100 ? 3600 : multiplier >= 50 ? 2940 : 2460);
 	let displayed = $state(0);
@@ -452,7 +430,7 @@
 		<div class="count-aura"></div>
 		{#if !reduced}<canvas bind:this={fxCanvas} class="big-win-canvas"></canvas>{/if}
 	</div>
-	<div class="count-content" class:has-character={!reduced && Boolean(winCharMeta)}>
+	<div class="count-content">
 		<p class="count-kicker">{kicker ?? tr("THE LAST PETAL")}</p>
 		<h2 id={`${id}-heading`}>{title ?? tr("BIG WIN")}</h2>
 		<div class="count-amount" dir="ltr" style={`--amount-characters:${Math.max(6, target.length)}`} aria-hidden="true">
@@ -461,8 +439,6 @@
 		</div>
 		<p id={`${id}-total`} class="visually-hidden">{t('youWon')} {target} · {ratio} {t('bet')}.</p>
 		<span class="count-multiplier" dir="ltr">{ratio}</span>
-		<!-- Celebrating right under the amount. -->
-		{#if !reduced && winCharMeta}<div class="count-character" aria-hidden="true"><canvas bind:this={charCanvas} class="count-char-canvas" width={winCharMeta.frameW} height={winCharMeta.frameH}></canvas></div>{/if}
 		<button bind:this={button} class="count-continue" type="button" onclick={click}>{counting ? tr('Skip count') : tr('Continue')}</button>
 	</div>
 </dialog>
@@ -495,7 +471,7 @@
 		text-align: center;
 		isolation: isolate;
 	}
-	.big-win-count[open] { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
+	.big-win-count[open] { display: grid; place-items: center; }
 	.big-win-count[data-world='BLIGHT'] {
 		--count-gold: #f0b688;
 		--count-gold-hi: #ffe6cc;
@@ -549,42 +525,6 @@
 		height: 100%;
 		pointer-events: none;
 	}
-	/* Amount on top, the character celebrating under it, the button at his feet. */
-	.count-character {
-		position: relative;
-		display: none;
-		min-height: 0;
-		width: 100%;
-	}
-	.count-char-canvas {
-		/* Out of the flow: he takes the space that is left and never stretches the page. */
-		position: absolute;
-		inset: 0;
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
-		object-position: 50% 100%;
-		pointer-events: none;
-	}
-	/* The Keeper is dark on a dark room. */
-	.big-win-count[data-world='BLIGHT'] .count-char-canvas { filter: brightness(1.3); }
-	@media (min-height: 560px) {
-		.count-character { display: block; }
-		.count-content.has-character {
-			grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
-			align-content: stretch;
-			height: 100%;
-			max-height: 1200px;
-		}
-		.has-character .count-kicker { margin-bottom: 6px; }
-		.has-character h2 { margin-bottom: 6px; font-size: clamp(1.9rem, min(5.6vw, 5.4vh), 3.6rem); }
-		.has-character .count-amount { font-size: min(clamp(2.8rem, min(14vw, 13vh), 9rem), calc((100vw - 48px) / (var(--amount-characters) * 0.72))); line-height: 1; }
-		.has-character .count-multiplier { margin-top: 12px; }
-		.has-character .count-character { margin-top: 10px; }
-		.has-character .count-continue { margin-top: 10px; }
-	}
-
 	.count-content {
 		position: relative;
 		z-index: 3;

@@ -84,6 +84,7 @@ def generate(mode, seed, scenario=None):
     def reveal(free=False, force=None):
         nonlocal total, base_win, feature_win
         board = []
+        scatter_reels = []
         for strip in REELS:
             stop = rng.randrange(len(strip))
             board.append([strip[(stop + row) % len(strip)] for row in range(5)])
@@ -155,10 +156,12 @@ def generate(mode, seed, scenario=None):
             expanding, links, new = {}, {}, []
             # Remove seed Wilds to avoid an unexpanded special on trigger boards.
             board = [[s if s != 'wild' else 'flower' for s in col] for col in board]
-            for r in (0,2,4):
-                board[r][1] = 'scatter'
+            # Three different reels and any row, drawn from this book's own seed.
+            scatter_reels = sorted(rng.sample(range(5), 3))
+            for r in scatter_reels:
+                board[r][rng.randrange(5)] = 'scatter'
         emit('reveal', board=deepcopy(board), gameType='freegame' if free else 'basegame',
-             world=world, mode=mode, contract=RULES['version'], anticipation=[0,0,0,0,int(force == 'bonus')])
+             world=world, mode=mode, contract=RULES['version'], anticipation=[int(len([s for s in scatter_reels if s < r]) >= 2) for r in range(5)])
         if new:
             emit('expandWilds', wilds=new, sticky=free)
         for reel in expanding:
