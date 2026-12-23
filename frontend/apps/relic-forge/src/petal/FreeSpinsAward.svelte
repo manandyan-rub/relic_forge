@@ -1,7 +1,7 @@
 <script lang="ts">
  import { tr, t } from './i18n';
 	import { onMount } from 'svelte';
-	import { art } from './config';
+	import { roomArt } from './room';
 	import RoomFx from './RoomFx.svelte';
 	import FreeSpinsGift from './FreeSpinsGift.svelte';
 	import { giftWidth } from './gift';
@@ -138,13 +138,13 @@
 	class="award"
 	class:reduced
 	data-world={world}
-	style={`--award-room: url("${art(world, 'room')}")`}
+	style={`--award-room: url("${roomArt(world)}")`}
 	aria-labelledby={`${id}-heading`}
 	aria-describedby={`${id}-description`}
 	oncancel={handleCancel}
 >
 	<div class="scene-clip" aria-hidden="true">
-		<div class="scene" style:right={`${-sceneExtra}px`}><RoomFx {world} src={art(world, 'room')} {reduced} /></div>
+		<div class="scene" style:right={`${-sceneExtra}px`}><RoomFx {world} src={roomArt(world)} {reduced} /></div>
 	</div>
 	<div class="content" class:gift-ready={giftReady} bind:this={content} style:--gift-w={`${giftW}px`} style:translate={`0 ${lift}px`}>
 		<div class="award-reward">

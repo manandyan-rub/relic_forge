@@ -6,7 +6,7 @@ Prepared 9 November 2026, re-checked 23 December 2026 against the published appr
 
 | Part | Upload this | Notes |
 |---|---|---|
-| Front end | contents of `frontend/apps/relic-forge/build/` (`index.html` at the root) | Rebuild with `pnpm build`. 60 MB, 148 files, static only, no external hosts. Characters and the gift come in three sizes; a player only downloads the size and world they see. |
+| Front end | contents of `frontend/apps/relic-forge/build/` (`index.html` at the root) | Rebuild with `pnpm build`. 60 MB, 149 files, static only, no external hosts. Characters and the gift come in three sizes; a player only downloads the size and world they see. |
 | Math | the 17 files in `math/games/relic_forge/library/stake_upload/` | `index.json` + 8 `lookUpTable_*.csv` + 8 `books_*.jsonl.zst` (~320 MB). Regenerate with `run.py --sims 100000` (≈5 min), then rebuild this folder. |
 
 Studio also needs a **3:4 tile and a 16:9 cover** built in the Media editor: bright background, one enlarged character, no extra text such as "BONUS" or "5000x".

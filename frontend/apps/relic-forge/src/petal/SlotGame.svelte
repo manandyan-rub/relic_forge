@@ -7,7 +7,8 @@
  import { formatCurrency, currencyStep } from '../game/currency';
  import { Tween } from 'svelte/motion';
  import { cubicOut } from 'svelte/easing';
- import { initialBoard, betLevels as developmentBets, art } from './config';
+ import { initialBoard, betLevels as developmentBets } from './config';
+ import { needsFullRoom, roomArt } from './room';
  import { available, demo, replay, play, record, settle, validateWallet, bonusUnavailableReason } from './rgs';
  import { bonusConfig, isBonusMode, modeCost, modeWorld, variantTitle } from './bonus';
  import type { World, Wild, Reaction, Round, BookEvent, Mode, PurchaseQuote, PurchaseReceiptData, BonusVariant, LineWin } from './types';
@@ -86,6 +87,14 @@
  let sfx: ReturnType<typeof createSfx> | undefined;
  // Fixed design stage, scaled to fit: the game never scrolls at any window size.
  let viewW = $state(1280), viewH = $state(720);
+ // Goes to the full painting when the window grows, and only once that has loaded.
+ let fullRoom = $state(needsFullRoom());
+ $effect(()=>{
+  void viewW;void viewH;
+  if(fullRoom||!needsFullRoom())return;
+  const picture=new Image();picture.onload=()=>{fullRoom=true;};picture.src=roomArt(world,true);
+  return()=>{picture.onload=null;};
+ });
  const portrait = $derived(viewW / viewH < 0.9);
  // Stake popout S (400×225) and similar tiny frames: reels + bet bar only.
  const mini = $derived(!portrait && viewH < 280);
@@ -452,8 +461,8 @@
 </script>
 
 <svelte:window onkeydown={keydown} onkeyup={keyup}/>
-<main class="petal-world" class:blight={world==='BLIGHT'} class:in-feature={feature} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${art(world,'room')}')`}>
- <div class="scene-art"><RoomFx {world} src={art(world,'room')} {reduced}/></div><div class="scene-shade"></div>
+<main class="petal-world" class:blight={world==='BLIGHT'} class:in-feature={feature} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${roomArt(world,fullRoom)}')`}>
+ <div class="scene-art"><RoomFx {world} src={roomArt(world,fullRoom)} {reduced}/></div><div class="scene-shade"></div>
  {#if feature && !reduced}<div class="feature-particles" aria-hidden="true">{#each Array.from({length:30},(_,i)=>i) as i (i)}<span style:--i={i}></span>{/each}</div>{/if}
  <svg class="svg-defs" aria-hidden="true" focusable="false"><defs>
   <filter id="ink-wobble" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="1.1" xChannelSelector="R" yChannelSelector="G"/></filter>

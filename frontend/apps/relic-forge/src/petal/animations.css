@@ -638,9 +638,11 @@
 /* The Blight Keeper is thin and dark, so he read smaller than the Bloom traveler: larger, from his
    feet up, together with the ring he stands on. */
 .petal-world.blight .character-stage .stage-rig.stage-loop-rig {
-	transform: scale(1.25);
+	--enlarged: 1.25; /* read by sheetPlayer.ts */
+	transform: scale(var(--enlarged));
 	transform-origin: 50% 97%;
 }
 .petal-world.blight .character-stage .stand-spot {
-	scale: 1.2;
+	--enlarged: 1.2; /* read by sheetPlayer.ts */
+	scale: var(--enlarged);
 }

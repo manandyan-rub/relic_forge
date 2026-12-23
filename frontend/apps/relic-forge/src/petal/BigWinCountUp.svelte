@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tr, t, locale } from './i18n';
-	import { art } from './config';
+	import { roomArt } from './room';
 	import { stateBet } from 'state-shared';
 	import { currencyStep } from '../game/currency';
 	import { onMount } from 'svelte';
@@ -426,7 +426,7 @@
 </script>
 
 <dialog bind:this={dialog} class="big-win-count" class:reduced data-world={world} data-counting={counting} data-tier={tier} aria-labelledby={`${id}-heading`} aria-describedby={`${id}-total`} oncancel={cancel}>
-	<div class="count-backdrop" style:--room={`url('${art(world,'room')}')`} aria-hidden="true">
+	<div class="count-backdrop" style:--room={`url('${roomArt(world)}')`} aria-hidden="true">
 		<div class="count-aura"></div>
 		{#if !reduced}<canvas bind:this={fxCanvas} class="big-win-canvas"></canvas>{/if}
 	</div>

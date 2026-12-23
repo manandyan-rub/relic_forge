@@ -106,6 +106,7 @@ export function preloadSheet(cacheKey: string, url: string, meta: SheetMeta) {
 const HD = '-hd';
 const SMALL = '-sm';
 const HD_KEPT = 4;
+const OVERSAMPLE = 1.5;
 const playing = new Map<string, number>();
 
 /**
@@ -116,7 +117,7 @@ export function sheetFor(canvas: HTMLCanvasElement, name: string, sheets: Record
 	const base = sheets[name];
 	if (!base) return name;
 	const share = drawnWidth(canvas, base) / base.frameW;
-	if (share > 0 && share <= 0.6 && sheets[name + SMALL]) return name + SMALL;
+	if (share > 0 && share <= 0.45 && sheets[name + SMALL]) return name + SMALL;
 	const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
 	return share >= 0.7 && sheets[name + HD] && !(memory !== undefined && memory < 4) ? name + HD : name;
 }
@@ -126,7 +127,8 @@ function drawnWidth(canvas: HTMLCanvasElement, meta: SheetMeta): number {
 	// A dialog sits in the top layer, outside the scaled stage.
 	const stage = canvas.closest<HTMLElement>('dialog, .stage');
 	const scale = stage?.matches('.stage') && stage.offsetWidth ? stage.getBoundingClientRect().width / stage.offsetWidth : 1;
-	return Math.min(canvas.offsetWidth, (canvas.offsetHeight * meta.frameW) / meta.frameH) * scale * (window.devicePixelRatio || 1);
+	const enlarged = Number(getComputedStyle(canvas).getPropertyValue('--enlarged')) || 1;
+	return Math.min(canvas.offsetWidth, (canvas.offsetHeight * meta.frameW) / meta.frameH) * scale * enlarged * (window.devicePixelRatio || 1);
 }
 
 function dropUnusedHd() {
@@ -161,10 +163,11 @@ export function startCanvasSheetLoop(
 	}
 	const ctx = canvas.getContext('2d');
 	if (!ctx) return () => {};
-	// The canvas gets the size it is shown at. Letting CSS shrink a big canvas skips pixels, which
+	// The canvas gets half as many pixels again as it is shown at: the scaled stage puts it between
+	// screen pixels, which smears an exact fit. Not more than that, though: letting CSS shrink a big canvas skips pixels, which
 	// turned the ink outlines into noise on phones; drawImage scales down properly.
 	const fit = () => {
-		const wanted = Math.ceil(drawnWidth(canvas, meta));
+		const wanted = Math.ceil(drawnWidth(canvas, meta) * OVERSAMPLE);
 		const width = wanted > 0 ? Math.min(meta.frameW, wanted) : meta.frameW;
 		const height = Math.round((width * meta.frameH) / meta.frameW);
 		if (canvas.width === width && canvas.height === height) return;
