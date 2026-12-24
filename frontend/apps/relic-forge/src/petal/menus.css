@@ -381,7 +381,14 @@
 .pay-name { max-width: 100%; color: var(--trim-hi); font-size: 15.5px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .paytable td { display: contents; }
 .pay-count { justify-self: start; min-width: 22px; border-radius: 6px; color: var(--button-ink); background: var(--trim); font-size: 14px; font-weight: 900; line-height: 20px; text-align: center; }
-.paytable td strong { color: #fff; font-size: 17px; font-weight: 900; text-align: end; }
+.paytable { --pay-size: 17px; --pay-room: 72px; }
+.paytable tr.high { --pay-room: 108px; }
+.paytable td strong { color: #fff; font-size: min(var(--pay-size), calc(var(--pay-room) / (var(--pay-chars, 6) * 0.52))); font-weight: 900; text-align: end; white-space: nowrap; }
+/* Long amounts take the place of the multiples, which the note under the table explains. */
+.paytable.long tr { --pay-room: 108px; }
+.paytable.long tr.high { --pay-room: 146px; }
+.paytable.long td small { display: none; }
+.paytable.long td strong { grid-column: span 2; }
 .paytable td small { min-width: 2.6em; color: var(--soft); font-size: 13px; text-align: end; }
 .paytable + .muted { margin: 11px 2px 0; }
 
@@ -519,7 +526,8 @@ dialog.auto-confirm::backdrop { background: radial-gradient(ellipse at 50% 45%, 
 @media (max-width: 900px) and (min-width: 701px) {
 	.paytable tr.high { --cell: 98px; padding-inline: 9px 10px; column-gap: 6px; }
 	.paytable tr { padding-inline: 10px; }
-	.paytable td strong { font-size: 15.5px; }
+	.paytable { --pay-size: 15.5px; --pay-room: 58px; }
+	.paytable tr.high { --pay-room: 78px; }
 	.paytable td small { min-width: 2.3em; font-size: 12px; }
 }
 @media (max-width: 700px) {
@@ -561,7 +569,8 @@ dialog.auto-confirm::backdrop { background: radial-gradient(ellipse at 50% 45%, 
 	.paytable tr { --cell: 100px; grid-column: span 3; padding-inline: 10px; }
 	.paytable tr.high { --cell: 128px; grid-column: 1 / -1; padding-inline: 12px 16px; column-gap: 12px; }
 	.paytable tr:last-child { grid-column: 1 / -1; }
-	.paytable td strong { font-size: 15.5px; }
+	.paytable { --pay-size: 16px; --pay-room: 78px; }
+	.paytable tr.high { --pay-room: 130px; }
 	.feature-block { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 12px; }
 	.feature-block h3 { text-align: center; }
 	.feature-art { min-height: 0; --cell: 150px; }

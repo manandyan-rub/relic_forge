@@ -70,7 +70,10 @@
 	min-width: 0;
 	text-align: start;
 }
+/* Amounts run from "$1.00" to "Rp108,157,432,100". Each is shown whole: --chars is its length and
+   --room the width it has, and a long one gets smaller type. */
 .bar-left .readout {
+	container-type: inline-size;
 	flex: 1 1 0;
 	max-width: 214px;
 	height: var(--well-h);
@@ -95,7 +98,7 @@
 .bet-controls .readout strong {
 	overflow: hidden;
 	color: var(--value);
-	font-size: var(--value-size);
+	font-size: min(var(--value-size), calc(var(--room, 100cqw) / (var(--chars, 1) * 0.53)));
 	font-weight: 800;
 	line-height: 1.1;
 	text-overflow: ellipsis;
@@ -262,6 +265,7 @@
 .bet-step:hover:not(:disabled) { transform: scale(1.08); filter: brightness(1.1); }
 .bet-step:active:not(:disabled) { transform: scale(0.92); }
 .bet-controls .bet-value {
+	--room: 178px;
 	flex: 1 1 auto;
 	justify-items: center;
 	min-width: 118px;
@@ -485,7 +489,7 @@
  * ===================================================================== */
 /* Square-ish windows and small desktops keep Bonus Buy in the bar. */
 .bet-controls.with-bonus { --value-size: 23px; gap: 14px; }
-.bet-controls.with-bonus .bet-value { min-width: 92px; }
+.bet-controls.with-bonus .bet-value { --room: 104px; min-width: 92px; }
 .bet-controls.with-bonus .bar-side { gap: 10px; }
 .bet-controls.with-bonus .secondary-control.token { width: 78px; }
 
@@ -522,7 +526,7 @@
 .mini .bet-controls .readout small { letter-spacing: 0.6px; }
 .mini .secondary-control.token { width: 56px !important; }
 .mini .token small { display: none; }
-.mini .bet-controls .bet-value { min-width: 78px; }
+.mini .bet-controls .bet-value { --room: 104px; min-width: 78px; }
 .mini .spin-label { font-size: 16px; }
 .mini .bonus-buy-button { width: 62px; padding: 0; border-radius: 50%; height: 62px; flex: none; }
 .mini .bonus-buy-button > span:not(.bonus-face) { display: none; }
@@ -555,7 +559,7 @@
 .portrait .bet-controls :is(.bar-right, .bar-center) { display: contents; }
 .portrait .bar-left .readout { max-width: none; padding: 0 13px; }
 .portrait .bet-controls .bet-picker { grid-area: bet; width: 100%; }
-.portrait .bet-controls .bet-value { min-width: 0; }
+.portrait .bet-controls .bet-value { --room: 122px; min-width: 0; }
 .portrait .bet-controls .spin-button { grid-area: spin; place-self: center; margin: 0; }
 .portrait .bet-controls .secondary-control.token { place-self: center; width: 100% !important; max-width: 92px; }
 .portrait .bet-controls .token:first-child { grid-area: autoplay; }

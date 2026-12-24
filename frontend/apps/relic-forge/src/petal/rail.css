@@ -20,6 +20,7 @@
 	align-content: center;
 	gap: 1px;
 	min-width: 0;
+	container-type: inline-size;
 	padding: 13px 16px 15px;
 	text-align: center;
 	isolation: isolate;
@@ -53,7 +54,7 @@
 	overflow: hidden;
 	color: var(--win-hi);
 	font-family: var(--display-font);
-	font-size: var(--amount, 38px);
+	font-size: min(var(--amount, 38px), calc(var(--amount-room, 100cqw) / (var(--chars, 1) * 0.57)));
 	font-weight: 900;
 	line-height: 1.12;
 	text-overflow: ellipsis;
@@ -124,9 +125,17 @@
 .receipt-metrics dt { overflow: hidden; color: var(--label); font-size: 11.5px; line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .receipt-metrics dd { min-width: 0; margin: 0; overflow: hidden; color: #fff; font-size: 15px; font-weight: 800; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Long amounts: name on the left, amount on the right, one line each. */
+.purchase-receipt.long .receipt-metrics { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.purchase-receipt.long .receipt-metrics > div { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 10px; text-align: end; }
+.purchase-receipt.long .receipt-metrics dd { font-size: 13px; line-height: 14px; }
+.purchase-receipt.long { row-gap: 1px; }
+.purchase-receipt.long .receipt-heading { line-height: 14px; }
+
 /* ---------- Under the reels: one row (phones, square windows) ---------- */
 :is(.portrait, .squarish) .free-spins-panel {
 	--amount: 31px;
+	--amount-room: 46cqw;
 	--frame: 26px;
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
@@ -144,7 +153,7 @@
 /* Keep the receipt's row when it is empty, so buying a bonus never moves the reels. */
 :is(.portrait, .squarish) .purchase-receipt { height: 64px; }
 :is(.portrait, .squarish) .purchase-receipt.empty { display: grid; visibility: hidden; }
-.squarish .win-presentation { --amount: 32px; --frame: 26px; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 14px; min-width: 280px; padding: 8px 20px; }
+.squarish .win-presentation { --amount: 32px; --amount-room: 68cqw; --frame: 26px; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 14px; width: 360px; max-width: 100%; justify-self: center; padding: 8px 20px; }
 .squarish .info-rail .purchase-summary { grid-column: 1 / -1; }
 /* Tall phones: the receipt stands beside the win instead of under it. */
 .portrait:not(.short-portrait) .info-rail { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; height: 76px; }
@@ -204,6 +213,9 @@
 }
 .feature-particles span:nth-child(3n) { background: linear-gradient(135deg, #fffbe6, #f6d58c); }
 .feature-particles span:nth-child(4n + 1) { scale: 0.7; }
+/* The air is not part of the scaled stage, so small windows get small petals. */
+@media (max-height: 520px), (max-width: 520px) { .feature-particles span { scale: 0.7; } .feature-particles span:nth-child(4n + 1) { scale: 0.5; } }
+@media (max-height: 300px) { .feature-particles span { scale: 0.45 !important; } }
 @keyframes feature-petal {
 	from { transform: translate(0, 0) rotate(0deg); }
 	50% { transform: translate(46px, 55vh) rotate(210deg); }

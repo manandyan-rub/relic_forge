@@ -9,6 +9,7 @@
 <div
 	class="purchase-receipt"
 	class:empty={!receipt}
+	class:long={receipt && Math.max(receipt.baseBet.length, receipt.paid.length, receipt.win?.length ?? 0) > 10}
 	role="group"
 	aria-hidden={!receipt}
 	aria-label={t('fullCost')}

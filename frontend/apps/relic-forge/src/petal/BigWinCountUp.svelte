@@ -66,6 +66,19 @@
 	// A long title ("FEATURE COMPLETE") takes two lines, so the characters keep their place beside it.
 	const longTitle = $derived(heading.length > 11 && heading.includes(' '));
 	const titleCharacters = $derived(longTitle ? Math.max(...heading.split(' ').map((word) => word.length)) : heading.length);
+	/** Letters differ in width from script to script, so a title that is still too wide is measured and shrunk. */
+	function fitTitle(node: HTMLElement) {
+		const text = node.querySelector('span');
+		const fit = () => {
+			node.style.setProperty('--fit', '1');
+			const room = Math.min(node.offsetParent?.clientWidth ?? innerWidth, innerWidth) * 0.95;
+			const width = text?.offsetWidth ?? 0;
+			if (width > room) node.style.setProperty('--fit', String(room / width));
+		};
+		fit();
+		window.addEventListener('resize', fit);
+		return { destroy: () => window.removeEventListener('resize', fit) };
+	}
 	/** Two of the world's characters cheer from behind the plate. */
 	const heroes = $derived<{ name: string; crop: [number, number] }[]>(world === 'BLOOM'
 		? [{ name: 'bloom-grandma', crop: [0.16, 0.5] }, { name: 'bloom-gnome', crop: [0.255, 0.5] }]
@@ -472,7 +485,7 @@
 	</div>
 	<div class="count-content">
 		{#if kicker}<p class="count-kicker">{kicker}</p>{/if}
-		{#key heading}<h2 id={`${id}-heading`} data-text={heading} class:long={longTitle} style:--title-characters={titleCharacters}><span>{heading}</span></h2>{/key}
+		{#key heading}<h2 id={`${id}-heading`} data-text={heading} class:long={longTitle} style:--title-characters={titleCharacters} use:fitTitle><span>{heading}</span></h2>{/key}
 		<div class="count-stage">
 			{#each heroes as hero, i (hero.name)}<span class="count-hero" class:right={i === 1} aria-hidden="true"><BonusFigure {...hero} {reduced} phase={i * 700} /></span>{/each}
 			<div class="count-plate">
@@ -601,7 +614,7 @@
 		margin: 0;
 		font-family: var(--display-font, serif) !important;
 		/* One line in wide windows, whatever the language; the size is capped by the tier. */
-		font-size: min(calc(var(--plate) * var(--title-size, 0.142)), calc(var(--plate) * var(--title-room, 0.74) / (var(--title-characters) * 0.69)));
+		font-size: calc(min(var(--plate) * var(--title-size, 0.142), var(--plate) * var(--title-room, 0.74) / (var(--title-characters) * 0.69)) * var(--fit, 1));
 		font-weight: 900;
 		line-height: 1;
 		white-space: nowrap;
@@ -619,6 +632,10 @@
 		background: linear-gradient(180deg, #fffdf0 14%, #ffe58e 42%, #f0a92f 66%, #b8621a 90%);
 		-webkit-background-clip: text;
 		background-clip: text;
+		/* Arabic and Hindi reach above and below the line. */
+		padding-block: 0.3em;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
 		font-family: inherit !important;
 	}
 	h2::before {

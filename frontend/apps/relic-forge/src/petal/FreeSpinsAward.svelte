@@ -326,6 +326,8 @@
 		background: var(--award-letters);
 		-webkit-background-clip: text;
 		background-clip: text;
+		/* Arabic and Hindi reach above and below the line. */
+		padding-block: 0.3em;
 		font-family: inherit;
 	}
 	.count::before,

@@ -487,8 +487,8 @@
     <div class="line-detail" aria-live="polite" title={lineDetail}>{lineDetail}</div></div>
   </div>
   <aside class="under-reels info-rail" class:in-feature={feature}>
-   <FreeSpinsPresentation active={feature} current={freeSpinNumber} remaining={freeSpins} total={money(shownFeatureWin)}/>
-   <WinPresentation win={money(shownWin)} label={lowBalance ? t('insufficient') : t('win')} big={win/bet>=20} warn={lowBalance}/>
+   <FreeSpinsPresentation active={feature} current={freeSpinNumber} remaining={freeSpins} total={money(shownFeatureWin)} size={money(featureWin).length}/>
+   <WinPresentation win={money(shownWin)} size={money(win).length} label={lowBalance ? t('insufficient') : t('win')} big={win/bet>=20} warn={lowBalance}/>
    {#if signLayout && !replay()}<BonusSign {world} disabled={!canOpenBonus} open={()=>panel='bonus'}/>{/if}
    <div class="purchase-summary"><PurchaseReceipt {receipt}/></div>
   </aside>
@@ -502,7 +502,7 @@
    <button type="button" disabled={busy||blocked||!replayRound} onclick={()=>void startReplay()} aria-label={replayDone?tr('Play replay again'):tr('Play replay')}>{busy?tr('Playing replay…'):replayDone?tr('Play Again'):tr('Play')}</button>
   </footer>
  {:else}
-  <BetControls bet={money(bet)} balance={money(stateBet.balanceAmount)} balanceValue={stateBet.balanceAmount} win={money(shownWin)} winning={win>0 && !busy} {locked} {canSpin} {busy} {stoppable} {auto} {turbo} {canOpenBonus} openBonus={()=>panel='bonus'} showBonus={!signLayout} autoAllowed={!stateConfig.jurisdiction?.disabledAutoplay} turboAllowed={!stateConfig.jurisdiction?.disabledTurbo} {change} spin={()=>void spin()} stop={stopReels} toggleAuto={()=>void toggleAuto()} toggleTurbo={()=>turbo=!turbo} {betLevels} betValue={bet} format={money} {setBet}/>
+  <BetControls bet={money(bet)} balance={money(stateBet.balanceAmount)} balanceValue={stateBet.balanceAmount} win={money(shownWin)} winSize={money(win).length} winning={win>0 && !busy} {locked} {canSpin} {busy} {stoppable} {auto} {turbo} {canOpenBonus} openBonus={()=>panel='bonus'} showBonus={!signLayout} autoAllowed={!stateConfig.jurisdiction?.disabledAutoplay} turboAllowed={!stateConfig.jurisdiction?.disabledTurbo} {change} spin={()=>void spin()} stop={stopReels} toggleAuto={()=>void toggleAuto()} toggleTurbo={()=>turbo=!turbo} {betLevels} betValue={bet} format={money} {setBet}/>
  {/if}
  <div class="game-footnote"><span>{demo()?tr('DEVELOPMENT DEMO · FIXED SHOWCASE BOOKS'):replay()?tr('READ-ONLY REPLAY'):''}</span><span>{stateConfig.jurisdiction?.displaySessionTimer?tr(`Session ${Math.floor(elapsed/60)}:${String(elapsed%60).padStart(2,'0')}`):''}{stateConfig.jurisdiction?.displayNetPosition?tr(` · Net ${money(netPosition)}`):''}</span></div>
  </div>

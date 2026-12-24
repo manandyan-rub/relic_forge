@@ -30,6 +30,8 @@
   { label: () => t('baseGame'), values: (w: World) => rules.modes[w].multipliers },
   ...(['STANDARD', 'SUPER', 'MYTHIC'] as const).map(v => ({ label: () => variantName(v), values: (w: World) => bonusConfig[`${w}_${v}_BONUS`].multipliers })),
  ];
+ // Amounts can be "$0.15" or "Rp 192,000,000.00": the longest one sets the size for all.
+ const longestPay = $derived(Math.max(...Object.values(rules.paytable).flat().map(p => format(bet * p / 100).length)));
  const unique = (values: number[]) => values.filter((v, i) => values.indexOf(v) === i);
  // Hovering a symbol in the paytable plays its winning action.
  let shown = $state('');
@@ -111,7 +113,7 @@
      </div>
      <!-- Laid out as cards; the roles keep it a table for screen readers. -->
      <!-- svelte-ignore a11y_no_redundant_roles -->
-     <table class="paytable" role="table"><thead class="visually-hidden" role="rowgroup"><tr role="row"><th role="columnheader">{t('symbol')}</th>{#each [5, 4, 3] as n (n)}<th role="columnheader">{num(n)}</th>{/each}</tr></thead><tbody role="rowgroup">
+     <table class="paytable" class:long={longestPay > 9} role="table" style:--pay-chars={longestPay}><thead class="visually-hidden" role="rowgroup"><tr role="row"><th role="columnheader">{t('symbol')}</th>{#each [5, 4, 3] as n (n)}<th role="columnheader">{num(n)}</th>{/each}</tr></thead><tbody role="rowgroup">
       {#each Object.entries(rules.paytable) as [id, pays] (id)}
        <tr role="row" class:high={high.includes(id)} onpointerenter={() => shown = id} onpointerleave={() => shown = ''}><th role="rowheader"><span class="symbol-frame"><ReelSymbol symbol={id as SymbolId} {world} winning={shown === id && !reduced} /></span><span class="pay-name">{worldLabels[world][id as SymbolId]}</span></th>
         {#each [...pays].reverse() as p, i (i)}<td role="cell"><span class="pay-count" aria-hidden="true">{num(5 - i)}</span><strong>{format(bet * p / 100)}</strong><small>{num(p / 100)}×</small></td>{/each}</tr>

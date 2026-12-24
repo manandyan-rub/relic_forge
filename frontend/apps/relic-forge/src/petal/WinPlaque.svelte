@@ -13,6 +13,6 @@
 	<div class="win-plaque {size}" data-world={world} aria-hidden="true">
 		<span class="plaque-rays"></span>
 		{#each Array.from({ length: sparks }, (_, i) => i) as i (i)}<i style:--a={`${(i / sparks) * 360 + (i % 3) * 7}deg`} style:--d={`${(i % 4) * 34}ms`}></i>{/each}
-		<strong>{format(amount)}</strong>
+		<strong style:--chars={format(amount).length}>{format(amount)}</strong>
 	</div>
 {/key}

@@ -66,14 +66,14 @@
 	position: relative;
 	color: var(--win-hi);
 	font-family: var(--display-font);
-	font-size: calc(68px * var(--s));
+	font-size: min(calc(68px * var(--s)), calc(var(--win-h, 500px) * var(--win-ratio, 1.55) * 0.94 / (var(--chars, 1) * 0.6)));
 	font-weight: 900;
 	line-height: 1;
 	white-space: nowrap;
 	font-variant-numeric: tabular-nums lining-nums;
-	-webkit-text-stroke: calc(11px * var(--s)) #1d0e07;
+	-webkit-text-stroke: 0.16em #1d0e07;
 	paint-order: stroke fill;
-	filter: drop-shadow(0 calc(5px * var(--s)) 0 #1d0e07) drop-shadow(0 0 16px var(--win-lo));
+	filter: drop-shadow(0 0.07em 0 #1d0e07) drop-shadow(0 0 16px var(--win-lo));
 }
 .plaque-rays {
 	position: absolute;
