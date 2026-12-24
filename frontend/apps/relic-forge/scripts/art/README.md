@@ -8,7 +8,7 @@ What is whose:
   (`bloom.mjs`, `blight.mjs`), the cabinet, corners, card frames and tiles (`frames.mjs`), the buttons (`buttons.mjs`)
   and the six Bonus Buy backdrops (`scenes.mjs`). They share one kit (`kit.mjs`): ink line, light from the top left, shading.
 
-`./run.sh` rebuilds everything into `static/art`. The previous low symbols, cut from the characters' costumes, are in the
-git history and in `art/sources/symbols`.
+`./run.sh` rebuilds everything into `static/art`. The previous low symbols were cut from the characters' costumes: the finished
+pictures are in the git history (`last-petal-rebuild`), and the drawings they came from are still in `art/sources`.
 
 Checked on 24 December 2026 from a fresh checkout: every file it writes is byte for byte the one in `static/art`.

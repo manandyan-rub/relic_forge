@@ -30,7 +30,7 @@ The active app is `src/petal/SlotGame.svelte`, loaded by the existing SvelteKit 
 - `BetControls`, `GameSettings`: validated stake, balance, finite autoplay, Turbo, separate Music and Sound effects switches, reduced motion, rules, paytable and focus-managed dialogs.
 - `soundtrack.ts`: all music and effects on one AudioContext (see `scripts/audio`).
 - `LoadingScreen`, `PicturesFirst`, `preload.ts`: the game appears once the first world's art has loaded; the rest is fetched afterwards.
-- Styles: `reels.css`, `wins.css`, `bet-bar.css`, `rail.css`, `header.css`, `menus.css` for one area each; `app.css` holds the stage and layouts.
+- Styles: `reels.css`, `wins.css`, `bet-bar.css`, `rail.css`, `header.css`, `menus.css` for one area each; `panel.css` draws the enamel panel they all share; `app.css` holds the stage and layouts.
 - `MathEventAdapter`: fail-closed version/geometry/mode/event/payout validation, independent best-line reconciliation; never chooses an outcome.
 - `rgs.ts`: shared SDK wallet calls, original stake, progress recording and one-attempt settlement; replay never writes to a wallet.
 
