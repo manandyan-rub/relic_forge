@@ -1,7 +1,7 @@
 <script lang="ts">
  import { tr, t, locale } from './i18n';
  import UiIcon from './UiIcon.svelte';
- import { onMount } from 'svelte';
+ import { onMount, untrack } from 'svelte';
  import { stateBet, stateConfig } from 'state-shared';
  import { API_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
  import { formatCurrency, currencyStep } from '../game/currency';
@@ -23,10 +23,7 @@
  import WinPresentation from './WinPresentation.svelte';
  import WinPlaque from './WinPlaque.svelte';
  import BigWinCountUp from './BigWinCountUp.svelte';
- import { createWinCountAudio } from './winCountAudio';
- import { createFreeSpinsAwardAudio } from './freeSpinsAwardAudio';
- import { createBloomWalkingAudio } from './bloomWalkingAudio';
- import { createSfx } from './sfx';
+ import { createSoundtrack } from './soundtrack';
  import BetControls from './BetControls.svelte';
  import BonusSign from './BonusSign.svelte';
  import GameSettings from './GameSettings.svelte';
@@ -50,17 +47,16 @@
  let showWinningLines = $state(false);
  let finishLines: (()=>void) | undefined;
  let suppressLineClick = false;
- let lineAudioPlayed = new Set<number>();
+ let soundedLines: number[] = [];
  const selectedWin = $derived(winningLines[activeWin]);
  const highlights = $derived(showWinningLines ? selectedWin?.positions.map(p=>`${p.reel}:${p.row}`) ?? [] : []);
  const winCells = $derived(showWinningLines ? [...new Set(winningLines.flatMap(w=>w.positions.map(p=>`${p.reel}:${p.row}`)))] : []);
  const lineDetail = $derived(showWinningLines && selectedWin ? `Line ${selectedWin.meta.lineIndex} · ${money(lineStake*selectedWin.meta.winWithoutMult/100)} × ${selectedWin.meta.lineMultiplier} = ${money(lineStake*selectedWin.win/100)}${selectedWin.win<selectedWin.uncappedWin?tr(' · capped'):''}` : '');
+ /** One note per line, a step higher each time; a line sounds once however often it is shown. */
  function playLineCue(index: number, big = false) {
-  if (!sound || !mounted || document.hidden || lineAudioPlayed.has(index)) return;
-  const line = winningLines[index];
-  if (!line) return;
-  lineAudioPlayed.add(index);
-  cues()?.lineDraw(world, index, winningLines.length, line.meta.lineMultiplier, big);
+  if (!winningLines[index] || soundedLines.includes(index)) return;
+  soundedLines.push(index);
+  audio.line(index, winningLines.length, big);
  }
  $effect(()=>{
   const count=winningLines.length;
@@ -72,7 +68,17 @@
   },LINE_CYCLE_MS);
   return ()=>clearInterval(timer);
  });
- let turbo = $state(false), reduced = $state(false), sound = $state(true);
+ let turbo = $state(false), reduced = $state(false);
+ // Music and effects have their own switches in Settings; the speaker in the header turns off
+ // whatever is on, and brings the same back.
+ let sound = $state(true), music = $state(true);
+ let unmuted = { sound: true, music: true };
+ const audible = $derived(sound || music);
+ function toggleSpeaker() {
+  if(audible){unmuted={sound,music};sound=false;music=false;}
+  else {sound=unmuted.sound;music=unmuted.music;}
+ }
+ const audio = createSoundtrack();
  let auto = $state(0), sequence = 0;
  // After a round the winning lines take turns, and the world's bird crosses each one. Before a big
  // win every line flashes once in a quick run of rising notes, faster the more lines there are, so
@@ -87,7 +93,6 @@
  let receipt = $state<PurchaseReceiptData|null>(null);
  let reelGrid: { settle: () => Promise<void>; hurry: () => void } | undefined;
  let quick = $state(false);
- let sfx: ReturnType<typeof createSfx> | undefined;
  // Fixed design stage, scaled to fit: the game never scrolls at any window size.
  let viewW = $state(1280), viewH = $state(720);
  // Goes to the full painting when the window grows, and only once that has loaded.
@@ -114,10 +119,6 @@
  const stageScale = $derived(Math.min(viewW / stageW, viewH / stageH));
  let mounted = false;
  let elapsed = $state(0), netPosition = $state(0);
- let audio: AudioContext | undefined;
- let countAudio = $state<ReturnType<typeof createWinCountAudio> | undefined>();
- let awardAudio: ReturnType<typeof createFreeSpinsAwardAudio> | undefined;
- let spinAudio: ReturnType<typeof createBloomWalkingAudio> | undefined;
  let countedWin = $state<number | null>(null), countedMultiplier = $state(0);
  let finishBigWin: (() => void) | undefined;
  // Single source of truth for the feature total: the round's running total win (setTotalWin)
@@ -163,14 +164,13 @@
  function presentFreeSpinsAward(count: number) {
   if(!mounted)return Promise.resolve();
   awardedFreeSpins=count;
-  if(!document.hidden)prepareAwardAudio()?.play();
   return new Promise<void>(resolve=>{
    let finished=false;
    let timer: ReturnType<typeof setTimeout> | undefined;
    const done=(ringOut=false)=>{
     if(finished)return;finished=true;
     clearTimeout(timer);abort.signal.removeEventListener('abort',stop);
-    if(!ringOut)awardAudio?.stop();
+    audio.awardDone(!ringOut);
     finishFreeSpinsAward=undefined;startFreeSpinsAward=undefined;awardedFreeSpins=0;resolve();
    };
    const stop=()=>done();
@@ -180,44 +180,15 @@
    finishFreeSpinsAward=stop;abort.signal.addEventListener('abort',stop,{once:true});
   });
  }
- function prepareCountAudio() {
-  if(!mounted || !sound)return;
-  try {
-   audio ??= new AudioContext();
-   countAudio ??= createWinCountAudio(audio);
-   countAudio.preload();
-   return countAudio;
-  } catch { return; }
- }
- function prepareAwardAudio() {
-  if(!mounted || !sound)return;
-  try {
-   audio ??= new AudioContext();
-   awardAudio ??= createFreeSpinsAwardAudio(audio);
-   awardAudio.preload();
-   return awardAudio;
-  } catch { return; }
- }
- function prepareSpinAudio() {
-  if(!mounted || !sound)return;
-  try { audio ??= new AudioContext();spinAudio ??= createBloomWalkingAudio(audio);spinAudio.preload();return spinAudio; }
-  catch { return; }
- }
- function cues() {
-  if(!mounted || !sound)return;
-  try { audio ??= new AudioContext();void audio.resume();sfx ??= createSfx(audio);return sfx; }
-  catch { return; }
- }
  function reelStopped(reel: number, column: string[]) {
-  const s=cues();if(!s)return;
-  s.reelStop(world,reel,quick||turbo);
-  const scatters=board.slice(0,reel+1).flat().filter(x=>x==='scatter').length;
-  if(column.includes('scatter'))s.scatter(world,scatters);
+  audio.reelStop(reel,quick||turbo);
+  if(column.includes('scatter'))audio.scatter(board.slice(0,reel+1).flat().filter(x=>x==='scatter').length);
  }
+ let suspenseSteps = 0;
  // Pressing Spin (or Space) again while reels turn lands them immediately on the same result.
  function stopReels() {
   if(!busy || quick)return;
-  quick=true;cues()?.click();reelGrid?.hurry();
+  quick=true;audio.click();reelGrid?.hurry();
  }
  function presentBigWin(total: number, stake: number) {
   if(!mounted)return Promise.resolve();
@@ -292,19 +263,15 @@
   suppressLineClick=false;event.preventDefault();event.stopImmediatePropagation();
  }
  function cancelLinePointer() {suppressLineClick=false;}
- function chime(kind: 'win' | 'wild', amount = win) {
-  if (!sound || !mounted) return;
-  const s=cues();if(!s)return;
-  if(kind==='wild')s.wild(world);else s.win(world,amount/Math.max(bet,1e-9));
- }
- function fail(e: unknown) { spinAudio?.stop();awardAudio?.stop();countAudio?.stop();finishBigWin?.();finishSummary?.();finishFreeSpinsAward?.();error=e instanceof Error?tr(e.message):tr('The round could not be presented safely.'); blocked=true;busy=false;moving=false;auto=0; }
- function choose(next: World) { if (locked || !available(next)) return; spinAudio?.stop();awardAudio?.stop();world=next;stateBet.activeBetModeKey=next;board=initialBoard();wilds=[];win=0;receipt=null;winningLines=[];activeWin=0;showWinningLines=false;reaction='idle'; }
- function change(n: number) { if (locked) return; const i=betLevels.indexOf(bet); stateBet.betAmount=betLevels[Math.max(0,Math.min(betLevels.length-1,i+n))] ?? bet; }
+ function fail(e: unknown) { audio.reelsDown();audio.silence();finishBigWin?.();finishSummary?.();finishFreeSpinsAward?.();error=e instanceof Error?tr(e.message):tr('The round could not be presented safely.'); blocked=true;busy=false;moving=false;auto=0; }
+ function choose(next: World) { if (locked || !available(next)) return; world=next;stateBet.activeBetModeKey=next;board=initialBoard();wilds=[];win=0;receipt=null;winningLines=[];activeWin=0;showWinningLines=false;reaction='idle'; }
+ function change(n: number) { if (locked) return; const i=betLevels.indexOf(bet); setBet(betLevels[Math.max(0,Math.min(betLevels.length-1,i+n))] ?? bet); }
+ function setBet(next: number) { if (locked || !betLevels.includes(next) || next===bet) return; audio.bet(next>bet); stateBet.betAmount=next; }
  async function showEvent(e: BookEvent, stake: number, animate: boolean) {
   const amount=(v=0) => stake*v/100;
   if(e.type==='reveal') {
    reaction='spin';moving=true;
-   if(animate&&!document.hidden)prepareSpinAudio()?.start();
+   if(animate){suspenseSteps=0;audio.spin(turbo);}
    if (!feature) wilds=[];
    winningLines=[];activeWin=0;showWinningLines=false;clearStamp();
    if(animate&&!reduced){const end=Date.now()+(feature?150:180)*(turbo?.3:1);while(mounted&&!quick&&Date.now()<end)await wait(25,true);}
@@ -314,16 +281,15 @@
    if(animate&&!reduced&&board.flat().filter(s=>s==='scatter').length>=3)preloadGift(world);
    if(animate) await reelGrid?.settle();
    quick=false;
-   spinAudio?.stop();
-   awardAudio?.stop();
+   audio.reelsDown();
    if(!mounted) return;
    reaction=board.flat().filter(s=>s==='scatter').length>=2?'anticipation':'idle';
   } else if(e.type==='expandWilds') {
-   reaction='wild'; if(animate) {chime('wild');await wait(200);}
+   reaction='wild'; if(animate) {audio.wild();await wait(200);}
    wilds=[...wilds.filter(w=>!e.wilds!.some(n=>(n.reels??[n.reel]).some(r=>(w.reels??[w.reel]).includes(r)))),...e.wilds!]; if(animate)await wait(460);
   } else if(e.type==='stickyWildState') wilds=e.wilds!;
   else if(e.type==='winInfo') {
-   winningLines=e.wins??[];activeWin=0;lineStake=stake;lineAudioPlayed=new Set();showWinningLines=winningLines.length>0;
+   winningLines=e.wins??[];activeWin=0;lineStake=stake;soundedLines=[];showWinningLines=winningLines.length>0;
    if(animate && winningLines.length>0) playLineCue(0, false);
   } else if(e.type==='setTotalWin') {
    const before=win,total=amount(e.amount);
@@ -331,7 +297,7 @@
    win=total;
    if(e.amount!>0){reaction=win/stake>=20?'big':'win';if(animate){
     if(reaction!=='big'||feature)stampWin(total-before,stake);
-    if(reaction!=='big'||reduced||feature)chime('win',total-before);
+    if(reaction!=='big'||reduced||feature)audio.win((total-before)/stake);
     // Free Spins and autoplay move on by themselves: hold until the bird has crossed and burst.
     await wait(showWinningLines&&bird&&(feature||auto>0)?900:220);
    }}
@@ -390,11 +356,7 @@
   if(busy||blocked||replay()||replayDone||modeWorld(mode)!==world||!validBet||stateBet.balanceAmount<bet*cost)return false;
   if(purchaseMode ? (auto>0||Boolean(bonusUnavailableReason(mode))) : !available(world))return false;
   busy=true;quick=false;error='';win=0;featureBase=0;winningLines=[];activeWin=0;showWinningLines=false;reaction='spin';moving=true;
-  cues()?.click();
   const stake=bet, started=Date.now();
-  prepareCountAudio()?.unlock();
-  prepareAwardAudio();
-  prepareSpinAudio();
   try {
    const round=await play(mode,stake,sequence++);
    validateWallet(round,stake);
@@ -414,14 +376,13 @@
  async function startReplay(){
   if(!replayRound||busy||blocked)return;
   busy=true;replayDone=false;error='';win=0;reaction='spin';moving=true;
-  prepareCountAudio()?.unlock();prepareAwardAudio();prepareSpinAudio();
   try { await consume(replayRound,Number(replayRound.amount)/API_AMOUNT_MULTIPLIER); }
   catch(e){fail(e);}
   finally { if(mounted){busy=false;moving=false;reaction='idle';} }
  }
  async function purchase(quote:PurchaseQuote){
   if(panel!=='bonus'||busy||blocked||auto>0||!validBet||quote.world!==world||quote.stake!==bet||quote.currency!==stateBet.currency||quote.costMultiplier!==modeCost(quote.mode)||quote.total!==bet*modeCost(quote.mode)||stateBet.balanceAmount<quote.total||bonusUnavailableReason(quote.mode))return;
-  panel=null;
+  panel=null;audio.buy();
   await run(quote.mode);
  }
  async function toggleAuto(){
@@ -437,6 +398,12 @@
    const ok=await run();if(!ok)break;auto=Math.max(0,auto-1);if(auto)await wait(400);
   }
   auto=0;
+ }
+ /** Every other button ticks; these have a sound of their own. */
+ function clickSound(e: MouseEvent){
+  const control=(e.target as Element)?.closest?.('button,input[type="checkbox"]');
+  if(!control||control.matches('.spin-button,.bet-step,.bet-menu button,.bonus-buy-button,.modal-close,.bonus-purchase,.count-continue,[data-opens]'))return;
+  audio.click();
  }
  function keydown(e: KeyboardEvent){
   if(e.defaultPrevented)return;
@@ -460,14 +427,16 @@
   window.addEventListener('pointerdown',skipLinePointer,true);
   window.addEventListener('click',skipLineClick,true);
   window.addEventListener('pointercancel',cancelLinePointer,true);
-  const silenceHidden=()=>{if(document.hidden){spinAudio?.stop();awardAudio?.stop();}};
-  document.addEventListener('visibilitychange',silenceHidden);
+  const wake=()=>audio.unlock();
+  const gestures=['pointerdown','pointerup','touchend','click','keydown'] as const;
+  for(const type of gestures)window.addEventListener(type,wake,true);
+  window.addEventListener('click',clickSound,true);
   const media=matchMedia('(prefers-reduced-motion: reduce)');reduced=media.matches;
   const motion=()=>{reduced=media.matches;};media.addEventListener('change',motion);
   const timer=setInterval(()=>elapsed++,1000);
   // Local demo only: ?currency= lets currency/social display be checked without a session.
   if(demo()){const code=new URL(location.href).searchParams.get('currency')?.toUpperCase();stateBet.balanceAmount=1000;stateBet.betAmount=1;stateBet.currency=code&&/^[A-Z]{2,5}$/.test(code)?code:'USD';}
-  world=available('BLOOM')?'BLOOM':'BLIGHT';stateBet.activeBetModeKey=world;
+  world=available('BLOOM')?'BLOOM':'BLIGHT';stateBet.activeBetModeKey=world;audio.preload(world);
   const resume=stateBet.betToResume;
   if(resume?.state){
    const round=resume as Round;
@@ -477,9 +446,14 @@
     catch(e){fail(e);}
    }else void consume(round,stake,true).then(()=>{if(mounted){stateBet.betToResume=null;busy=false;reaction='idle';}}).catch(fail);
   }else{busy=false;if(replay()){blocked=true;error=tr('This replay has no authoritative round.');}}
-  return()=>{mounted=false;auto=0;abort.abort();clearTimeout(plaqueTimer);window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);sfx?.dispose();spinAudio?.dispose();awardAudio?.dispose();countAudio?.dispose();clearInterval(timer);media.removeEventListener('change',motion);document.removeEventListener('visibilitychange',silenceHidden);window.removeEventListener('pointerdown',skipLinePointer,true);window.removeEventListener('click',skipLineClick,true);window.removeEventListener('pointercancel',cancelLinePointer,true);void audio?.close();};
+  return()=>{mounted=false;auto=0;abort.abort();clearTimeout(plaqueTimer);window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);clearInterval(timer);media.removeEventListener('change',motion);for(const type of gestures)window.removeEventListener(type,wake,true);window.removeEventListener('click',clickSound,true);window.removeEventListener('pointerdown',skipLinePointer,true);window.removeEventListener('click',skipLineClick,true);window.removeEventListener('pointercancel',cancelLinePointer,true);audio.dispose();};
  });
- $effect(()=>{countAudio?.setMuted(!sound);sfx?.setMuted(!sound);if(!sound){spinAudio?.stop();awardAudio?.stop();}});
+ $effect(()=>audio.setEffects(sound));
+ $effect(()=>audio.setMusic(music));
+ // The faster Free Spins music takes over when the gift screen closes, and hands back after the total.
+ $effect(()=>audio.scene(world,feature&&awardedFreeSpins===0));
+ let panelWasOpen = false;
+ $effect(()=>{const open=!!panel||confirmAuto;if(open!==panelWasOpen){panelWasOpen=open;if(open||!busy)untrack(()=>audio.panel(open));}});
  $effect(()=>{if(panel==='bonus'&&!reduced)preloadGift(world);});
  $effect(()=>{if(stateConfig.jurisdiction?.disabledAutoplay)auto=0;if(stateConfig.jurisdiction?.disabledTurbo)turbo=false;if(stateConfig.jurisdiction?.disabledBuyFeature&&panel==='bonus')panel=null;});
 </script>
@@ -497,15 +471,15 @@
   <div class="title-lockup"><div><h1 class="logo-title" style:--logo="url('./art/brand/logo-the-last-petal.webp?v=1')"><span class="visually-hidden">{tr("The Last Petal")}</span></h1></div></div>
   <WorldSelection {world} {locked} {available} select={choose}/>
   <div class="header-tools">
-   <button onclick={()=>panel='rules'} aria-label={tr("Open game rules")}><UiIcon name="help" size={21}/></button>
-   <button onclick={()=>panel='settings'} aria-label={tr("Open settings")}><UiIcon name="settings" size={20}/></button>
-   <button onclick={()=>sound=!sound} aria-label={t('sound')} aria-pressed={sound}><UiIcon name={sound?'sound':'mute'} size={21}/></button>
+   <button data-opens onclick={()=>panel='rules'} aria-label={tr("Open game rules")}><UiIcon name="help" size={21}/></button>
+   <button data-opens onclick={()=>panel='settings'} aria-label={tr("Open settings")}><UiIcon name="settings" size={20}/></button>
+   <button onclick={toggleSpeaker} aria-label={`${t('music')}, ${t('sound')}`} aria-pressed={audible}><UiIcon name={audible?'sound':'mute'} size={21}/></button>
   </div>
  </header>
  <section class="game-scene">
   <CharacterStage {world} {reaction} {feature} {reduced}/>
   <div class="slot-stage">
-   <div class="board-wrap" class:telling={!!lineDetail}><ReelGrid bind:this={reelGrid} {turbo} {quick} {board} {world} spinning={moving} {wilds} sticky={feature} {highlights} {winCells} {bird} birdMs={BIRD_MS} line={showWinningLines ? selectedWin : undefined} {reduced} onreelstop={reelStopped} onanticipate={()=>cues()?.anticipation(world)}/>
+   <div class="board-wrap" class:telling={!!lineDetail}><ReelGrid bind:this={reelGrid} {turbo} {quick} {board} {world} spinning={moving} {wilds} sticky={feature} {highlights} {winCells} {bird} birdMs={BIRD_MS} line={showWinningLines ? selectedWin : undefined} {reduced} onreelstop={reelStopped} onanticipate={()=>audio.suspense(suspenseSteps++)}/>
     {#if plaque}<WinPlaque {world} amount={plaque.amount} ratio={plaque.ratio} id={plaque.id} format={money}/>{/if}
     <div class="line-detail" aria-live="polite" title={lineDetail}>{lineDetail}</div></div>
   </div>
@@ -525,14 +499,14 @@
    <button type="button" disabled={busy||blocked||!replayRound} onclick={()=>void startReplay()} aria-label={replayDone?tr('Play replay again'):tr('Play replay')}>{busy?tr('Playing replay…'):replayDone?tr('Play Again'):tr('Play')}</button>
   </footer>
  {:else}
-  <BetControls bet={money(bet)} balance={money(stateBet.balanceAmount)} balanceValue={stateBet.balanceAmount} win={money(shownWin)} winning={win>0 && !busy} {locked} {canSpin} {busy} {stoppable} {auto} {turbo} {canOpenBonus} openBonus={()=>panel='bonus'} showBonus={!signLayout} autoAllowed={!stateConfig.jurisdiction?.disabledAutoplay} turboAllowed={!stateConfig.jurisdiction?.disabledTurbo} {change} spin={()=>void spin()} stop={stopReels} toggleAuto={()=>void toggleAuto()} toggleTurbo={()=>turbo=!turbo} {betLevels} betValue={bet} format={money} setBet={v=>{if(!locked&&betLevels.includes(v))stateBet.betAmount=v;}}/>
+  <BetControls bet={money(bet)} balance={money(stateBet.balanceAmount)} balanceValue={stateBet.balanceAmount} win={money(shownWin)} winning={win>0 && !busy} {locked} {canSpin} {busy} {stoppable} {auto} {turbo} {canOpenBonus} openBonus={()=>panel='bonus'} showBonus={!signLayout} autoAllowed={!stateConfig.jurisdiction?.disabledAutoplay} turboAllowed={!stateConfig.jurisdiction?.disabledTurbo} {change} spin={()=>void spin()} stop={stopReels} toggleAuto={()=>void toggleAuto()} toggleTurbo={()=>turbo=!turbo} {betLevels} betValue={bet} format={money} {setBet}/>
  {/if}
  <div class="game-footnote"><span>{demo()?tr('DEVELOPMENT DEMO · FIXED SHOWCASE BOOKS'):replay()?tr('READ-ONLY REPLAY'):''}</span><span>{stateConfig.jurisdiction?.displaySessionTimer?tr(`Session ${Math.floor(elapsed/60)}:${String(elapsed%60).padStart(2,'0')}`):''}{stateConfig.jurisdiction?.displayNetPosition?tr(` · Net ${money(netPosition)}`):''}</span></div>
  </div>
- {#if awardedFreeSpins>0}<FreeSpinsAward {world} count={awardedFreeSpins} {reduced} onreveal={()=>startFreeSpinsAward?.()} oncontinue={(stopAutoplay=false)=>{if(stopAutoplay)auto=0;finishFreeSpinsAward?.();}}/>{/if}
+ {#if awardedFreeSpins>0}<FreeSpinsAward {world} count={awardedFreeSpins} {reduced} onopen={landed=>audio.award(landed)} onreveal={()=>startFreeSpinsAward?.()} oncontinue={(stopAutoplay=false)=>{if(stopAutoplay)auto=0;finishFreeSpinsAward?.();}}/>{/if}
  {#if confirmAuto}<AutoPlayConfirm bet={money(bet)} maximum={money(bet*10)} confirm={()=>void startAuto()} close={()=>confirmAuto=false}/>{/if}
- {#if summaryWin!==null}<BigWinCountUp {world} kicker={t('freeSpins')} title={tr('Feature complete')} amount={summaryWin} multiplier={summaryMultiplier} format={money} {reduced} {sound} {countAudio} oncontinue={(stopAutoplay=false)=>{if(stopAutoplay)auto=0;finishSummary?.();}}/>{/if}
- {#if countedWin!==null}<BigWinCountUp {world} amount={countedWin} multiplier={countedMultiplier} format={money} {reduced} {sound} {countAudio} oncontinue={(stopAutoplay=false)=>{if(stopAutoplay)auto=0;finishBigWin?.();}}/>{/if}
+ {#if summaryWin!==null}<BigWinCountUp {world} kicker={t('freeSpins')} title={tr('Feature complete')} amount={summaryWin} multiplier={summaryMultiplier} format={money} {reduced} sound={audio.count} oncontinue={(stopAutoplay=false)=>{if(stopAutoplay)auto=0;finishSummary?.();}}/>{/if}
+ {#if countedWin!==null}<BigWinCountUp {world} amount={countedWin} multiplier={countedMultiplier} format={money} {reduced} sound={audio.count} oncontinue={(stopAutoplay=false)=>{if(stopAutoplay)auto=0;finishBigWin?.();}}/>{/if}
  {#if panel==='bonus'}<BonusBuy {world} stake={bet} currency={stateBet.currency} balance={stateBet.balanceAmount} format={money} reason={bonusUnavailableReason} close={()=>panel=null} {purchase}/>
- {:else if panel}<GameSettings {panel} {world} close={()=>panel=null} {reduced} setReduced={v=>reduced=v} {sound} setSound={v=>sound=v} {bet} format={money} {turbo} turboAllowed={!stateConfig.jurisdiction?.disabledTurbo} setTurbo={v=>turbo=v}/>{/if}
+ {:else if panel}<GameSettings {panel} {world} close={()=>panel=null} {reduced} setReduced={v=>reduced=v} {sound} setSound={v=>sound=v} {music} setMusic={v=>music=v} {bet} format={money} {turbo} turboAllowed={!stateConfig.jurisdiction?.disabledTurbo} setTurbo={v=>turbo=v}/>{/if}
 </main>

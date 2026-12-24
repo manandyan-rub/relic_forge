@@ -1,5 +1,5 @@
 <script lang="ts">
- type Name = 'flower'|'sparkle'|'castle'|'spin'|'turbo'|'plus'|'minus'|'help'|'settings'|'close'|'chevron'|'stop'|'auto'|'sound'|'mute';
+ type Name = 'flower'|'sparkle'|'castle'|'spin'|'turbo'|'plus'|'minus'|'help'|'settings'|'close'|'chevron'|'stop'|'auto'|'sound'|'mute'|'music';
  let { name, size=24 }: { name: Name; size?: number } = $props();
  // Hand-inked icon set: filled shapes with a dark ink outline, drawn to sit with the
  // illustrated symbols (the shared #ink-wobble filter adds the brush edge).
@@ -43,6 +43,12 @@
   <path d="M6 9 L12 15 L18 9" fill="none" stroke="currentColor" stroke-width="2.8"/>
  {:else if name==='stop'}
   <rect x="5.5" y="5.5" width="13" height="13" rx="2.6" fill="currentColor" stroke={ink} stroke-width="1.2"/>
+ {:else if name==='music'}
+  <path d="M9 17.4 V5.6 L19.6 3.2 V15" fill="none" stroke={ink} stroke-width="3.8"/>
+  <path d="M9 9.2 L19.6 6.8 V3.2 L9 5.6Z" fill="currentColor" stroke={ink} stroke-width="1"/>
+  <path d="M9 17.4 V5.6 M19.6 15 V3.2" fill="none" stroke="currentColor" stroke-width="1.9"/>
+  <ellipse cx="6.4" cy="17.8" rx="3.4" ry="2.7" transform="rotate(-16 6.4 17.8)" fill="currentColor" stroke={ink} stroke-width="1"/>
+  <ellipse cx="17" cy="15.4" rx="3.4" ry="2.7" transform="rotate(-16 17 15.4)" fill="currentColor" stroke={ink} stroke-width="1"/>
  {:else if name==='sound'}
   <path d="M3.5 9 H7.2 L12.2 4.6 V19.4 L7.2 15 H3.5Z" fill="currentColor" stroke={ink} stroke-width="1.1"/>
   <path d="M15.4 8.8 Q17.6 12 15.4 15.2 M18 6.2 Q22.4 12 18 17.8" fill="none" stroke="currentColor" stroke-width="2"/>

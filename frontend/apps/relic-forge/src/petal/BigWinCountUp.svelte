@@ -6,10 +6,10 @@
 	import { currencyStep } from '../game/currency';
 	import { onMount } from 'svelte';
 	import type { World } from './types';
-	import type { createWinCountAudio } from './winCountAudio';
+	import type { Soundtrack } from './soundtrack';
 
 	let {
-		world, amount, multiplier, format, reduced, sound, countAudio, oncontinue, kicker, title,
+		world, amount, multiplier, format, reduced, sound, oncontinue, kicker, title,
 	}: {
 		world: World;
 		/** Defaults give the big-win screen; the free-spins summary passes its own heading. */
@@ -19,8 +19,7 @@
 		multiplier: number;
 		format: (amount: number) => string;
 		reduced: boolean;
-		sound: boolean;
-		countAudio?: ReturnType<typeof createWinCountAudio>;
+		sound: Soundtrack['count'];
 		oncontinue: (stopAutoplay?: boolean) => void;
 	} = $props();
 
@@ -29,7 +28,26 @@
 	let button = $state<HTMLButtonElement>();
 	let fxCanvas = $state<HTMLCanvasElement>();
 	const HOLD_MS = 1400;
-	const countMs = $derived(multiplier >= 100 ? 3600 : multiplier >= 50 ? 2940 : 2460);
+	// Every tier gets its own stretch of the count, so Mega and Epic arrive as moments of their own
+	// however large the win is.
+	const stages = $derived(
+		multiplier >= 100 ? [{ to: 50, ms: 1150 }, { to: 100, ms: 1150 }, { to: multiplier, ms: 1700 }]
+		: multiplier >= 50 ? [{ to: 50, ms: 1250 }, { to: multiplier, ms: 1600 }]
+		: [{ to: multiplier, ms: 2300 }],
+	);
+	/** Share of the final amount shown `elapsed` ms into the count; 1 once it is over. */
+	function counted(elapsed: number) {
+		let from = 0;
+		for (const [i, { to, ms }] of stages.entries()) {
+			if (elapsed < ms) {
+				const p = Math.max(0, elapsed) / ms;
+				return (from + (to - from) * (i === stages.length - 1 ? 1 - (1 - p) ** 3 : p)) / multiplier;
+			}
+			elapsed -= ms;
+			from = to;
+		}
+		return 1;
+	}
 	let displayed = $state(0);
 	let counting = $state(true);
 	let mounted = false;
@@ -361,8 +379,7 @@
 		cancelAnimationFrame(frame);
 		displayed = amount;
 		counting = false;
-		countAudio?.stop();
-		if (sound && !document.hidden) countAudio?.finish();
+		sound.finish();
 		triggerCelebrationBurst(true);
 		hold = setTimeout(() => continueOnce(), reduced ? 1000 : HOLD_MS);
 	}
@@ -373,7 +390,7 @@
 		cancelAnimationFrame(frame);
 		cancelAnimationFrame(fxFrame);
 		clearTimeout(hold);
-		countAudio?.stop();
+		sound.done();
 		oncontinue(stopAutoplay);
 	}
 
@@ -388,14 +405,13 @@
 		else advance();
 	}
 	function cancel(event: Event) { event.preventDefault(); event.stopPropagation(); continueOnce(true); }
-	function visibility() { if (document.hidden) countAudio?.stop(); }
 
-	$effect(() => { countAudio?.setMuted(!sound); });
 	$effect(() => { if (reduced && mounted) complete(); });
 	$effect(() => {
 		const next = tier;
 		if (mounted && next !== lastTier) {
 			lastTier = next;
+			if (counting) sound.tier();
 			triggerCelebrationBurst(next === 'epic');
 		}
 	});
@@ -409,22 +425,19 @@
 		document.documentElement.style.scrollbarGutter = 'auto';
 		dialog?.showModal();
 		dialog?.addEventListener('keydown', keydown);
-		document.addEventListener('visibilitychange', visibility);
 		button?.focus({ preventScroll: true });
-		countAudio?.setMuted(!sound);
 		const stopFx = startFxLoop();
 		if (reduced) complete();
 		else {
-			if (sound && !document.hidden) countAudio?.start();
-			const duration = countMs;
+			sound.start();
 			const start = performance.now();
 			const step = (now: number) => {
 				if (dismissed || !counting) return;
-				const progress = Math.min(1, Math.max(0, (now - start) / duration));
+				const share = counted(now - start);
 				// Count in whole currency steps (cents, yen...); only the final value is exact.
 				const unit = currencyStep(stateBet.currency);
-				displayed = progress >= 1 ? amount : Math.min(amount, Math.floor(amount * (1 - (1 - progress) ** 3) / unit) * unit);
-				if (progress === 1) complete();
+				displayed = share >= 1 ? amount : Math.min(amount, Math.floor((amount * share) / unit) * unit);
+				if (share >= 1) complete();
 				else frame = requestAnimationFrame(step);
 			};
 			frame = requestAnimationFrame(step);
@@ -436,9 +449,8 @@
 			cancelAnimationFrame(frame);
 			cancelAnimationFrame(fxFrame);
 			clearTimeout(hold);
-			countAudio?.stop();
+			sound.stop();
 			dialog?.removeEventListener('keydown', keydown);
-			document.removeEventListener('visibilitychange', visibility);
 			if (dialog?.open) dialog.close();
 			document.documentElement.style.overflow = previousOverflow;
 			document.documentElement.style.scrollbarGutter = previousGutter;

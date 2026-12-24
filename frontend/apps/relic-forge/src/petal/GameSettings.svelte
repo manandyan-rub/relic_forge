@@ -9,7 +9,7 @@
  import bonusStatistics from './bonus-statistics.json';
  import type { SymbolId, World } from './types';
  type Tab = 'symbols' | 'features' | 'bonus' | 'lines' | 'rtp' | 'controls';
- let { panel, world, close, reduced, setReduced, sound, setSound, bet = 1, format = (n: number) => String(n), turbo = false, turboAllowed = true, setTurbo }: { panel: 'rules' | 'settings'; world: World; close: () => void; reduced: boolean; setReduced: (v: boolean) => void; sound: boolean; setSound: (v: boolean) => void; bet?: number; format?: (n: number) => string; turbo?: boolean; turboAllowed?: boolean; setTurbo?: (v: boolean) => void } = $props();
+ let { panel, world, close, reduced, setReduced, sound, setSound, music, setMusic, bet = 1, format = (n: number) => String(n), turbo = false, turboAllowed = true, setTurbo }: { panel: 'rules' | 'settings'; world: World; close: () => void; reduced: boolean; setReduced: (v: boolean) => void; sound: boolean; setSound: (v: boolean) => void; music: boolean; setMusic: (v: boolean) => void; bet?: number; format?: (n: number) => string; turbo?: boolean; turboAllowed?: boolean; setTurbo?: (v: boolean) => void } = $props();
  let dialog: HTMLElement;
  let tab = $state<Tab>('symbols');
  const worldName = (w: string) => (w === 'BLOOM' ? 'Bloom' : 'Blight');
@@ -35,7 +35,7 @@
   { icon: 'settings', key: 'guideSettings' }, { icon: 'sparkle', key: 'guideScreens' }, { icon: 'close', key: 'guideClose' }, { icon: 'spin', key: 'guideReplay' },
  ];
  // Button names are filled in from the same text the buttons use, so the guide always matches them.
- const buttonNames = () => Object.fromEntries((['maximum', 'settings', 'sound', 'reduceMotion', 'turbo', 'skipCount', 'continue', 'startFreeSpins', 'play', 'playAgain'] as TextKey[]).map(k => [k, t(k)]));
+ const buttonNames = () => Object.fromEntries((['maximum', 'settings', 'music', 'sound', 'reduceMotion', 'turbo', 'skipCount', 'continue', 'startFreeSpins', 'play', 'playAgain'] as TextKey[]).map(k => [k, t(k)]));
  function selectTab(next: Tab, event?: KeyboardEvent) {
   tab = next;
   if (event) dialog.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus();
@@ -72,6 +72,7 @@
 
   {#if panel === 'settings'}
    <div class="settings-list">
+    <label class="setting"><span class="setting-icon"><UiIcon name="music" size={22} /></span><span class="setting-text">{t('music')}</span><input type="checkbox" role="switch" checked={music} onchange={e => setMusic(e.currentTarget.checked)} /></label>
     <label class="setting"><span class="setting-icon"><UiIcon name={sound ? 'sound' : 'mute'} size={22} /></span><span class="setting-text">{t('sound')}</span><input type="checkbox" role="switch" checked={sound} onchange={e => setSound(e.currentTarget.checked)} /></label>
     <label class="setting"><span class="setting-icon"><UiIcon name="sparkle" size={22} /></span><span class="setting-text">{t('reduceMotion')}</span><input type="checkbox" role="switch" checked={reduced} onchange={e => setReduced(e.currentTarget.checked)} /></label>
     {#if setTurbo}

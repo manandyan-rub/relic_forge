@@ -79,9 +79,13 @@
 	let strips = $state<Strip[]>([]);
 	let motionTurbo = $state(false);
 	const tracks = new SvelteMap<number, HTMLElement>();
+	// Bookkeeping for the running motion. Nothing on screen reads these, so they need no reactivity.
+	/* eslint-disable svelte/prefer-svelte-reactivity */
 	const ramps = new Map<number, () => void>();
 	const landings = new Set<Animation>();
 	const waiting = new Set<() => void>();
+	const landed = new Set<number>();
+	/* eslint-enable svelte/prefer-svelte-reactivity */
 	let wasSpinning = false;
 	let generation = 0;
 	let slammed = false;
@@ -222,7 +226,6 @@
 		stopped(reel, column, slowReels, run);
 	}
 
-	const landed = new Set<number>();
 	/** The moment a reel hits its line: sound, dust, and the next reel's suspense. */
 	function stopped(reel: number, column: SymbolId[], slowReels: number[], run: number) {
 		if (generation !== run || landed.has(reel)) return;

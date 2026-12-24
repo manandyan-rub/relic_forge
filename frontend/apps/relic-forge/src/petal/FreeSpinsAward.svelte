@@ -13,7 +13,16 @@
 		reduced,
 		oncontinue,
 		onreveal,
-	}: { world: World; count: number; reduced: boolean; oncontinue: (stopAutoplay?: boolean) => void; onreveal: () => void } = $props();
+		onopen,
+	}: {
+		world: World;
+		count: number;
+		reduced: boolean;
+		oncontinue: (stopAutoplay?: boolean) => void;
+		onreveal: () => void;
+		/** The gift starts to open, or (`landed`) shows everything at once. */
+		onopen?: (landed: boolean) => void;
+	} = $props();
 
 	const id = $props.id();
 	let dialog = $state<HTMLDialogElement>();
@@ -68,6 +77,7 @@
 		if (giftReady || dismissed) return;
 		clearTimeout(loadTimer);
 		giftReady = true;
+		onopen?.(reduced);
 		if (reduced) finishReveal();
 		else revealTimer = setTimeout(finishReveal, 2500);
 	}
@@ -112,6 +122,7 @@
 		// A stalled decorative image must never hold up the feature.
 		if (!giftReady) loadTimer = setTimeout(() => {
 			giftReady = true;
+			onopen?.(true);
 			finishReveal();
 		}, 2500);
 		return () => {
