@@ -138,6 +138,8 @@
  $effect(()=>{const target=win;winTween.set(target,{duration:reduced||target<=winTween.target?0:Math.min(900,(turbo?180:420)+60*Math.log10(1+target/Math.max(bet,1e-9)))});});
  const shownWin = $derived(winTween.current===win?win:Math.floor(winTween.current/currencyStep(stateBet.currency))*currencyStep(stateBet.currency));
  const shownFeatureWin = $derived(Math.max(0, shownWin - featureBase));
+ // Page-relative, like every other picture, so an uploaded build finds them at any path.
+ const frameArt = (part: string) => `url('./art/frame/${world.toLowerCase()}-${part}.webp?v=1')`;
  const wait = (ms: number, actual = false) => new Promise<void>(resolve => {
   if (!mounted) return resolve();
   const done = () => { clearTimeout(timer); abort.signal.removeEventListener('abort',done); resolve(); };
@@ -461,7 +463,7 @@
 </script>
 
 <svelte:window onkeydown={keydown} onkeyup={keyup}/>
-<main class="petal-world" class:blight={world==='BLIGHT'} class:in-feature={feature} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${roomArt(world,fullRoom)}')`}>
+<main class="petal-world" class:blight={world==='BLIGHT'} class:in-feature={feature} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${roomArt(world,fullRoom)}')`} style:--cabinet={frameArt('cabinet')} style:--corner={frameArt('corner')} style:--reels={frameArt('reels')} style:--card-frame={frameArt('tile-frame')}>
  <div class="scene-art"><RoomFx {world} src={roomArt(world,fullRoom)} {reduced}/></div><div class="scene-shade"></div>
  {#if feature && !reduced}<div class="feature-particles" aria-hidden="true">{#each Array.from({length:30},(_,i)=>i) as i (i)}<span style:--i={i}></span>{/each}</div>{/if}
  <svg class="svg-defs" aria-hidden="true" focusable="false"><defs>

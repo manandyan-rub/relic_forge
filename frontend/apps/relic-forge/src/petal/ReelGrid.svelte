@@ -1,7 +1,7 @@
 <script lang="ts">
  import { tr } from './i18n';
 	import { onDestroy, tick, untrack } from 'svelte';
-	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+	import { SvelteMap } from 'svelte/reactivity';
 	import UiIcon from './UiIcon.svelte';
 	import type { SymbolId, World, Wild, LineWin } from './types';
 	import WinningPayline from './WinningPayline.svelte';
@@ -60,26 +60,50 @@
 	let knownWilds = new Set<string>();
 	let lastLineRef: LineWin | undefined;
 
+	/**
+	 * Reel motion. Every reel falls: symbols enter at the top and leave at the bottom.
+	 * A spin has three parts: a short pull upwards, a fast roll through a long strip (streaked while
+	 * it is at full speed), and a stop that drops the authoritative column in, runs a little past
+	 * the line and springs back.
+	 */
 	let phase = $state<'idle' | 'rolling' | 'landing'>('idle');
-	let rollingBoard = $state<SymbolId[][]>(board.map((column) => [...column]));
-	let landingRows = $state<SymbolId[][]>([]);
-	let landingOffsets = $state<string[]>([]);
-	let landingTimes = $state<number[]>([]);
-	let landingEasings = $state<string[]>([]);
+	const SPEED = { normal: 19, turbo: 27 }; // cells per second at full speed
+	const FILLERS = 11; // cells between two copies of the resting column in the rolling strip
+	const LANDING_FILLERS = 3; // cells between the old column and the outcome when a reel stops
+	const FIRST_STOP = 330, STOP_GAP = 150, SUSPENSE = 900; // ms
+	const TURBO_FIRST_STOP = 90, TURBO_STOP_GAP = 26;
+	const BRAKE = 118, SPRING = 230; // ms: last cells into the stop, then the spring back
+
+	type Strip = { cells: SymbolId[]; outcomeAt: number; landing: boolean };
+	let strips = $state<Strip[]>([]);
 	let motionTurbo = $state(false);
 	const tracks = new SvelteMap<number, HTMLElement>();
-	const starts = new SvelteMap<number, () => void>();
-	const landings = new SvelteSet<Animation>();
+	const ramps = new Map<number, () => void>();
+	const landings = new Set<Animation>();
+	const waiting = new Set<() => void>();
 	let wasSpinning = false;
 	let generation = 0;
+	let slammed = false;
 	let settlement: Promise<void> = Promise.resolve();
+
+	// Cells that only fly past: a fixed mix of paying symbols per reel, never Wilds or Scatters.
+	const PASSING: SymbolId[] = ['flower', 'keeper', 'lantern', 'book', 'traveler', 'key', 'mushroom', 'guardian'];
+	const passing = (reel: number, count: number, from = 0) => Array.from({ length: count }, (_, i) => PASSING[((i + from) * 5 + reel * 3) % PASSING.length]);
+
+	/** Rolling strip: [column, fillers, column again, one spare cell for the pull upwards]. */
+	function rollingStrip(column: SymbolId[], reel: number): Strip {
+		return { cells: [...column, ...passing(reel, FILLERS), ...column, column[0]], outcomeAt: -1, landing: false };
+	}
+	const lap = $derived(board[0].length + FILLERS); // cells in one seamless lap
 
 	function cancelMotion() {
 		generation++;
-		for (const cancel of starts.values()) cancel();
-		starts.clear();
+		for (const cancel of ramps.values()) cancel();
+		ramps.clear();
 		for (const animation of landings) animation.cancel();
 		landings.clear();
+		for (const release of [...waiting]) release();
+		waiting.clear();
 		for (const timer of stopTimers) clearTimeout(timer);
 		stopTimers = [];
 		for (const timer of thumpTimers) clearTimeout(timer);
@@ -89,12 +113,14 @@
 		vfx?.setAnticipation([]);
 	}
 
-	/** Slam-stop: finish every landing reel immediately (same authoritative board). */
+	/** Slam-stop: every reel still turning drops onto the same authoritative board at once. */
 	export function hurry() {
-		for (const animation of landings) animation.finish();
+		slammed = true;
+		for (const release of [...waiting]) release();
+		for (const animation of landings) animation.updatePlaybackRate(3.2);
 	}
 
-	// Begin at the resting symbols, then gently accelerate each reel into the loop.
+	// Begin at the resting symbols, then accelerate each reel into the loop.
 	function reelMotion(node: HTMLElement, reel: number) {
 		tracks.set(reel, node);
 		const animation = node.getAnimations()[0];
@@ -103,8 +129,8 @@
 		if (animation && !reduced) {
 			animation.pause();
 			animation.currentTime = 0;
-			const begins = performance.now() + reel * (motionTurbo ? 4 : 36);
-			const accelerate = motionTurbo ? 45 : 140;
+			const begins = performance.now() + (motionTurbo ? reel * 6 : 90 + reel * 42);
+			const accelerate = motionTurbo ? 60 : 190;
 			const advance = (now: number) => {
 				if (cancelled) return;
 				if (now < begins) {
@@ -112,8 +138,9 @@
 					return;
 				}
 				const progress = Math.min(1, (now - begins) / accelerate);
-				animation.playbackRate = Math.max(0.035, progress * progress * (3 - 2 * progress));
+				animation.playbackRate = Math.max(0.03, progress * progress * (3 - 2 * progress));
 				if (animation.playState === 'paused') animation.play();
+				if (progress > 0.62) node.dataset.fast = '1';
 				if (progress < 1) frame = requestAnimationFrame(advance);
 			};
 			frame = requestAnimationFrame(advance);
@@ -122,146 +149,124 @@
 			cancelled = true;
 			cancelAnimationFrame(frame);
 		};
-		starts.set(reel, cancel);
+		ramps.set(reel, cancel);
 		return {
 			destroy() {
 				cancel();
 				if (tracks.get(reel) === node) tracks.delete(reel);
-				if (starts.get(reel) === cancel) starts.delete(reel);
+				if (ramps.get(reel) === cancel) ramps.delete(reel);
 			},
 		};
 	}
 
+	/** Resolves after `ms`, or at once when the player presses Stop. */
+	const until = (ms: number) => new Promise<void>((resolve) => {
+		if (slammed || ms <= 0) return resolve();
+		const done = () => { clearTimeout(timer); waiting.delete(done); resolve(); };
+		const timer = setTimeout(done, ms);
+		waiting.add(done);
+	});
+
+	async function landReel(reel: number, column: SymbolId[], delay: number, run: number, slowReels: number[]) {
+		await until(delay);
+		if (generation !== run) return;
+		const node = tracks.get(reel);
+		const rolling = node?.getAnimations()[0];
+		const viewport = node?.parentElement;
+		// Layout pixels, not on-screen pixels: the whole stage is CSS-scaled to fit the window.
+		const height = viewport?.clientHeight ?? 0;
+		if (!node || !viewport || !(height > 0)) return stopped(reel, column, slowReels, run);
+		ramps.get(reel)?.();
+		const fast = motionTurbo || quick || slammed;
+		const rate = rolling?.playState === 'running' ? rolling.playbackRate : 0;
+		rolling?.pause();
+		const rows = column.length;
+		const cell = height / rows;
+		const transform = getComputedStyle(node).transform;
+		const offset = transform === 'none' ? 0 : -new DOMMatrixReadOnly(transform).m42 / cell; // cells hidden above the window
+		const first = Math.max(0, Math.floor(offset + 1e-4));
+		const part = Math.max(0, offset - first);
+		const strip = strips[reel].cells;
+		// Keep every cell that is visible now; the outcome waits above it. The spare cell on top
+		// shows for a moment when the reel runs past its line.
+		const visible = strip.slice(first, first + rows + 1);
+		while (visible.length < rows + 1) visible.push(strip[visible.length % strip.length]);
+		const between = LANDING_FILLERS + (fast ? 0 : 2);
+		const cells = [...passing(reel, 1, 3), ...column, ...passing(reel, between, 5), ...visible];
+		const from = 1 + rows + between + part, over = fast ? 0.1 : 0.2;
+		strips[reel] = { cells, outcomeAt: 1, landing: true };
+		await tick();
+		if (generation !== run) return;
+		const y = (cellsAbove: number) => `translate3d(0,${-cellsAbove * cell}px,0)`;
+		const speed = (motionTurbo ? SPEED.turbo : SPEED.normal) * Math.max(0.55, rate || 1);
+		const brakeCells = 1.15, straight = from - 1 - brakeCells;
+		const straightMs = Math.max(40, (straight / speed) * 1000), brakeMs = fast ? 84 : BRAKE, springMs = fast ? 130 : SPRING, total = straightMs + brakeMs + springMs;
+		const animation = node.animate(
+			[
+				{ transform: y(from), easing: 'linear' },
+				{ transform: y(1 + brakeCells), offset: straightMs / total, easing: 'cubic-bezier(.2,.62,.45,1)' },
+				{ transform: y(1 - over), offset: (straightMs + brakeMs) / total, easing: 'cubic-bezier(.35,0,.35,1)' },
+				{ transform: y(1 + over * 0.28), offset: (straightMs + brakeMs + springMs * 0.6) / total, easing: 'ease-in-out' },
+				{ transform: y(1) },
+			],
+			{ duration: total, fill: 'forwards' },
+		);
+		landings.add(animation);
+		if (slammed) animation.updatePlaybackRate(1.6);
+		// The outcome sharpens as the reel brakes.
+		stopTimers.push(setTimeout(() => { delete node.dataset.fast; }, straightMs * 0.72 / animation.playbackRate));
+		stopTimers.push(setTimeout(() => stopped(reel, column, slowReels, run), (straightMs + brakeMs * 0.8) / animation.playbackRate));
+		await animation.finished.catch(() => undefined);
+		delete node.dataset.fast;
+		stopped(reel, column, slowReels, run);
+	}
+
+	const landed = new Set<number>();
+	/** The moment a reel hits its line: sound, dust, and the next reel's suspense. */
+	function stopped(reel: number, column: SymbolId[], slowReels: number[], run: number) {
+		if (generation !== run || landed.has(reel)) return;
+		landed.add(reel);
+		anticipating = anticipating.filter((r) => r !== reel);
+		if (!reduced) {
+			thumped = [...thumped.filter((r) => r !== reel), reel];
+			thumpTimers.push(setTimeout(() => { thumped = thumped.filter((r) => r !== reel); }, 520));
+			const specials: { row: number; kind: 'scatter' | 'wild' }[] = [];
+			column.forEach((sym, row) => { if (sym === 'scatter' || sym === 'wild') specials.push({ row, kind: sym }); });
+			vfx?.burstReelStop(reel, specials);
+		}
+		onreelstop?.(reel, column);
+		const next = slowReels.find((r) => !landed.has(r));
+		if (next !== undefined && !slammed && reel === next - 1) {
+			anticipating = [next];
+			onanticipate?.();
+		}
+		vfx?.setAnticipation(anticipating);
+	}
+
 	async function land(next: SymbolId[][]) {
-		for (const cancel of starts.values()) cancel();
-		starts.clear();
 		if (reduced || phase !== 'rolling') {
 			phase = 'idle';
 			return;
 		}
-		const currentGeneration = generation;
+		const run = generation;
+		landed.clear();
+		slammed = quick;
 		const fast = motionTurbo || quick;
-		// Two Scatters already showing: slow the remaining reels so the third can be anticipated.
+		// Two Scatters already showing: the remaining reels keep turning, one at a time, in the light.
 		const scattersBefore = next.map((_, reel) => next.slice(0, reel).flat().filter((s) => s === 'scatter').length);
 		const slowReels = fast ? [] : next.map((_, reel) => reel).filter((reel) => scattersBefore[reel] >= 2);
 		let extra = 0;
-		const rollingSpeeds = new SvelteMap<number, { rate: number; period: number }>();
-		// Freeze every strip before measuring, so rebuilding the landing rows
-		// cannot consume another rolling frame between capture and presentation.
-		for (const [reel, node] of tracks) {
-			const animation = node.getAnimations()[0];
-			const duration = animation?.effect?.getTiming().duration;
-			rollingSpeeds.set(reel, {
-				rate: animation?.playState === 'running' ? animation.playbackRate : 0,
-				period: typeof duration === 'number' && duration > 0 ? duration : motionTurbo ? 150 : 300,
-			});
-			animation?.pause();
-		}
-		const destinations: number[] = [];
-		const rows: SymbolId[][] = [];
-		const offsets: string[] = [];
-		const times: number[] = [];
-		const easings: string[] = [];
-		for (let reel = 0; reel < next.length; reel++) {
-			const node = tracks.get(reel);
-			const column = rollingBoard[reel];
-			// Layout pixels, not on-screen pixels: the whole stage is CSS-scaled to fit the window,
-			// and the strip's transform is in unscaled layout pixels.
-			const height = node?.parentElement?.clientHeight ?? 0;
-			if (!node || !column?.length || !Number.isFinite(height) || height <= 0) {
-				rows.push([...next[reel]]);
-				offsets.push('translate3d(0,0,0)');
-				times.push(0);
-				destinations.push(0);
-				easings.push('linear');
-				continue;
-			}
-			const cell = height / column.length;
-			const transform = getComputedStyle(node).transform;
-			const position = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
-			const travelled = ((-position % height) + height) % height;
-			const first = Math.floor(travelled / cell);
-			const remainder = travelled - first * cell;
-			// Keep every currently visible cell, including the partial cell at the edge.
-			// The following five cells are the authoritative outcome arriving on the reel.
-			const visible = Array.from(
-				{ length: column.length + 1 },
-				(_, row) => column[(first + row) % column.length],
-			);
-			rows.push([...visible, ...next[reel]]);
-			offsets.push(tr(`translate3d(0,${-remainder}px,0)`));
-			destinations.push(-(column.length + 1) * cell);
-			if (slowReels.includes(reel)) extra += 720;
-			const duration = (fast ? 190 + reel * 26 : 360 + reel * 95) + extra;
-			const speed = rollingSpeeds.get(reel)!;
-			const overshoot = fast ? cell * 0.02 : cell * 0.035;
-			const distance = (column.length + 1) * cell - remainder + overshoot;
-			const velocity = height * speed.rate / speed.period;
-			// Linear x controls make the first derivative exactly 3*y1.
-			// Match the incoming pixel velocity and reach zero velocity at the end.
-			const initialSlope = Math.max(0, Math.min(1, velocity * duration * 0.84 / (3 * distance)));
-			times.push(duration);
-			easings.push(tr(`cubic-bezier(.3333333333,${initialSlope},.6666666667,1)`));
-		}
-		const overshoots = rows.map((_, reel) => {
-			const height = tracks.get(reel)?.parentElement?.clientHeight ?? 0;
-			return (height / 5) * (fast ? 0.02 : 0.035);
+		const stops = next.map((column, reel) => {
+			if (slowReels.includes(reel)) extra += SUSPENSE;
+			const delay = (fast ? TURBO_FIRST_STOP + reel * TURBO_STOP_GAP : FIRST_STOP + reel * STOP_GAP) + extra;
+			return landReel(reel, column, delay, run, slowReels);
 		});
-		landingRows = rows;
-		landingOffsets = offsets;
-		landingTimes = times;
-		landingEasings = easings;
 		phase = 'landing';
-		await tick();
-		if (generation !== currentGeneration) return;
-		const finished: Promise<unknown>[] = [];
-		for (let reel = 0; reel < next.length; reel++) {
-			const node = tracks.get(reel);
-			if (!node || !times[reel]) continue;
-			// Arrive slightly past the stop, then settle back: the classic reel "thunk".
-			const animation = node.animate(
-				[
-					{ transform: offsets[reel], easing: landingEasings[reel] },
-					{ transform: `translate3d(0,${destinations[reel] - overshoots[reel]}px,0)`, offset: 0.84, easing: 'cubic-bezier(.3,0,.4,1)' },
-					{ transform: `translate3d(0,${destinations[reel]}px,0)` },
-				],
-				{ duration: times[reel], fill: 'forwards' },
-			);
-			landings.add(animation);
-			const column = next[reel];
-			let stopped = false;
-			const stop = () => {
-				if (stopped || generation !== currentGeneration) return;
-				stopped = true;
-				anticipating = anticipating.filter((r) => r !== reel);
-				vfx?.setAnticipation(anticipating);
-				if (!reduced) {
-					thumped = [...thumped.filter((r) => r !== reel), reel];
-					thumpTimers.push(setTimeout(() => { thumped = thumped.filter((r) => r !== reel); }, 280));
-					const specials: { row: number; kind: 'scatter' | 'wild' }[] = [];
-					column.forEach((sym, row) => {
-						if (sym === 'scatter' || sym === 'wild') specials.push({ row, kind: sym });
-					});
-					vfx?.burstReelStop(reel, specials);
-				}
-				onreelstop?.(reel, column);
-				const following = slowReels.filter((r) => r > reel);
-				if (following.length && reel === Math.min(...following) - 1) {
-					anticipating = following;
-					vfx?.setAnticipation(following);
-					onanticipate?.();
-				}
-			};
-			stopTimers.push(setTimeout(stop, times[reel] * 0.84));
-			void animation.finished.then(stop, () => undefined);
-			finished.push(
-				animation.finished.catch(() => undefined).finally(() => landings.delete(animation)),
-			);
-		}
-		await Promise.all(finished);
-		if (generation === currentGeneration) {
+		await Promise.all(stops);
+		if (generation === run) {
 			phase = 'idle';
 			anticipating = [];
+			vfx?.setAnticipation([]);
 			justLanded = true;
 			clearTimeout(landedTimer);
 			landedTimer = setTimeout(() => (justLanded = false), 650);
@@ -284,8 +289,9 @@
 				phase = 'idle';
 			} else if (active && (!wasSpinning || phase === 'idle')) {
 				cancelMotion();
-				rollingBoard = next.map((column) => [...column]);
 				motionTurbo = turbo;
+				slammed = false;
+				strips = next.map((column, reel) => rollingStrip(column, reel));
 				phase = 'rolling';
 			} else if (!active && wasSpinning) settlement = land(next);
 			wasSpinning = active;
@@ -346,26 +352,24 @@
 						class:win-any={winCells.includes(`${r}:${row}`)}
 						style:--row={row}
 					>
-						<ReelSymbol {symbol} {world} />
+						<ReelSymbol {symbol} {world} winning={!reduced && phase === 'idle' && !spinning && winCells.includes(`${r}:${row}`)} phase={r * 90} />
 					</div>{/each}
-				{#if phase !== 'idle' && !(sticky && wilds.some((w) => (w.reels ?? [w.reel]).includes(r)))}
-					{@const symbols =
-						phase === 'landing'
-							? landingRows[r]
-							: [...rollingBoard[r], ...rollingBoard[r]]}
+				{#if phase !== 'idle' && strips[r] && !(sticky && wilds.some((w) => (w.reels ?? [w.reel]).includes(r)))}
+					{@const strip = strips[r]}
 					<div class="reel-spin-viewport" aria-hidden="true">
 						<div
 							class="reel-spin-track"
-							class:reel-landing-track={phase === 'landing'}
-							style:block-size={`${(symbols.length / column.length) * 100}%`}
-							style:grid-template-rows={tr(`repeat(${symbols.length},minmax(0,1fr))`)}
-							style:transform={phase === 'landing' ? landingOffsets[r] : undefined}
-							style:--settle-duration={tr(`${landingTimes[r] ?? 730}ms`)}
-							style:--reel-cycle-duration={motionTurbo ? '150ms' : '300ms'}
+							class:reel-landing-track={strip.landing}
+							class:turbo={motionTurbo}
+							style:block-size={`${(strip.cells.length / column.length) * 100}%`}
+							style:grid-template-rows={tr(`repeat(${strip.cells.length},minmax(0,1fr))`)}
+							style:--lap={`${(lap / strip.cells.length) * -100}%`}
+							style:--lap-time={`${Math.round((lap / (motionTurbo ? SPEED.turbo : SPEED.normal)) * 1000)}ms`}
+							style:--pull={`${(-0.16 / strip.cells.length) * 100}%`}
 							use:reelMotion={r}
 						>
-							{#each symbols as symbol, row (row)}<div class="reel-spin-cell">
-									<ReelSymbol {symbol} {world} />
+							{#each strip.cells as symbol, row (row)}<div class="reel-spin-cell" data-outcome={strip.landing && row >= strip.outcomeAt && row < strip.outcomeAt + column.length ? row - strip.outcomeAt : undefined} style:--row={row - strip.outcomeAt}>
+									<ReelSymbol {symbol} {world} blur />
 								</div>{/each}
 						</div>
 					</div>
@@ -382,6 +386,7 @@
 		<ReelVfxCanvas bind:this={vfx} {world} {reduced} />
 	</div>
 	<PaylineBird line={bird && !spinning && phase === 'idle' ? line : undefined} {world} {reduced} flightMs={birdMs} />
+	{#each ['tl', 'tr', 'bl', 'br'] as corner (corner)}<span class="cabinet-growth {corner}" aria-hidden="true"><i></i></span>{/each}
 	<div class="cabinet-bottom">
 		<span>{tr("20 FIXED LINES")}</span><span><UiIcon name="flower" size={17} /></span><span
 			>{tr("5,000× MAX WIN")}</span

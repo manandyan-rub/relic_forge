@@ -107,10 +107,10 @@ input:focus-visible {
 	z-index: -3;
 	inset: -1%;
 	background: var(--scene) center / cover;
-	filter: brightness(1.16) saturate(0.98);
+	filter: brightness(1.16) saturate(1.08);
 }
 .blight .scene-art {
-	filter: brightness(1.42) saturate(1.05) contrast(0.96);
+	filter: brightness(1.06);
 }
 /* Only a soft edge vignette and a floor shadow behind the controls. */
 .scene-shade {
@@ -299,141 +299,6 @@ input:focus-visible {
 }
 
 /* Cabinet: an illustrated wooden frame with an inked inner border. */
-.reel-cabinet {
-	position: relative;
-	padding: 0 12px 2px;
-	border: 3px solid var(--ink);
-	border-radius: 18px;
-	background: #4a3322;
-	box-shadow:
-		inset 0 0 0 2px #b88c55,
-		inset 0 0 0 6px #3a2618,
-		0 14px 34px #000a;
-}
-.blight .reel-cabinet {
-	background: #3a2320;
-	box-shadow:
-		inset 0 0 0 2px #9c6a4a,
-		inset 0 0 0 6px #2a1513,
-		0 14px 34px #000c;
-}
-.cabinet-top,
-.cabinet-bottom {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-	align-items: center;
-	gap: 8px;
-	padding: 0 4px;
-	color: #f1d69b;
-	font-size: 11px;
-	font-weight: 700;
-	line-height: 1.2;
-	letter-spacing: 2px;
-}
-.petal-world .cabinet-top {
-	height: var(--cabinet-header-height, 32px);
-	font-family: var(--display-font);
-	font-size: 13px;
-	letter-spacing: 2.4px;
-}
-.cabinet-bottom {
-	grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
-	height: 26px;
-	color: #e3c58b;
-	font-size: 10.5px;
-	letter-spacing: 1.4px;
-}
-.cabinet-top > span,
-.cabinet-bottom > span {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 0;
-	white-space: nowrap;
-}
-.cabinet-top > span:first-child {
-	justify-self: start;
-}
-.cabinet-top > span:last-child {
-	justify-self: end;
-}
-.reel-window {
-	position: relative;
-	isolation: isolate;
-	display: grid;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
-	width: calc(var(--win-h) * var(--win-ratio, 1.06));
-	height: var(--win-h);
-	overflow: hidden;
-	border: 2.5px solid var(--ink);
-	border-radius: 10px;
-	/* Paper: warm base + fine fibre noise. */
-	background:
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E"),
-		radial-gradient(ellipse at 50% 40%, #fbf1d8, #eadbb4);
-	box-shadow: inset 0 0 26px #7a5a2c55;
-}
-.blight .reel-window {
-	background:
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .1 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E"),
-		radial-gradient(ellipse at 50% 40%, #d9c6ad, #b79f86);
-	box-shadow: inset 0 0 30px #3d1d2466;
-}
-.reel-column {
-	position: relative;
-	display: grid;
-	grid-template-rows: repeat(5, minmax(0, 1fr));
-	min-height: 0;
-	overflow: hidden;
-}
-.reel-column + .reel-column {
-	border-left: 1.5px solid #6b4e2a40;
-}
-.reel-cell {
-	position: relative;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 0;
-}
-.symbol {
-	position: relative;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 92%;
-	height: 92%;
-}
-.symbol > img {
-	max-width: 96%;
-	height: 94%;
-	object-fit: contain;
-	-webkit-user-drag: none;
-}
-.symbol-keeper > img {
-	height: 100%;
-	max-width: 100%;
-}
-.symbol > .prop-art {
-	max-width: 84%;
-	height: 84%;
-}
-.symbol-book > .prop-art {
-	max-width: 70%;
-	height: 70%;
-}
-.symbol-mushroom > .prop-art {
-	max-width: 80%;
-	height: 76%;
-}
-.object-symbol {
-	width: 100%;
-	height: 100%;
-	overflow: visible;
-}
-.blight .symbol > img {
-	filter: saturate(0.92);
-}
 
 /* Expanding Wild column. */
 .wild-layer {
@@ -1288,9 +1153,6 @@ input:focus-visible {
 	--win-h: min(calc((var(--stage-w-px, 540px) - 54px) / 0.9), calc(var(--mid-h) - 196px));
 	grid-area: reels;
 }
-.portrait .reel-cabinet {
-	padding-inline: 8px;
-}
 .portrait .character-stage {
 	grid-area: char;
 	justify-content: flex-end;
@@ -1406,10 +1268,6 @@ input:focus-visible {
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	left: 9px;
 	right: 9px;
-}
-.portrait .cabinet-top {
-	font-size: 11.5px;
-	letter-spacing: 1.6px;
 }
 .portrait .round-error {
 	top: 110px;
@@ -1601,7 +1459,6 @@ input:focus-visible {
 /* Payline geometry and reel order always run left to right. */
 .petal-world { direction: ltr; }
 :lang(ar) :is(.title-lockup,.character-caption,.world-selection,.under-reels,.line-detail,.game-footnote,.petal-modal,.bonus-panel,.auto-confirm,.purchase-receipt,.replay-controls,.count-content,.award .content,.session-error) { direction: rtl; }
-:lang(ar) :is(.eyebrow,.edition,.world-choice small,.character-caption small,.cabinet-top,.cabinet-bottom,.bet-controls small,.free-spins-kicker) { letter-spacing: normal; }
 html:not(:lang(en)) .edition > span:last-child { max-width: 190px; line-height: 1.5; }
 html:not(:lang(en)) .secondary-control { min-width: 70px; }
 html:not(:lang(en)) .secondary-control small { max-width: 110px; font-size: 9px; white-space: normal; line-height: 1.35; }
@@ -1609,7 +1466,6 @@ html:not(:lang(en)) .bonus-buy-button { min-width: 0; }
 html:not(:lang(en)) .bonus-buy-button > span { white-space: normal; line-height: 1.35; }
 html:not(:lang(en)) .free-spins-kicker { letter-spacing: .08em; }
 html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
-:lang(ar) :is(.cabinet-top,.cabinet-bottom,.world-description,.line-detail) { unicode-bidi: plaintext; }
 .win-presentation.warn small {
 	color: #ffb59a;
 	font-style: normal;
@@ -1880,25 +1736,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 }
 
 /* Flat painted surfaces. */
-.reel-window {
-	background: var(--paper-noise), #f4e8c8;
-}
-.blight .reel-window {
-	background: var(--paper-noise), #cdb9a0;
-}
-.reel-cabinet,
-.blight .reel-cabinet {
-	border-width: 3px;
-}
-.reel-cell.win-any::before {
-	background: #fff1bf8c;
-}
-.blight .reel-cell.win-any::before {
-	background: #f0b3db40;
-}
-.reel-column.anticipating::after {
-	border: 3px solid var(--antic, #f5c96a);
-}
 .expanded-wild {
 	border: 3px solid var(--ink);
 }
@@ -2887,32 +2724,10 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	transition: filter 0.8s ease;
 }
 .petal-world.in-feature .scene-art {
-	filter: brightness(1.12) saturate(1.2) sepia(0.22);
+	filter: brightness(1.02) saturate(1.22) sepia(0.2);
 }
 .blight.in-feature .scene-art {
-	filter: brightness(1.3) saturate(1.25) sepia(0.18) hue-rotate(-10deg) contrast(1.04);
-}
-.petal-world.in-feature .reel-cabinet::after {
-	content: '';
-	position: absolute;
-	inset: -7px;
-	z-index: -1;
-	border: 5px solid #ffd877;
-	border-radius: 24px;
-	outline: 2px solid var(--ink);
-	pointer-events: none;
-	animation: feature-frame-glow 1.6s ease-in-out infinite alternate;
-}
-.blight.in-feature .reel-cabinet::after {
-	border-color: #ef8f5a;
-}
-@keyframes feature-frame-glow {
-	from {
-		opacity: 0.55;
-	}
-	to {
-		opacity: 1;
-	}
+	filter: brightness(1.02) saturate(1.35) hue-rotate(-14deg);
 }
 .feature-particles {
 	position: absolute;
@@ -2987,23 +2802,12 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.feature-particles,
-	.petal-world.in-feature .reel-cabinet::after {
+	.feature-particles {
 		display: none;
 	}
 }
 
 /* ---------- Symbols fill the cell: ~88% of the cell height, up to 90% of its width ---------- */
-.reel-cell .symbol,
-.reel-spin-cell .symbol {
-	width: 100%;
-	height: 100%;
-}
-.reel-cell .symbol > img,
-.reel-spin-cell .symbol > img {
-	max-width: 90%;
-	height: 88%;
-}
 
 /* ---------- Layout fit fixes (the 40px cabinet header and the reserved receipt row were not counted) ---------- */
 /* Phone landscape and popout: the reels end above the bet bar. */
@@ -3055,51 +2859,7 @@ html:not(:lang(en)) .bar-v2 .bonus-buy-button > span {
 
 /* ---------- Premium symbols: an inked, paper-textured colour fill over the whole cell for the three paying characters ---------- */
 /* One flat colour per tier (Keeper > Traveler > Guardian), no gradient or glow. */
-.symbol-keeper,
-.symbol-traveler,
-.symbol-guardian {
-	isolation: isolate;
-}
-.symbol-keeper::before,
-.symbol-traveler::before,
-.symbol-guardian::before {
-	content: '';
-	position: absolute;
-	z-index: -1;
-	inset: 3px;
-	border: 2px solid var(--ink);
-	border-radius: 10px;
-	outline: 1.5px solid #fff8e04d;
-	outline-offset: -6px;
-	background: var(--paper-noise), var(--tile);
-}
-.symbol-keeper {
-	--tile: #e6b95a;
-}
-.symbol-traveler {
-	--tile: #dc957f;
-}
-.symbol-guardian {
-	--tile: #a3bccb;
-}
-.blight .symbol-keeper {
-	--tile: #c25a4f;
-}
-.blight .symbol-traveler {
-	--tile: #9b7cab;
-}
-.blight .symbol-guardian {
-	--tile: #7fa29a;
-}
 /* The character stands a little inside its card. */
-.reel-cell .symbol-keeper > img,
-.reel-cell .symbol-traveler > img,
-.reel-cell .symbol-guardian > img,
-.reel-spin-cell .symbol-keeper > img,
-.reel-spin-cell .symbol-traveler > img,
-.reel-spin-cell .symbol-guardian > img {
-	height: 86%;
-}
 
 
 /* ---------- Stand spots: every character stands on a place in the room, not in the air ---------- */
@@ -3281,52 +3041,3 @@ html:lang(en) .bonus-buy-button.painted:disabled::before {
 }
 
 /* ---------- Wild and Scatter: the owner's drawings, each on an inked colour tile ---------- */
-.symbol.special-art {
-	isolation: isolate;
-	--tile: #2b3a24;
-}
-.symbol-scatter.special-art {
-	--tile: #3b2546;
-}
-.blight .symbol-wild.special-art {
-	--tile: #b98f86;
-}
-.blight .symbol-scatter.special-art {
-	--tile: #a9b6c4;
-}
-.symbol.special-art::before {
-	content: '';
-	position: absolute;
-	z-index: -1;
-	inset: 3px;
-	border: 2px solid var(--ink);
-	border-radius: 10px;
-	outline: 1.5px solid #f6c9a259;
-	outline-offset: -6px;
-	background: var(--paper-noise), var(--tile);
-}
-.blight .symbol-wild.special-art::before {
-	outline-color: #3a141459;
-}
-.symbol.special-art > .special-img,
-.reel-cell .symbol.special-art > .special-img,
-.reel-spin-cell .symbol.special-art > .special-img {
-	max-width: 84%;
-	height: 84%;
-}
-@media (prefers-reduced-motion: no-preference) {
-	.reel-cell > .symbol-scatter > .special-img {
-		animation: scatter-sway 4.6s ease-in-out infinite;
-	}
-	.reel-cell > .symbol-wild > .special-img {
-		animation: wild-breathe 3.2s ease-in-out infinite;
-	}
-}
-@keyframes scatter-sway {
-	0%, 100% { rotate: -4deg; }
-	50% { rotate: 4deg; }
-}
-@keyframes wild-breathe {
-	0%, 100% { scale: 1; }
-	50% { scale: 1.05; }
-}

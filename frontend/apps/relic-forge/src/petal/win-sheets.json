@@ -1,0 +1,130 @@
+{
+	"bloom-flower": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 216,
+		"frameH": 216,
+		"frameMs": 42
+	},
+	"bloom-lantern": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 216,
+		"frameH": 216,
+		"frameMs": 42
+	},
+	"bloom-key": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 216,
+		"frameH": 216,
+		"frameMs": 42
+	},
+	"bloom-book": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 216,
+		"frameH": 216,
+		"frameMs": 42
+	},
+	"bloom-mushroom": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 216,
+		"frameH": 216,
+		"frameMs": 42
+	},
+	"bloom-keeper": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 336,
+		"frameH": 238,
+		"frameMs": 42
+	},
+	"bloom-traveler": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 336,
+		"frameH": 238,
+		"frameMs": 42
+	},
+	"bloom-guardian": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 336,
+		"frameH": 238,
+		"frameMs": 42
+	},
+	"blight-flower": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 216,
+		"frameH": 216,
+		"frameMs": 42
+	},
+	"blight-lantern": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 216,
+		"frameH": 216,
+		"frameMs": 42
+	},
+	"blight-key": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 216,
+		"frameH": 216,
+		"frameMs": 42
+	},
+	"blight-book": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 216,
+		"frameH": 216,
+		"frameMs": 42
+	},
+	"blight-mushroom": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 216,
+		"frameH": 216,
+		"frameMs": 42
+	},
+	"blight-keeper": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 336,
+		"frameH": 238,
+		"frameMs": 42
+	},
+	"blight-traveler": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 336,
+		"frameH": 238,
+		"frameMs": 42
+	},
+	"blight-guardian": {
+		"cols": 6,
+		"rows": 4,
+		"count": 24,
+		"frameW": 336,
+		"frameH": 238,
+		"frameMs": 42
+	}
+}

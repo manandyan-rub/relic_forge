@@ -1,13 +1,287 @@
-/* Continuous strips and their authoritative landing share one clipped viewport. */
+/* =====================================================================
+ * Cabinet, reels and symbols.
+ * Motion is transform-only, so moving strips stay on the compositor.
+ * The picture variables (--cabinet, --corner, --reels, --card-frame) are set
+ * on .petal-world by SlotGame, because upload paths are relative to the page.
+ * ===================================================================== */
+
+/* ---------- Cabinet ---------- */
+.petal-world {
+	--trim: #f0c25a;
+	--trim-hi: #fff0b8;
+	--trim-lo: #9a611a;
+	--win-hi: #ffe58a;
+	--win-lo: #ff9d2e;
+}
+.petal-world.blight {
+	--trim: #dd9560;
+	--trim-hi: #ffdcb8;
+	--trim-lo: #7b3f1f;
+	--win-hi: #ffc0ec;
+	--win-lo: #ff5fc8;
+}
+.petal-world .reel-cabinet {
+	position: relative;
+	padding: 0 14px 4px;
+}
+.petal-world .reel-cabinet::before {
+	content: '';
+	position: absolute;
+	inset: -9px -8px -8px;
+	z-index: -1;
+	border: 46px solid transparent;
+	border-image: var(--cabinet) 120 fill / 46px / 0 stretch;
+	filter: drop-shadow(0 12px 16px #0a0503a6);
+	pointer-events: none;
+}
+/* Growth over the corners: blossoms in Bloom, thorns in Blight. */
+.cabinet-growth {
+	position: absolute;
+	z-index: 8;
+	width: var(--growth, 118px);
+	aspect-ratio: 1;
+	pointer-events: none;
+}
+.cabinet-growth.tl { top: -34px; left: -36px; }
+.cabinet-growth.tr { top: -34px; right: -36px; transform: scaleX(-1); }
+.cabinet-growth.bl { bottom: -26px; left: -30px; width: calc(var(--growth, 118px) * 0.74); transform: scaleY(-1); }
+.cabinet-growth.br { bottom: -26px; right: -30px; width: calc(var(--growth, 118px) * 0.74); transform: scale(-1); }
+.cabinet-growth > i {
+	position: absolute;
+	inset: 0;
+	background: var(--corner) center / contain no-repeat;
+	transform-origin: 30% 30%;
+	animation: growth-breathe 6.5s ease-in-out infinite;
+}
+.cabinet-growth.tr > i { animation-delay: -2.2s; }
+.cabinet-growth.bl > i { animation-delay: -3.9s; }
+.cabinet-growth.br > i { animation-delay: -5.1s; }
+@keyframes growth-breathe {
+	0%, 100% { transform: rotate(-1.4deg) scale(1); }
+	50% { transform: rotate(1.8deg) scale(1.025); }
+}
+.portrait .cabinet-growth { --growth: 84px; }
+.portrait .cabinet-growth.tl { top: -24px; left: -20px; }
+.portrait .cabinet-growth.tr { top: -24px; right: -20px; }
+.portrait .cabinet-growth:is(.bl, .br) { display: none; }
+.short-landscape .cabinet-growth { --growth: 92px; }
+.mini .cabinet-growth { display: none; }
+
+.cabinet-top,
+.cabinet-bottom {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 8px;
+	color: var(--trim-hi);
+	font-weight: 700;
+	line-height: 1.2;
+}
+.cabinet-top {
+	height: var(--cabinet-header-height, 40px);
+	padding: 0 84px;
+	font-family: var(--display-font) !important;
+	font-size: 16px;
+	letter-spacing: 3px;
+}
+.petal-world .cabinet-top > span { font-family: var(--display-font); }
+.cabinet-bottom {
+	grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+	height: 30px;
+	padding: 0 60px;
+	font-size: 12.5px;
+	letter-spacing: 1.5px;
+	transition: opacity 0.18s;
+}
+.cabinet-top > span,
+.cabinet-bottom > span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	white-space: nowrap;
+}
+.cabinet-top > span:first-child { justify-self: end; }
+.cabinet-top > span:last-child { justify-self: start; }
+.cabinet-top .ui-icon { color: var(--trim); }
+/* Long titles never widen the case; the reels alone set its width. */
+.cabinet-top,
+.cabinet-bottom { contain: inline-size; }
+.short-landscape .cabinet-growth:is(.bl, .br) { display: none; }
+.mini .reel-cabinet { padding: 0 10px 8px; }
+.mini .cabinet-top { --cabinet-header-height: 28px; padding: 0 14px; font-size: 15px; letter-spacing: 1.6px; }
+.mini .cabinet-bottom { display: none; }
+.portrait .cabinet-top { padding: 0 30px; font-size: 13px; letter-spacing: 1.8px; }
+.portrait .cabinet-bottom { padding: 0 10px; font-size: 11px; letter-spacing: 1px; }
+
+/* ---------- Reel window ---------- */
+.reel-window {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	width: calc(var(--win-h) * var(--win-ratio, 1.55));
+	height: var(--win-h);
+	overflow: hidden;
+	border: 3px solid var(--ink);
+	border-radius: 11px;
+	outline: 2.5px solid var(--trim);
+	background: var(--reels) center / 100% 100%;
+}
+/* The drum turns away from you at the top and bottom edge. */
+.reel-window::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: 8px;
+	background: linear-gradient(180deg, #1b0d0673 0, #1b0d061f 3.6%, transparent 9%, transparent 92%, #1b0d061a 96.6%, #1b0d0663 100%);
+	pointer-events: none;
+}
 .reel-column {
 	position: relative;
+	display: grid;
+	grid-template-rows: repeat(5, minmax(0, 1fr));
+	min-height: 0;
 }
-.reels-moving .reel-column:not(.locked) > .reel-cell > .symbol {
-	animation: none;
+.reel-cell {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
 }
-.reel-column.reel-in-motion > .reel-cell {
-	visibility: hidden;
+
+/* ---------- Symbols ---------- */
+.symbol {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	isolation: isolate;
 }
+.symbol .face {
+	-webkit-user-drag: none;
+}
+.symbol.prop > .face {
+	position: absolute;
+	width: 96%;
+	height: 93%;
+	object-fit: contain;
+}
+/* The acting frames are drawn on a canvas one fifth larger, so jumps and sparks have room. */
+.symbol.prop > .acting-loop {
+	width: 115.2%;
+	height: 111.6%;
+	z-index: 1;
+}
+.symbol .face.canvas-ready {
+	opacity: 0;
+}
+.symbol .card,
+.symbol .card-frame {
+	position: absolute;
+	inset: 3px 4px;
+	border-radius: 9px;
+}
+.symbol .card {
+	background: center / cover no-repeat;
+}
+.symbol .card-frame {
+	inset: 1px 2px;
+	border: 17px solid transparent;
+	border-image: var(--card-frame) 72 / 17px / 0 stretch;
+}
+.portrait .symbol .card { inset: 2px; }
+.portrait .symbol .card-frame { inset: 0; border-width: 12px; border-image-width: 12px; }
+.mini .symbol .card-frame { border-width: 10px; border-image-width: 10px; }
+/* Characters: framed at the sides and below, free above, so hats reach out of the card. */
+.symbol.character .portrait-window {
+	position: absolute;
+	inset: -14% 7px 6px;
+	overflow: hidden;
+	border-radius: 0 0 6px 6px;
+}
+.portrait .symbol.character .portrait-window { inset: -14% 4px 4px; }
+.symbol.character .face {
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	width: auto;
+	height: 101%;
+	max-width: none;
+	translate: calc(-50% + var(--look, 0%)) 0;
+}
+.portrait:not(.blight) .symbol-guardian { --look: 13%; }
+.symbol.special-art > .face {
+	position: absolute;
+	width: 86%;
+	height: 82%;
+	object-fit: contain;
+}
+.symbol.special-art .card-rays {
+	position: absolute;
+	inset: 6px 7px;
+	border-radius: 6px;
+	overflow: hidden;
+}
+.symbol.special-art .card-rays::before {
+	content: '';
+	position: absolute;
+	inset: -60%;
+	background: repeating-conic-gradient(#ffffff26 0 9deg, transparent 9deg 24deg);
+	-webkit-mask: radial-gradient(closest-side, #000 10%, transparent 72%);
+	mask: radial-gradient(closest-side, #000 10%, transparent 72%);
+	animation: card-rays 22s linear infinite;
+}
+@keyframes card-rays { to { transform: rotate(360deg); } }
+
+/* Quiet life while the reels rest: breathing characters, props that sway a little. */
+.reel-cell > .symbol.character .face {
+	transform-origin: 50% 100%;
+	animation: symbol-breathe 4.2s ease-in-out infinite;
+	animation-delay: calc(var(--reel, 0) * -0.83s + var(--row, 0) * -0.61s);
+}
+.reel-cell > .symbol.prop > .face:not(.acting-loop) {
+	transform-origin: 50% 88%;
+	animation: symbol-sway 5.6s ease-in-out infinite;
+	animation-delay: calc(var(--reel, 0) * -0.97s + var(--row, 0) * -0.71s);
+}
+.reel-cell > .symbol-scatter > .face { animation: scatter-sway 4.6s ease-in-out infinite; }
+.reel-cell > .symbol-wild > .face { animation: symbol-breathe 3.2s ease-in-out infinite; }
+/* A soft gleam crosses each gilded card now and then. */
+.reel-cell > .symbol .card::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: linear-gradient(105deg, transparent 40%, #ffffff66 50%, transparent 60%) no-repeat;
+	background-size: 300% 100%;
+	background-position: 130% 0;
+	animation: card-gleam 9s linear infinite;
+	animation-delay: calc(var(--reel, 0) * 0.55s + var(--row, 0) * 0.4s);
+}
+@keyframes card-gleam {
+	0%, 86% { background-position: 130% 0; }
+	96%, 100% { background-position: -30% 0; }
+}
+@keyframes symbol-breathe {
+	0%, 100% { transform: scale(1); }
+	50% { transform: scale(1.028, 1.036); }
+}
+@keyframes symbol-sway {
+	0%, 100% { transform: rotate(-1.6deg); }
+	50% { transform: rotate(1.6deg); }
+}
+@keyframes scatter-sway {
+	0%, 100% { transform: rotate(-5deg) scale(1); }
+	50% { transform: rotate(5deg) scale(1.05); }
+}
+
+/* ---------- Rolling ---------- */
+.reel-column.reel-in-motion > .reel-cell { visibility: hidden; }
 .reel-spin-viewport {
 	position: absolute;
 	inset: 0;
@@ -16,220 +290,154 @@
 	contain: strict;
 	pointer-events: none;
 }
-/* No per-frame filters on moving strips: transform-only motion stays on the compositor. */
 .reel-spin-track {
 	position: absolute;
 	inset-inline: 0;
 	inset-block-start: 0;
 	display: grid;
 	will-change: transform;
-	animation: petal-reel-scroll var(--reel-cycle-duration, 300ms) linear infinite;
+	/* First the endless fall, then (once) the short pull upwards before it. */
+	animation:
+		reel-fall var(--lap-time, 840ms) linear infinite,
+		reel-pull 250ms ease-in-out calc(var(--reel, 0) * 42ms) backwards;
+}
+.reel-spin-track.turbo { animation: reel-fall var(--lap-time, 590ms) linear infinite; }
+.reel-spin-track.reel-landing-track { animation: none; }
+@keyframes reel-fall {
+	from { transform: translate3d(0, var(--lap, -72.7%), 0); }
+	to { transform: translate3d(0, 0, 0); }
+}
+@keyframes reel-pull {
+	0% { translate: 0 0; }
+	45% { translate: 0 var(--pull, -0.7%); }
+	100% { translate: 0 0; }
 }
 .reel-spin-cell {
+	position: relative;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	min-block-size: 0;
 }
-.reel-spin-track .symbol {
-	filter: none;
+/* Full speed: every symbol becomes its streak; it sharpens again while the reel brakes. */
+.symbol .streak {
+	position: absolute;
+	inset: -20% 0;
+	width: 100%;
+	height: 140%;
+	object-fit: fill;
+	opacity: 0;
+	transition: opacity 0.07s linear;
 }
-.reel-spin-track.reel-landing-track {
-	animation: none;
+.reel-spin-track .symbol > :not(.streak) { transition: opacity 0.07s linear; }
+.reel-spin-track[data-fast] .streak { opacity: 1; }
+.reel-spin-track[data-fast] .symbol > :not(.streak) { opacity: 0; }
+.reel-spin-track .card-rays::before { animation: none; }
+
+/* ---------- The stop: symbols squash as the reel hits its line ---------- */
+.reel-thump .reel-landing-track [data-outcome] > .symbol {
+	transform-origin: 50% 100%;
+	animation: land-squash 0.4s cubic-bezier(0.3, 0.7, 0.4, 1) calc((4 - var(--row, 0)) * 16ms) both;
 }
-@keyframes petal-reel-scroll {
-	from {
-		transform: translate3d(0, 0, 0);
-	}
-	to {
-		transform: translate3d(0, -50%, 0);
-	}
+.reel-thump .reel-landing-track [data-outcome] > :is(.symbol-scatter, .symbol-wild) {
+	z-index: 3;
+	transform-origin: 50% 50%;
+	animation: special-land 0.62s cubic-bezier(0.25, 1.3, 0.4, 1) both;
+}
+@keyframes land-squash {
+	0% { transform: scale(1, 1); }
+	28% { transform: scale(1.05, 0.9); }
+	62% { transform: scale(0.98, 1.035); }
+	100% { transform: scale(1, 1); }
+}
+@keyframes special-land {
+	0% { transform: scale(1); }
+	30% { transform: scale(1.34) rotate(-5deg); filter: brightness(1.7); }
+	62% { transform: scale(0.95) rotate(2deg); filter: brightness(1.1); }
+	100% { transform: scale(1); filter: brightness(1); }
 }
 
-/* Anticipation: the remaining reels glow while a third Scatter could still land. */
-.reel-column.anticipating::after {
+/* ---------- Suspense: one reel at a time keeps falling in the light ---------- */
+.reel-column.anticipating { overflow: hidden; }
+.reel-column.anticipating::before {
 	content: '';
 	position: absolute;
 	inset: 0;
 	z-index: 3;
-	border-radius: 6px;
-	box-shadow:
-		inset 0 0 0 3px var(--antic, #f5c96a),
-		inset 0 0 26px var(--antic, #f5c96a);
-	animation: anticipation-pulse 0.5s ease-in-out infinite alternate;
+	background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--win-hi) 34%, transparent) 50%, transparent);
+	background-size: 100% 60%;
+	animation: suspense-sweep 0.5s linear infinite;
 	pointer-events: none;
 }
-.blight .reel-column.anticipating::after {
-	--antic: #d47ab5;
-}
-@keyframes anticipation-pulse {
-	from {
-		opacity: 0.55;
-	}
-	to {
-		opacity: 1;
-	}
-}
-
-/* ---------- Symbol life ---------- */
-.reel-cell > .symbol {
-	transition:
-		opacity 0.25s,
-		filter 0.25s;
-}
-/* Characters breathe gently, out of phase with each other. */
-.reel-cell > .symbol-keeper > img,
-.reel-cell > .symbol-traveler > img,
-.reel-cell > .symbol-guardian > img {
-	transform-origin: 50% 92%;
-	animation: symbol-breathe 3.8s ease-in-out infinite;
-	animation-delay: calc(0.6s + var(--reel, 0) * 0.37s + var(--row, 0) * 0.23s);
-}
-/* Props sway a little, like objects on a windowsill. */
-.reel-cell > .symbol > .prop-art {
-	transform-origin: 50% 85%;
-	animation: symbol-sway 5.2s ease-in-out infinite;
-	animation-delay: calc(0.6s + var(--reel, 0) * 0.41s + var(--row, 0) * 0.29s);
-}
-/* Landing: Scatters and Wilds pop as soon as their reel settles. */
-.just-landed .reel-cell > .symbol-scatter,
-.just-landed .reel-cell > .symbol-wild {
-	animation: symbol-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-/* Wins: non-paying symbols step back, paying symbols come forward. */
-.showing-wins .reel-cell:not(.win-any) > .symbol {
-	opacity: 0.38;
-	filter: saturate(0.4) brightness(0.9);
-}
-.reel-cell.win-any::before {
+.reel-column.anticipating::after {
 	content: '';
 	position: absolute;
-	inset: 3px;
-	border-radius: 10px;
-	background: radial-gradient(ellipse at 50% 55%, #fff3c2d0, #fff3c200 72%);
+	inset: 1px;
+	z-index: 3;
+	border: 4px solid var(--win-hi);
+	border-radius: 9px;
+	box-shadow: inset 0 0 30px var(--win-lo), 0 0 26px var(--win-lo) !important;
+	animation: suspense-pulse 0.28s ease-in-out infinite alternate;
 	pointer-events: none;
 }
-.reel-cell.winning {
-	z-index: 2;
+.reel-window:has(.anticipating) .reel-column:not(.anticipating) { filter: brightness(0.62) saturate(0.85); }
+.reel-window .reel-column { transition: filter 0.25s; }
+@keyframes suspense-sweep { from { background-position: 0 -120%; } to { background-position: 0 220%; } }
+@keyframes suspense-pulse { from { opacity: 0.6; } to { opacity: 1; } }
+
+/* ---------- Wins: the board goes into the shade, winning symbols act in the light ---------- */
+.reel-cell > .symbol { transition: filter 0.22s, transform 0.22s; }
+.showing-wins .reel-cell:not(.win-any) > .symbol { filter: brightness(0.5) saturate(0.7); }
+.showing-wins .reel-cell::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: #160b06;
+	opacity: 0.44;
+	animation: shade-in 0.22s ease-out;
+	pointer-events: none;
 }
+.showing-wins .reel-cell.win-any::before {
+	inset: 2px;
+	border-radius: 11px;
+	background: radial-gradient(ellipse at 50% 55%, var(--trim-hi), var(--win-hi) 34%, color-mix(in srgb, var(--win-lo) 55%, transparent) 70%, transparent 100%);
+	opacity: 0.95;
+	animation: win-halo 0.9s ease-in-out infinite alternate;
+}
+.showing-wins .reel-cell.win-any { z-index: 2; }
+.showing-wins .reel-cell.win-any > .symbol {
+	animation: win-enter 0.46s cubic-bezier(0.2, 1.7, 0.4, 1) calc(var(--reel, 0) * 45ms) both;
+}
+.showing-wins .reel-cell.win-any > .symbol .face { animation: none; }
 .reel-cell.winning::after {
 	content: '';
 	position: absolute;
-	inset: 2px;
-	border: 2px solid var(--win-frame, #c4892f);
-	border-radius: 10px;
-	box-shadow:
-		0 0 0 1px #fff4cf,
-		0 0 14px var(--win-glow, #f6c75e);
+	inset: 0;
+	z-index: 2;
+	border: 3.5px solid var(--trim-hi);
+	border-radius: 11px;
+	outline: 2.5px solid var(--win-lo);
+	box-shadow: 0 0 20px var(--win-lo), inset 0 0 14px var(--win-lo) !important;
+	animation: win-frame 0.55s ease-in-out infinite alternate;
 	pointer-events: none;
-	animation: frame-in 0.22s ease-out both;
 }
-.reel-cell.winning > .symbol {
-	animation: symbol-win 0.8s ease-in-out infinite;
+@keyframes shade-in { from { opacity: 0; } }
+@keyframes win-halo { from { opacity: 0.66; transform: scale(0.97); } to { opacity: 1; transform: scale(1.03); } }
+@keyframes win-enter {
+	0% { transform: scale(1); }
+	45% { transform: scale(1.2); }
+	100% { transform: scale(1.06); }
 }
-.reel-cell.winning > .symbol > img {
-	animation: none;
-}
-.blight .reel-cell.win-any::before {
-	background: radial-gradient(ellipse at 50% 55%, #f0b3dbb0, #f0b3db00 72%);
-}
-.blight .reel-cell.winning::after {
-	--win-frame: #b0577f;
-	--win-glow: #e48ac2;
-}
+@keyframes win-frame { from { opacity: 0.72; } to { opacity: 1; } }
 
-@keyframes symbol-breathe {
-	0%,
-	100% {
-		transform: translateY(0) scale(1);
-	}
-	50% {
-		transform: translateY(-2%) scale(1.035);
-	}
-}
-@keyframes symbol-sway {
-	0%,
-	100% {
-		transform: rotate(0deg);
-	}
-	25% {
-		transform: rotate(-2deg);
-	}
-	75% {
-		transform: rotate(2deg);
-	}
-}
-@keyframes wild-turn {
-	to {
-		transform: rotate(360deg);
-	}
-}
-@keyframes halo-pulse {
-	0%,
-	100% {
-		transform: scale(0.94);
-		opacity: 0.6;
-	}
-	50% {
-		transform: scale(1.06);
-		opacity: 1;
-	}
-}
-@keyframes petal-drift {
-	0%,
-	100% {
-		transform: translate(0, 0) rotate(0deg);
-	}
-	50% {
-		transform: translate(-3px, 4px) rotate(-14deg);
-	}
-}
-@keyframes symbol-pop {
-	0% {
-		transform: scale(0.7);
-	}
-	60% {
-		transform: scale(1.18);
-	}
-	100% {
-		transform: scale(1);
-	}
-}
-@keyframes symbol-win {
-	0%,
-	100% {
-		transform: scale(1);
-	}
-	45% {
-		transform: scale(1.13) rotate(-1.5deg);
-	}
-	70% {
-		transform: scale(1.08) rotate(1.5deg);
-	}
-}
-@keyframes frame-in {
-	from {
-		opacity: 0;
-		transform: scale(1.15);
-	}
-	to {
-		opacity: 1;
-		transform: scale(1);
-	}
-}
-
-.reduced .reel-spin-viewport {
-	display: none;
-}
-.reduced .reel-column.reel-in-motion > .reel-cell {
-	visibility: visible;
-}
+/* ---------- Reduced motion ---------- */
+.reduced .reel-spin-viewport { display: none; }
+.reduced .reel-column.reel-in-motion > .reel-cell { visibility: visible; }
+.reduced .cabinet-growth > i,
+.reduced .symbol .face,
+.reduced .symbol .card::after,
+.reduced .symbol .card-rays::before { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-	.reel-spin-viewport {
-		display: none;
-	}
-	.reel-column.reel-in-motion > .reel-cell {
-		visibility: visible;
-	}
+	.reel-spin-viewport { display: none; }
+	.reel-column.reel-in-motion > .reel-cell { visibility: visible; }
 }

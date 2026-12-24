@@ -1,16 +1,52 @@
 <script lang="ts">
- import { art, worldLabels } from './config';
- import type { SymbolId, World } from './types';
- let { symbol, world }: { symbol: SymbolId; world: World } = $props();
- // Wild and Scatter are the owner's drawings, each on its own inked colour tile.
- const special = $derived(symbol === 'wild' || symbol === 'scatter');
+	import { art, worldLabels } from './config';
+	import { startCanvasSheetLoop, type SheetMeta } from './sheetPlayer';
+	import rawSheets from './win-sheets.json';
+	import type { SymbolId, World } from './types';
+	/**
+	 * One reel symbol. The three characters look out of a gilded card, and their hats reach over its
+	 * top edge; Wild and Scatter keep the owner's drawings on a card of their own; the five props
+	 * stand on the reel. `winning` plays the symbol's own action (the hammer strikes, the lantern
+	 * swings...), `blur` adds the streaked copy that shows while the reel is at full speed.
+	 */
+	let { symbol, world, winning = false, blur = false, phase = 0 }: { symbol: SymbolId; world: World; winning?: boolean; blur?: boolean; phase?: number } = $props();
+	const character = $derived(symbol === 'keeper' || symbol === 'traveler' || symbol === 'guardian');
+	const special = $derived(symbol === 'wild' || symbol === 'scatter');
+	const place = $derived(world.toLowerCase());
+	const src = $derived(art(world, symbol === 'keeper' ? 'keeper-symbol' : symbol));
+	const sheets = rawSheets as Record<string, SheetMeta>;
+	const sheet = $derived(sheets[`${place}-${symbol}`]);
+	let canvas = $state<HTMLCanvasElement | null>(null);
+
+	$effect(() => {
+		const meta = sheet, key = `win-${place}-${symbol}`;
+		if (!canvas || !meta) return;
+		return startCanvasSheetLoop(canvas, meta, key, `./art/win/${place}-${symbol}.webp?v=1`, phase);
+	});
 </script>
-<div class="symbol symbol-{symbol}" class:special-art={special} aria-label={worldLabels[world][symbol]}>
- {#if ['keeper','traveler','guardian'].includes(symbol)}
-  <img src={art(world,symbol === 'keeper' ? 'keeper-symbol' : symbol)} alt="" draggable="false" />
- {:else if special}
-  <img class="special-img" src={art(world,symbol)} alt="" draggable="false"/>
- {:else}
-  <img class="prop-art" src={art(world,symbol)} alt="" draggable="false"/>
- {/if}
+
+<div
+	class="symbol symbol-{symbol}"
+	class:character
+	class:special-art={special}
+	class:prop={!character && !special}
+	class:acting={winning}
+	aria-label={worldLabels[world][symbol]}
+>
+	{#if character || special}
+		<span class="card" style:background-image={`url('./art/frame/${place}-${symbol}-tile.webp?v=1')`}></span>
+		{#if special}<span class="card-rays" aria-hidden="true"></span>{/if}
+		<span class="card-frame"></span>
+	{/if}
+	{#if character}
+		<span class="portrait-window">{@render figure()}</span>
+	{:else}
+		{@render figure()}
+	{/if}
+	{#if blur}<img class="streak" src={`./art/blur/${place}-${symbol}.webp?v=1`} alt="" draggable="false" decoding="sync" />{/if}
 </div>
+
+{#snippet figure()}
+	<img class="face" class:special-img={special} {src} alt="" draggable="false" decoding="sync" />
+	{#if winning && sheet}<canvas class="face acting-loop" bind:this={canvas} width={sheet.frameW} height={sheet.frameH} aria-hidden="true"></canvas>{/if}
+{/snippet}
