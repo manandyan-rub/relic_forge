@@ -13,7 +13,10 @@ for k,f in src.items():
     from PIL import ImageFilter
     sm=a.resize((im.width//8,im.height//8),Image.BOX).point(lambda v:255 if v>120 else 0).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5))
     x0,y0,x1,y1=[v*8 for v in sm.getbbox()]
-    im=im.crop((max(0,x0-16),max(0,y0-16),min(im.width,x1+16),min(im.height,y1+16)))
+    box=(max(0,x0-16),max(0,y0-16),min(im.width,x1+16),min(im.height,y1+16)); full=im.width
+    # The game shows the later drawing of this character, with an open hand instead of the stone: same layout, half the size.
+    if k=='blight-traveler': im=Image.open(S+'blight-gift-presenter.png').convert('RGBA')
+    im=im.crop([round(v*im.width/full) for v in box])
     h=2000; im=im.resize((round(im.width*h/im.height),h),Image.LANCZOS); im.save(f'work/{k}.png'); print(k,im.size)
     g=Image.new('RGBA',im.size,'#cdbf9c'); g.alpha_composite(im); d=ImageDraw.Draw(g)
     for x in range(0,im.width,200): d.line([(x,0),(x,h)],fill=(200,0,0,255),width=3); d.text((x+6,6),str(x),fill='red',font_size=48)

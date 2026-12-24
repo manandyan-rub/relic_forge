@@ -1,6 +1,8 @@
 #!/bin/bash
-# Redraw every generated picture of the game. Needs Node, Chrome, playwright-core, Python (Pillow, numpy, opencv).
+# Redraw every generated picture of the game. Needs Node, Chrome, playwright-core (npm install --prefix . --no-save playwright-core),
+# Python (Pillow, numpy, opencv). Set CHROME_PATH if Chrome is not in /usr/bin. Takes about four minutes.
 set -e
+export PYTHONDONTWRITEBYTECODE=1
 cd "$(dirname "$0")"
 for w in bloom blight; do
   node render.mjs ./$w.mjs out 720 0     # the five props at rest
