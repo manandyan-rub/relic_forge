@@ -171,7 +171,7 @@
 	transition: transform 0.18s;
 	animation: card-deal 0.42s cubic-bezier(0.2, 1.25, 0.4, 1) calc(var(--i, 0) * 70ms) backwards;
 }
-@keyframes card-deal { from { opacity: 0; transform: translateY(34px) rotate(calc((var(--i, 0) - 1) * 2.4deg)); } }
+@keyframes card-deal { from { opacity: 0; transform: translateY(34px) rotate(calc((var(--i, 0) - 1) * var(--deal, 2.4deg))); } }
 .bonus-card[data-tier='super'] { --tier-a: #cdb4ff; --tier-b: #6850b8; --tier-c: #241a55; }
 .bonus-card[data-tier='mythic'] { --tier-a: #ffd36b; --tier-b: #c2502a; --tier-c: #4d1019; }
 .blight .bonus-card { --tier-a: #e8b187; --tier-b: #7b4540; --tier-c: #2c141d; }
@@ -534,7 +534,7 @@ dialog.auto-confirm::backdrop { background: radial-gradient(ellipse at 50% 45%, 
 	.bonus-heading h2 { margin-block: 1px 2px; font-size: 21px; }
 	.bonus-heading p { font-size: 13.5px; line-height: 1.3; }
 	.bonus-panel .menu-body { padding-inline: 2px; }
-	.bonus-options { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+	.bonus-options { --deal: 0deg; grid-template-columns: minmax(0, 1fr); gap: 9px; }
 	.bonus-options .bonus-card { display: grid; grid-template-columns: minmax(104px, 36%) minmax(0, 1fr); column-gap: 13px; padding: 11px 15px 13px 11px; }
 	.bonus-options .bonus-card-art { grid-row: 1 / 4; height: auto; min-height: 160px; margin: -1px 0 -3px; border-radius: 14px 0 0 14px; }
 	.bonus-options .bonus-card-art::after { background: linear-gradient(90deg, transparent 72%, var(--tier-b)); opacity: 0.8; }

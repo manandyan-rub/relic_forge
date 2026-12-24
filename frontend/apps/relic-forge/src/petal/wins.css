@@ -192,7 +192,15 @@
 	transform-origin: 50% 96%;
 	animation: wild-jump 0.62s cubic-bezier(0.25, 0.9, 0.35, 1) 0.2s both;
 }
-.char-wild.double .char-rig { height: min(90cqh, calc(136cqw * 1.411)); }
+/* A double card has a large medal, so the figure is as tall as fits below it. --head is the air above
+   the head in the drawing; --hat is how much of a tall hat may slip behind the medal, never a face. */
+.char-wild.double .char-rig { height: min(90cqh, calc(136cqw * 1.411), calc((69cqh - 32px + var(--hat, 0cqh)) / (1 - var(--head, 0.2)))); }
+.char-wild[data-character='bloom-grandma'] { --head: 0.184; }
+.char-wild[data-character='bloom-gnome'] { --head: 0.273; --hat: 3cqh; }
+.char-wild[data-character='bloom-traveler'] { --head: 0.133; --hat: 5cqh; }
+.char-wild[data-character='blight-skull'] { --head: 0.211; --hat: 4cqh; }
+.char-wild[data-character='blight-brute'] { --head: 0.181; --hat: 6cqh; }
+.char-wild[data-character='blight-keeper'] { --head: 0.11; --hat: 7cqh; }
 .char-loop-img,
 .char-loop-canvas {
 	position: absolute;

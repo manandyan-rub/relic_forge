@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import WebSocket from 'ws';
 const origin=process.env.APP_ORIGIN??'http://localhost:3006';
 const output=process.env.QA_OUTPUT??join(process.cwd(),'art','qa');mkdirSync(output,{recursive:true});
-const chrome=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
+const chrome=[process.env.CHROME_PATH??'','C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 if(!chrome)throw Error('No installed browser');
 const profile=mkdtempSync(join(tmpdir(),'petal-qa-'));
-const browser=spawn(chrome,['--headless=new','--mute-audio','--remote-debugging-port=0',`--user-data-dir=${profile}`,'--no-first-run','--disable-gpu','about:blank'],{stdio:'ignore',windowsHide:true});
+const browser=spawn(chrome,['--headless=new',...(process.platform==='linux'?['--no-sandbox']:[]),'--mute-audio','--remote-debugging-port=0',`--user-data-dir=${profile}`,'--no-first-run','--disable-gpu','about:blank'],{stdio:'ignore',windowsHide:true});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 let socket;
 const results=[],errors=[],retiredBigMediaRequests=[];
@@ -38,7 +38,9 @@ try{
  const navigate=async url=>{const previous=await ev('window.__qaDocumentId');await send('Page.navigate',{url});await wait(`window.__qaDocumentId&&window.__qaDocumentId!==${JSON.stringify(previous)}`,'fresh document');await wait("document.querySelector('.petal-world') || document.querySelector('.session-error')",'render');await delay(100);};
  const idle=()=>wait("document.querySelector('.petal-world')?.dataset.busy === 'false'",'round idle',60000);
  const shot=async name=>{const {data}=await send('Page.captureScreenshot',{format:'png'});writeFileSync(join(output,name+'.png'),Buffer.from(data,'base64'));};
- const media=async reduce=>{await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduce?'reduce':'no-preference'}]});await wait(`matchMedia('(prefers-reduced-motion: reduce)').matches===${reduce}`,'system motion preference applied');await delay(80);};
+ const media=async reduce=>{await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduce?'reduce':'no-preference'}]});await wait(`matchMedia('(prefers-reduced-motion: reduce)').matches===${reduce}`,'system motion preference applied');
+  // The game hears of it with its next frame, which can take a while on a busy machine.
+  for(let i=0;i<40&&await ev(`Boolean(document.querySelector('main.petal-world'))&&document.querySelector('main.petal-world').classList.contains('reduced')!==${reduce}`);i++)await delay(35);await delay(80);};
  const viewport=(width,height)=>send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<900});
  on('Runtime.exceptionThrown',p=>errors.push(p.exceptionDetails.exception?.description??p.exceptionDetails.text));
  on('Network.requestWillBeSent',p=>{if(/\/(?:bloom-traveler|blight-keeper)-big(?:\.webm|\.mp3|-poster\.webp)(?:[?#]|$)/.test(p.request.url))retiredBigMediaRequests.push(p.request.url);});
@@ -101,7 +103,7 @@ try{
  await viewport(568,320);
  for(const [open,close,name] of [['Open game rules','Close dialog','rules'],['Open settings','Close dialog','settings'],['Open Bonus Buy','Close Bonus Buy','Bonus Buy']]){
   await click(`[aria-label="${open}"]`);await wait("Boolean(document.querySelector('.modal-scrim [role=dialog]'))",name+' dialog opens');
-  check(await ev("(()=>{const d=document.querySelector('.modal-scrim [role=dialog]'),b=d.getBoundingClientRect();return b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth})()"),'short landscape '+name+' fits and scrolls inside the viewport');
+  check(await ev("(()=>{const d=document.querySelector('.modal-scrim [role=dialog]'),b=d.getBoundingClientRect();return b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight&&[...d.querySelectorAll('.menu-body,.tab-panels,.settings-list')].every(e=>e.scrollWidth<=e.clientWidth)})()"),'short landscape '+name+' fits and scrolls inside the viewport');
   check(await ev("(()=>{const b=document.querySelector('.modal-close').getBoundingClientRect();return b.width>=44&&b.height>=44&&b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight})()"),'short landscape '+name+' has a visible 44px close control');
   check(await ev("(()=>{const p=[...document.querySelectorAll('.modal-scrim p')];return p.length>0&&p.every(e=>parseFloat(getComputedStyle(e).fontSize)>=12)})()"),'short landscape '+name+' body text stays at least 12px');
   await click(`[aria-label="${close}"]`);
@@ -116,6 +118,8 @@ try{
   check(await ev("!document.querySelector('video,audio')"),world+' base spins use still character without clip audio');
   await idle();await click('.spin-button');await idle();
   check(await ev("!document.querySelector('.character-winnings')"),world+' small win stays below reels');
+  // Watch from before the spin: with twenty lines, each one is on screen for little more than a tenth of a second.
+  await ev("window.__shownLines=[];window.__lineWatch=setInterval(()=>{if(document.querySelector('main').dataset.presentingLines!=='true')return;const n=document.querySelector('.winning-payline')?.dataset.line;if(n&&!window.__shownLines.includes(n))window.__shownLines.push(n)},20)");
   await click('.spin-button');
   await wait("document.querySelector('main').dataset.presentingLines==='true'",world+' lines before big win');
   check(await ev("!document.querySelector('dialog.big-win-count,video.cinematic')&&(document.querySelector('.spin-button').disabled||document.querySelector('.spin-button').classList.contains('stop-mode'))&&Boolean(document.querySelector('.winning-payline'))"),world+' lines show first while wagers stay locked');
@@ -125,8 +129,6 @@ try{
    await wait("document.querySelector('main').dataset.presentingLines==='false'",world+' click skips line presentation',700);
    check(await ev("!document.querySelector('.winning-payline')&&!document.querySelector('.reel-cell.winning')"),world+' skip immediately removes lines and highlights');
    check(await ev("!document.querySelector('.petal-modal')"),world+' skip click does not activate underlying controls');
-  }else{
-   await ev("window.__shownLines=[];window.__lineWatch=setInterval(()=>{const n=document.querySelector('.winning-payline')?.dataset.line;if(n&&!window.__shownLines.includes(n))window.__shownLines.push(n)},50)");
   }
   await wait("document.querySelector('dialog.big-win-count[open]')?.dataset.counting==='true'",world+' full-screen big-win count');
   if(world==='BLOOM'){const expected=fixtures.BLOOM[2].events.find(e=>e.type==='winInfo').wins.length;check(await ev(`(()=>{clearInterval(window.__lineWatch);return window.__shownLines.length===${expected}})()`),world+` all ${expected} winning lines finish before counting`);}
@@ -185,7 +187,7 @@ try{
  check(seam.before.length===5&&seam.after.length===5&&seam.before.every((s,i)=>s.label===seam.after[i].label&&Math.abs(s.y-seam.after[i].y)<.1),'reel wrap has matching symbols and subpixel-continuous positions');
  await wait("document.querySelectorAll('.reel-landing-track').length===5",'authoritative reel landing');
  const lossBoard=fixtures.BLOOM[0].events.find(e=>e.type==='reveal').board;
- check(await ev(`(async()=>{const {worldLabels}=await import('/src/petal/config.ts');const expected=${JSON.stringify(lossBoard)};return [...document.querySelectorAll('.reel-landing-track')].every((t,r)=>[...t.children].slice(-5).every((c,row)=>c.querySelector('.symbol').getAttribute('aria-label')===worldLabels.BLOOM[expected[r][row].name??expected[r][row]]))})()`),'landing strip ends with the authoritative loss-book symbols');
+ check(await ev(`(async()=>{const {worldLabels}=await import('/src/petal/config.ts');const expected=${JSON.stringify(lossBoard)};return [...document.querySelectorAll('.reel-landing-track')].every((t,r)=>[...t.querySelectorAll('[data-outcome]')].length===5&&[...t.querySelectorAll('[data-outcome]')].every((c,row)=>c.dataset.outcome===String(row)&&c.querySelector('.symbol').getAttribute('aria-label')===worldLabels.BLOOM[expected[r][row].name??expected[r][row]]))})()`),'landing strip ends with the authoritative loss-book symbols');
  await wait("(()=>{const a=[...document.querySelectorAll('.reel-landing-track')].map(t=>t.getAnimations()[0]);return a.length===5&&a[0]?.playState==='finished'&&a[4]?.playState==='running'})()",'staggered final reel landing');
  check(await ev("(document.querySelector('.spin-button').disabled||document.querySelector('.spin-button').classList.contains('stop-mode'))&&!document.querySelector('.winning-payline')"),'wagers stay locked and paylines stay hidden until the last reel lands');
  await idle();

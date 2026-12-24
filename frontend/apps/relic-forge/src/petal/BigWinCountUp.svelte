@@ -580,8 +580,11 @@
 		min-width: 0;
 		animation: win-modal-in 0.4s cubic-bezier(0.2, 1.3, 0.3, 1) both;
 	}
-	.big-win-count[data-tier='mega'] .count-content { animation: tier-shake 0.5s ease-out both; }
-	.big-win-count[data-tier='epic'] .count-content { animation: tier-shake-hard 0.62s ease-out both; }
+	/* A new tier shakes the room and the frame. The amount itself stays put, so it can be read. */
+	.big-win-count[data-tier='mega'] .count-backdrop,
+	.big-win-count[data-tier='mega'] .count-plate::before { animation: tier-shake 0.5s ease-out both; }
+	.big-win-count[data-tier='epic'] .count-backdrop,
+	.big-win-count[data-tier='epic'] .count-plate::before { animation: tier-shake-hard 0.62s ease-out both; }
 	.count-kicker {
 		margin: 0 0 4px;
 		color: var(--count-gold-hi);
@@ -727,6 +730,8 @@
 	.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 	.reduced .count-aura,
+	.reduced .count-backdrop,
+	.reduced .count-plate::before,
 	.reduced .count-content,
 	.reduced h2,
 	.reduced .count-hero,

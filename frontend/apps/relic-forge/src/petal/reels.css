@@ -254,20 +254,20 @@
 .reel-cell > .symbol-scatter > .face { animation: scatter-sway 4.6s ease-in-out infinite; }
 .reel-cell > .symbol-wild > .face { animation: symbol-breathe 3.2s ease-in-out infinite; }
 /* A soft gleam crosses each gilded card now and then. */
+.reel-cell > .symbol .card { overflow: hidden; }
 .reel-cell > .symbol .card::after {
 	content: '';
 	position: absolute;
-	inset: 0;
-	border-radius: inherit;
-	background: linear-gradient(105deg, transparent 40%, #ffffff66 50%, transparent 60%) no-repeat;
-	background-size: 300% 100%;
-	background-position: 130% 0;
+	inset: 0 auto 0 0;
+	width: 52%;
+	background: linear-gradient(105deg, transparent 22%, #ffffff66 50%, transparent 78%);
+	transform: translateX(-110%);
 	animation: card-gleam 9s linear infinite;
 	animation-delay: calc(var(--reel, 0) * 0.55s + var(--row, 0) * 0.4s);
 }
 @keyframes card-gleam {
-	0%, 86% { background-position: 130% 0; }
-	96%, 100% { background-position: -30% 0; }
+	0%, 86% { transform: translateX(-110%); }
+	96%, 100% { transform: translateX(300%); }
 }
 @keyframes symbol-breathe {
 	0%, 100% { transform: scale(1); }

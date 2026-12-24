@@ -11,9 +11,9 @@ const origin = process.env.APP_ORIGIN ?? 'http://localhost:3006';
 const query = process.env.QA_QUERY ?? '?demo=true';
 const [outDir, ...jobs] = process.argv.slice(2);
 mkdirSync(outDir, { recursive: true });
-const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
+const chrome = [process.env.CHROME_PATH??'','C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 const profile = mkdtempSync(join(tmpdir(), 'petal-shot-'));
-const browser = spawn(chrome, ['--headless=new', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore', windowsHide: true });
+const browser = spawn(chrome, ['--headless=new',...(process.platform==='linux'?['--no-sandbox']:[]), '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore', windowsHide: true });
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 let socket;
 try {

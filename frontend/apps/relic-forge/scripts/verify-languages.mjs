@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import WebSocket from 'ws';
 const origin=process.env.APP_ORIGIN??'http://localhost:3006';
 const output=process.env.QA_OUTPUT??join(process.cwd(),'art','qa');mkdirSync(output,{recursive:true});
-const chrome=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
+const chrome=[process.env.CHROME_PATH??'','C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 if(!chrome)throw Error('No installed browser');
 const profile=mkdtempSync(join(tmpdir(),'petal-qa-'));
-const browser=spawn(chrome,['--headless=new','--mute-audio','--remote-debugging-port=0',`--user-data-dir=${profile}`,'--no-first-run','--disable-gpu','about:blank'],{stdio:'ignore',windowsHide:true});
+const browser=spawn(chrome,['--headless=new',...(process.platform==='linux'?['--no-sandbox']:[]),'--mute-audio','--remote-debugging-port=0',`--user-data-dir=${profile}`,'--no-first-run','--disable-gpu','about:blank'],{stdio:'ignore',windowsHide:true});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 let socket;
 const results=[],errors=[],retiredBigMediaRequests=[];
@@ -37,7 +37,9 @@ try{
  const navigate=async url=>{const previous=await ev('window.__qaDocumentId');await send('Page.navigate',{url});await wait(`window.__qaDocumentId&&window.__qaDocumentId!==${JSON.stringify(previous)}`,'fresh document');await wait("document.querySelector('.petal-world') || document.querySelector('.session-error')",'render');await delay(100);};
  const idle=()=>wait("document.querySelector('.petal-world')?.dataset.busy === 'false'",'round idle',60000);
  const shot=async name=>{const {data}=await send('Page.captureScreenshot',{format:'png'});writeFileSync(join(output,name+'.png'),Buffer.from(data,'base64'));};
- const media=async reduce=>{await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduce?'reduce':'no-preference'}]});await wait(`matchMedia('(prefers-reduced-motion: reduce)').matches===${reduce}`,'system motion preference applied');await delay(80);};
+ const media=async reduce=>{await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduce?'reduce':'no-preference'}]});await wait(`matchMedia('(prefers-reduced-motion: reduce)').matches===${reduce}`,'system motion preference applied');
+  // The game hears of it with its next frame, which can take a while on a busy machine.
+  for(let i=0;i<40&&await ev(`Boolean(document.querySelector('main.petal-world'))&&document.querySelector('main.petal-world').classList.contains('reduced')!==${reduce}`);i++)await delay(35);await delay(80);};
  const viewport=(width,height)=>send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<900});
  on('Runtime.exceptionThrown',p=>errors.push(p.exceptionDetails.exception?.description??p.exceptionDetails.text));
  on('Network.requestWillBeSent',p=>{if(/\/(?:bloom-traveler|blight-keeper)-big(?:\.webm|\.mp3|-poster\.webp)(?:[?#]|$)/.test(p.request.url))retiredBigMediaRequests.push(p.request.url);});
@@ -74,7 +76,7 @@ try{
   check(await ev(`document.documentElement.lang===${JSON.stringify(code)}&&document.documentElement.dir===${JSON.stringify(code==='ar'?'rtl':'ltr')}`),code+' document language/direction');
   check(await ev("document.querySelector('main').dataset.world==='BLOOM'"),code+' Bloom remains default');
   const expected=code==='en'?'SPIN':pack.spin;
-  check(await ev(`document.querySelector('.spin-button span').textContent===${JSON.stringify(expected)}`),code+' translated spin control');
+  check(await ev(`document.querySelector('.spin-button .spin-label').textContent===${JSON.stringify(expected)}`),code+' translated spin control');
   check(await ev("getComputedStyle(document.querySelector('.reel-window')).direction==='ltr'"),code+' authoritative reel order stays LTR');
   fonts[code]=await ev("[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family)");
   for(const [width,height] of [[1536,960],[390,844],[320,568],[844,390]]){
@@ -91,7 +93,7 @@ try{
   check(await ev(`document.querySelector('.purchase-total dt').textContent===${JSON.stringify(pack.fullCost)}`),code+' localized full-price confirmation');await click('.modal-close');
   for(let i=0;i<5;i++){
    await click('.spin-button');
-   if(i===2){await wait("Boolean(document.querySelector('dialog.big-win-count[open]'))",code+' localized win counter');check(await ev(`document.querySelector('dialog.big-win-count h2').textContent===${JSON.stringify(code==='en'?'BIG WIN':pack.bigWin)}`),code+' localized big win');await click('.count-continue');}
+   if(i===2){await wait("Boolean(document.querySelector('dialog.big-win-count[open]'))",code+' localized win counter');check(await ev(`document.querySelector('dialog.big-win-count h2').textContent===${JSON.stringify(code==='en'?'MEGA WIN':pack.megaWin)}`),code+' localized big win (96x is a Mega Win)');await click('.count-continue');}
    if(i===4){await wait("Boolean(document.querySelector('dialog.award[open]'))",code+' localized free-spin award');check(await ev(`document.querySelector('dialog.award h2').textContent===${JSON.stringify(code==='en'?'FREE SPINS':pack.freeSpins)}`),code+' localized free-spin award');await click('dialog.award button');}
    await idle();
   }

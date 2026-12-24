@@ -1,76 +1,34 @@
 {
- "bloom-grandma": {
-  "width": 446,
-  "height": 640,
-  "parts": []
- },
- "bloom-gnome": {
-  "width": 550,
-  "height": 640,
-  "parts": []
- },
- "bloom-traveler": {
-  "width": 381,
-  "height": 640,
-  "parts": [
-   {
-    "name": "lantern",
-    "anim": "swing",
-    "left": 0.0,
-    "top": 7.34375,
-    "width": 14.435695538057743,
-    "height": 18.75,
-    "originX": 73.69696969696969,
-    "originY": 7.055555555555556
-   }
-  ]
- },
- "blight-skull": {
-  "width": 431,
-  "height": 640,
-  "parts": [
-   {
-    "name": "stone",
-    "anim": "bob",
-    "left": 9.51276102088167,
-    "top": 36.71875,
-    "width": 25.290023201856147,
-    "height": 14.0625,
-    "originX": 87.64525993883791,
-    "originY": 49.407407407407376
-   }
-  ]
- },
- "blight-brute": {
-  "width": 493,
-  "height": 640,
-  "parts": [
-   {
-    "name": "fist",
-    "anim": "pump",
-    "left": 0.0,
-    "top": 37.1875,
-    "width": 16.024340770791078,
-    "height": 13.125,
-    "originX": 89.11392405063292,
-    "originY": 49.36507936507933
-   }
-  ]
- },
- "blight-keeper": {
-  "width": 364,
-  "height": 640,
-  "parts": [
-   {
-    "name": "flail",
-    "anim": "pendulum",
-    "left": 12.087912087912088,
-    "top": 28.281250000000004,
-    "width": 18.681318681318682,
-    "height": 23.90625,
-    "originX": 52.94117647058824,
-    "originY": 1.6122004357298487
-   }
-  ]
- }
+  "bloom-traveler": {
+    "width": 381,
+    "height": 640,
+    "parts": [
+      {
+        "name": "lantern",
+        "anim": "swing",
+        "left": 0.0,
+        "top": 7.34375,
+        "width": 14.435695538057743,
+        "height": 18.75,
+        "originX": 73.69696969696969,
+        "originY": 7.055555555555556
+      }
+    ]
+  },
+  "blight-keeper": {
+    "width": 364,
+    "height": 640,
+    "parts": [
+      {
+        "name": "flail",
+        "anim": "pendulum",
+        "left": 12.087912087912088,
+        "top": 28.281250000000004,
+        "width": 18.681318681318682,
+        "height": 23.90625,
+        "originX": 52.94117647058824,
+        "originY": 1.6122004357298487
+      }
+    ]
+  }
 }

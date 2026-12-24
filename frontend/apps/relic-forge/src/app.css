@@ -476,7 +476,7 @@ input:focus-visible {
 }
 .short-portrait .slot-stage {
 	--win-ratio: 1;
-	--win-h: min(calc(var(--stage-w-px, 540px) - 54px), calc(var(--mid-h) - 150px));
+	--win-h: min(calc(var(--stage-w-px, 540px) - 54px), calc(var(--mid-h) - 142px));
 }
 .short-portrait .game-scene {
 	grid-template-columns: minmax(0, 1fr);
@@ -583,7 +583,7 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	gap: 6px;
 }
 .short-portrait .game-scene {
-	--p-win-h: min(calc(var(--stage-w-px, 540px) - 54px), calc(var(--mid-h) - 150px));
+	--p-win-h: min(calc(var(--stage-w-px, 540px) - 54px), calc(var(--mid-h) - 142px));
 	--cab-w: calc(var(--p-win-h) + 22px);
 	grid-template-columns: var(--cab-w);
 }
@@ -850,7 +850,7 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 /* Short portrait (small phones, tablets): the bet bar already shows the win, so the rail keeps only
    the line detail and the receipt row; a low-balance warning floats over that row. */
 .short-portrait .game-scene {
-	--p-win-h: min(calc(var(--stage-w-px, 540px) - 54px), calc(var(--mid-h) - 164px));
+	--p-win-h: min(calc(var(--stage-w-px, 540px) - 54px), calc(var(--mid-h) - 157px));
 }
 /* Phone landscape: logo and world switch stay clear of the reel frame's top corners. */
 .short-landscape .title-lockup {
