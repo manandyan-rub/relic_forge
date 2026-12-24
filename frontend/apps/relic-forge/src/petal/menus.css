@@ -486,6 +486,47 @@ dialog.auto-confirm::backdrop { background: radial-gradient(ellipse at 50% 45%, 
 .auto-confirm .actions button { flex: 1 1 auto; font-size: 18px; }
 .auto-confirm .actions button:last-child { flex-grow: 1.6; }
 
+/* ---------- Messages ---------- */
+.round-error {
+	position: absolute;
+	top: 46%;
+	left: 50%;
+	z-index: 30;
+	width: min(560px, 86%);
+	padding: 28px 34px 30px;
+	color: #fff4dc;
+	font-size: 19px;
+	font-weight: 700;
+	line-height: 1.4;
+	text-align: center;
+	transform: translate(-50%, -50%);
+	isolation: isolate;
+}
+.round-error::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border: 40px solid transparent;
+	border-image: var(--cabinet) 120 fill / 40px / 0 stretch;
+	filter: drop-shadow(0 14px 22px #000b);
+}
+/* Before the game exists: no session, or one that could not be opened. */
+.session-error {
+	position: fixed;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 12px;
+	padding: 24px;
+	color: #fff4dc;
+	background: radial-gradient(ellipse at 50% 42%, #4d8a4f, #1f4a35 52%, #0d251c);
+	text-align: center;
+}
+.session-error h1 { margin: 0; color: #ffe9ad; font-family: var(--display-font); font-size: clamp(30px, 6vw, 46px); font-style: italic; font-weight: 900; line-height: 1.1; }
+.session-error p { max-width: 520px; margin: 0; font-size: 18px; line-height: 1.5; }
+
 /* ---------- Smaller screens ---------- */
 @media (max-height: 760px) and (min-width: 701px) {
 	.bonus-panel { --panel-edge: 16px; }

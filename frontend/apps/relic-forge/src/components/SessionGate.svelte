@@ -29,20 +29,3 @@
 		</p>
 	</main>
 {/if}
-
-<style>
-	.session-error {
-		display: grid;
-		min-height: 100vh;
-		place-content: center;
-		padding: 24px;
-		background: #050908;
-		color: #f4e8c7;
-		font-family: var(--font-ui);
-		text-align: center;
-	}
-	.session-error h1 { color: #f4c95d; }
-	.session-error p { max-width: 520px; color: #c9b982; line-height: 1.5; }
-</style>
-
-

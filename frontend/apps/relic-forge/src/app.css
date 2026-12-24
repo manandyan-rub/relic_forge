@@ -319,22 +319,6 @@ input:focus-visible {
 	pointer-events: none;
 	text-shadow: 0 1px 3px #000;
 }
-.round-error {
-	position: absolute;
-	top: 76px;
-	left: 50%;
-	z-index: 30;
-	width: min(620px, 90%);
-	padding: 14px 18px;
-	border: 2px solid var(--ink);
-	border-radius: 12px;
-	color: #ffe6c8;
-	background: #4a1f18f2;
-	box-shadow: inset 0 0 0 1.5px #c09270;
-	font-size: 15px;
-	line-height: 1.5;
-	transform: translateX(-50%);
-}
 
 /* ---------- Portrait stage (phones) ---------- */
 .portrait .stage {
@@ -400,9 +384,6 @@ input:focus-visible {
 }
 .portrait .line-detail {
 	font-size: 13px;
-}
-.portrait .round-error {
-	top: 110px;
 }
 .portrait .game-footnote {
 	left: 14px;

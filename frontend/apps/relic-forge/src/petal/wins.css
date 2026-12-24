@@ -302,3 +302,14 @@
 @keyframes medal-beat { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.17); } }
 .reduced :is(.char-wild, .char-rig, .char-wild-head, .char-wild-head::after, .char-wild-mult, .wild-rays::before) { animation: none !important; }
 .reduced .char-wild-head::after { display: none; }
+/* The small popout has no lower rail, so the line's sum gets a ribbon of its own over the last row. */
+.mini .board-wrap > .line-detail {
+	right: 16%;
+	bottom: 15px;
+	left: 16%;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ink) 82%, transparent);
+	font-size: 16px;
+	line-height: 25px;
+}
+.mini .board-wrap > .line-detail:empty { display: none; }
