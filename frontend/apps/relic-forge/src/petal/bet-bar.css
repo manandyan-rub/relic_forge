@@ -1,1252 +1,578 @@
 /* =====================================================================
- * Bet UI Bar v3 — Sculpted Botanical Brass & Smoked Obsidian Console
- *
- * Scoped strictly to the bottom Bet UI bar (.bet-controls.bar-v3) and
- * its replay counterpart (.replay-controls), adapting seamlessly between
- * Bloom (forest-emerald & brushed gold) and Blight (smoked-garnet &
- * burnished rose-copper) across every Stake viewport and language.
+ * Bet bar, replay bar and Bonus Buy sign: the same enamel and gilded trim
+ * as the reel cabinet. Sizes are set once per layout as variables.
  * ===================================================================== */
-
-/* ---------- Design tokens for the Bet UI deck ---------- */
-.petal-world .bet-controls.bar-v3,
-.petal-world .replay-controls {
-	--deck-bg-top: rgba(29, 41, 25, 0.96);
-	--deck-bg-mid: rgba(17, 25, 15, 0.98);
-	--deck-bg-bot: rgba(11, 16, 10, 0.99);
-	--deck-rim: rgba(232, 194, 114, 0.56);
-	--deck-rim-bright: rgba(255, 232, 174, 0.42);
-	--deck-pod-top: rgba(6, 10, 6, 0.68);
-	--deck-pod-bot: rgba(15, 22, 13, 0.52);
-	--deck-pod-rim: rgba(232, 194, 114, 0.22);
-	--deck-label: #d8b874;
-	--deck-value: #fcf1d8;
-	--deck-win-dim: #cfc1a0;
-	--deck-win-lit: #ffe796;
-	--deck-gold-hi: #fff2c2;
-	--deck-gold-mid: #ebc26b;
-	--deck-gold-lo: #bd852c;
-	--deck-gold-deep: #875813;
-	--deck-ink: #1e130b;
-	--deck-socket: #0b1109;
-	--deck-glow: rgba(242, 198, 102, 0.32);
-	--deck-stop-hi: #ff9c84;
-	--deck-stop-mid: #d64234;
-	--deck-stop-lo: #8d1d17;
-	--deck-bonus-hi: #e0614c;
-	--deck-bonus-mid: #b63b2a;
-	--deck-bonus-lo: #822017;
-	--deck-bonus-rim: rgba(255, 217, 140, 0.72);
-	--deck-bonus-glow: rgba(224, 97, 76, 0.36);
-	--deck-bonus-sub: #ffe2c2;
+.petal-world :is(.bet-controls, .replay-controls, .bonus-buy-button) {
+	--label: #f3d692;
+	--value: #fffaf0;
+	--well: #06140cb8;
+	--well-rim: #f0c25a52;
+	--cta: linear-gradient(180deg, #ff9a7c, #d8453c 46%, #8e1f2b);
 }
-
-.petal-world.blight .bet-controls.bar-v3,
-.petal-world.blight .replay-controls {
-	--deck-bg-top: rgba(45, 24, 26, 0.96);
-	--deck-bg-mid: rgba(26, 14, 16, 0.98);
-	--deck-bg-bot: rgba(16, 8, 10, 0.99);
-	--deck-rim: rgba(222, 166, 122, 0.52);
-	--deck-rim-bright: rgba(250, 206, 168, 0.36);
-	--deck-pod-top: rgba(11, 5, 7, 0.72);
-	--deck-pod-bot: rgba(24, 12, 15, 0.54);
-	--deck-pod-rim: rgba(222, 166, 122, 0.22);
-	--deck-label: #d49f77;
-	--deck-value: #f9e8d4;
-	--deck-win-dim: #c5ad98;
-	--deck-win-lit: #ffd59e;
-	--deck-gold-hi: #ffe5c4;
-	--deck-gold-mid: #e1a673;
-	--deck-gold-lo: #b37241;
-	--deck-gold-deep: #7b4520;
-	--deck-ink: #1f100d;
-	--deck-socket: #13080a;
-	--deck-glow: rgba(225, 154, 104, 0.32);
-	--deck-stop-hi: #ee7db5;
-	--deck-stop-mid: #ad316f;
-	--deck-stop-lo: #6c1542;
-	--deck-bonus-hi: #c4528d;
-	--deck-bonus-mid: #8e2e61;
-	--deck-bonus-lo: #5a163b;
-	--deck-bonus-rim: rgba(244, 192, 158, 0.7);
-	--deck-bonus-glow: rgba(196, 82, 141, 0.38);
-	--deck-bonus-sub: #f6d4e6;
+.petal-world.blight :is(.bet-controls, .replay-controls, .bonus-buy-button) {
+	--label: #ffc79a;
+	--well: #16071ab8;
+	--well-rim: #dd956057;
+	--cta: linear-gradient(180deg, #ff9fe0, #b83c93 46%, #571a4c);
 }
-
-/* Crisp icons inside the Bet UI (disable muddy SVG wobble filter here). */
-.petal-world .bet-controls.bar-v3 .ui-icon,
-.petal-world .replay-controls .ui-icon {
-	filter: none;
-}
-
-/* ---------- Sculpted Console Chassis ---------- */
-.petal-world .bet-controls.bar-v3 {
+.petal-world .bet-controls {
+	--bar-h: 92px;
+	--well-h: 60px;
+	--label-size: 12.5px;
+	--value-size: 25px;
+	--knob: 50px;
+	--step: 46px;
+	--spin: 126px;
+	--rise: 25px;
+	--spin-icon: 46px;
 	position: relative;
 	z-index: 25;
 	justify-self: center;
 	align-self: end;
-	width: 100%;
-	max-width: 1080px;
-	height: 82px;
-	margin-bottom: 2px;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 	align-items: center;
-	gap: 14px;
-	padding: 0 18px;
-	border: 1.5px solid var(--deck-rim);
-	border-radius: 22px;
-	background:
-		radial-gradient(ellipse 36% 140% at 50% 0%, var(--deck-glow), transparent 70%),
-		linear-gradient(180deg, var(--deck-bg-top) 0%, var(--deck-bg-mid) 52%, var(--deck-bg-bot) 100%);
-	box-shadow:
-		inset 0 1px 0 var(--deck-rim-bright),
-		inset 0 -1px 0 rgba(0, 0, 0, 0.65),
-		0 0 0 2px var(--deck-ink),
-		0 14px 32px rgba(0, 0, 0, 0.62) !important;
+	gap: 18px;
+	width: 100%;
+	max-width: 1120px;
+	height: var(--bar-h);
+	margin-bottom: 2px;
+	padding: 0 22px;
+	font-variant-numeric: tabular-nums lining-nums;
 	isolation: isolate;
 }
-
-/* Subtle metallic crest highlight along the top console bevel. */
-.petal-world .bet-controls.bar-v3::before {
+.petal-world :is(.bet-controls, .replay-controls)::before {
 	content: '';
 	position: absolute;
-	inset: 3px;
-	border-radius: 18px;
-	border: 1px solid rgba(255, 236, 186, 0.08);
-	pointer-events: none;
+	inset: 0;
 	z-index: -1;
-}
-
-/* Ambient golden under-rim accent behind the center spin hub. */
-.petal-world .bet-controls.bar-v3::after {
-	content: '';
-	position: absolute;
-	left: 50%;
-	top: -1px;
-	width: 240px;
-	height: 2px;
-	transform: translateX(-50%);
-	background: linear-gradient(90deg, transparent 0%, var(--deck-gold-hi) 50%, transparent 100%);
-	opacity: 0.55;
+	border: 34px solid transparent;
+	border-image: var(--cabinet) 120 fill / 34px / 0 stretch;
+	filter: drop-shadow(0 8px 12px #0a0503a6);
 	pointer-events: none;
 }
+.bet-controls .ui-icon,
+.replay-controls .ui-icon,
+.bonus-buy-button .ui-icon { filter: none !important; }
 
-.petal-world .bet-controls.bar-v3.auto-running {
-	border-color: var(--deck-gold-mid);
-	box-shadow:
-		inset 0 1px 0 var(--deck-rim-bright),
-		inset 0 -1px 0 rgba(0, 0, 0, 0.65),
-		0 0 0 2px var(--deck-ink),
-		0 0 22px rgba(235, 194, 107, 0.16),
-		0 14px 32px rgba(0, 0, 0, 0.62) !important;
-}
-
-/* ---------- Side & Center Zones ---------- */
-.petal-world .bar-v3 .bar-side {
+/* ---------- Readouts ---------- */
+.bar-side {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: 12px;
 	min-width: 0;
 }
-
-.petal-world .bar-v3 .bar-left {
-	justify-content: flex-start;
-}
-
-.petal-world .bar-v3 .bar-right {
-	justify-content: flex-end;
-	gap: 10px;
-	min-width: 0;
-}
-
-.petal-world .bar-v3 .bar-center {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 14px;
-}
-
-/* ---------- Recessed Glass Metric Pods (BALANCE & WIN) ---------- */
-.petal-world .bar-v3 .bar-rule {
-	display: none;
-}
-
-.petal-world .bar-v3 .bar-left .readout {
-	flex: 1 1 0;
-	min-width: 0;
-	max-width: 174px;
-	height: 56px;
+.bar-right { justify-content: flex-end; }
+.bet-controls .readout {
 	display: grid;
 	align-content: center;
 	gap: 2px;
-	padding: 0 14px;
-	border: 1px solid var(--deck-pod-rim);
-	border-radius: 13px;
-	background: linear-gradient(180deg, var(--deck-pod-top) 0%, var(--deck-pod-bot) 100%);
-	box-shadow:
-		inset 0 2px 6px rgba(0, 0, 0, 0.52),
-		0 1px 0 rgba(255, 236, 186, 0.08) !important;
+	min-width: 0;
 	text-align: start;
-	transition:
-		border-color 0.2s ease,
-		background 0.2s ease;
 }
-
-.petal-world .bar-v3 .readout small {
+.bar-left .readout {
+	flex: 1 1 0;
+	max-width: 214px;
+	height: var(--well-h);
+	padding: 0 16px;
+	border: 1.5px solid var(--well-rim);
+	border-radius: 13px;
+	background: var(--well);
+	transition: border-color 0.2s, background 0.2s;
+}
+.bet-controls .readout small {
 	display: flex;
 	align-items: center;
-	gap: 4px;
-	color: var(--deck-label);
-	font-size: 10px;
-	font-weight: 800;
-	line-height: 1.15;
-	letter-spacing: 1.6px;
-	text-transform: uppercase;
-	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65) !important;
-}
-
-.petal-world .bar-v3 .readout strong {
-	color: var(--deck-value);
-	font-size: 20px;
-	font-weight: 800;
-	line-height: 1.15;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	font-variant-numeric: tabular-nums;
-	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72) !important;
-}
-
-.petal-world .bar-v3 .win-meter strong {
-	color: var(--deck-win-dim);
-}
-
-.petal-world .bar-v3 .win-meter.lit {
-	border-color: var(--deck-gold-mid);
-	background:
-		radial-gradient(ellipse 90% 110% at 50% 100%, rgba(244, 200, 96, 0.22), transparent 72%),
-		linear-gradient(180deg, var(--deck-pod-top) 0%, var(--deck-pod-bot) 100%);
-	box-shadow:
-		inset 0 2px 8px rgba(0, 0, 0, 0.45),
-		0 0 16px rgba(244, 200, 96, 0.2) !important;
-}
-
-.petal-world .bar-v3 .win-meter.lit strong {
-	color: var(--deck-win-lit);
-	text-shadow:
-		0 0 12px rgba(255, 224, 128, 0.45),
-		0 1px 3px rgba(0, 0, 0, 0.8) !important;
-	animation: deck-win-pop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-
-@keyframes deck-win-pop {
-	0% {
-		transform: scale(1);
-	}
-	40% {
-		transform: scale(1.07);
-	}
-	100% {
-		transform: scale(1);
-	}
-}
-
-/* ---------- Orbital Side Controls (AUTO PLAY & TURBO) ---------- */
-.petal-world .bar-v3 .bar-center .token {
-	width: 72px;
-	height: auto;
-	min-width: 0;
-	display: grid;
-	justify-items: center;
-	align-content: center;
-	gap: 4px;
-	padding: 0;
-	border: 0;
-	border-radius: 0;
-	background: none;
-	color: var(--deck-label);
-	transition: transform 0.14s ease, opacity 0.16s ease;
-}
-
-.petal-world .bar-v3 .token > .token-face {
-	position: relative;
-	display: grid;
-	place-items: center;
-	width: 46px;
-	height: 46px;
-	border: 1.5px solid rgba(235, 194, 107, 0.42);
-	border-radius: 50%;
-	color: var(--deck-gold-hi);
-	background: radial-gradient(circle at 50% 24%, rgba(56, 74, 46, 0.72) 0%, var(--deck-socket) 78%);
-	box-shadow:
-		inset 0 1px 0 rgba(255, 240, 196, 0.22),
-		inset 0 -3px 6px rgba(0, 0, 0, 0.65),
-		0 0 0 2px var(--deck-ink),
-		0 4px 10px rgba(0, 0, 0, 0.48) !important;
-	font-size: 18px;
-	font-weight: 800;
-	transition:
-		transform 0.14s ease,
-		border-color 0.16s ease,
-		background 0.16s ease,
-		box-shadow 0.16s ease,
-		color 0.16s ease;
-}
-
-.petal-world.blight .bar-v3 .token > .token-face {
-	border-color: rgba(225, 166, 115, 0.42);
-	background: radial-gradient(circle at 50% 24%, rgba(78, 42, 46, 0.75) 0%, var(--deck-socket) 78%);
-}
-
-.petal-world .bar-v3 .token > .token-face b {
-	font-variant-numeric: tabular-nums;
-	line-height: 1;
-}
-
-.petal-world .bar-v3 .token:hover:not(:disabled) > .token-face {
-	border-color: var(--deck-gold-hi);
-	transform: translateY(-1px);
-	box-shadow:
-		inset 0 1px 0 rgba(255, 244, 208, 0.36),
-		inset 0 -3px 6px rgba(0, 0, 0, 0.55),
-		0 0 0 2px var(--deck-ink),
-		0 0 14px var(--deck-glow),
-		0 6px 12px rgba(0, 0, 0, 0.52) !important;
-}
-
-.petal-world .bar-v3 .token:active:not(:disabled) > .token-face {
-	transform: translateY(1px) scale(0.96);
-}
-
-.petal-world .bar-v3 .token.active > .token-face {
-	border-color: var(--deck-gold-hi);
-	color: var(--deck-ink);
-	background: radial-gradient(circle at 38% 24%, var(--deck-gold-hi) 0%, var(--deck-gold-mid) 54%, var(--deck-gold-lo) 100%);
-	box-shadow:
-		inset 0 2px 1px rgba(255, 255, 255, 0.55),
-		inset 0 -3px 4px rgba(84, 44, 6, 0.42),
-		0 0 0 2px var(--deck-ink),
-		0 0 18px var(--deck-glow) !important;
-}
-
-.petal-world .bar-v3 .token small {
-	color: var(--deck-label);
-	font-size: 9.5px;
+	gap: 5px;
+	color: var(--label);
+	font-size: var(--label-size);
 	font-weight: 800;
 	line-height: 1.1;
-	letter-spacing: 1px;
+	letter-spacing: 1.4px;
 	text-transform: uppercase;
 	white-space: nowrap;
-	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8) !important;
 }
-
-.petal-world .bar-v3 .token.active small {
-	color: var(--deck-gold-hi);
-}
-
-.petal-world .bar-v3 .token:disabled {
-	opacity: 0.42;
-}
-
-/* ---------- Hero Centerpiece: Sculpted Gold Spin Medallion ---------- */
-.petal-world .bar-v3 .spin-button {
-	position: relative;
-	display: grid;
-	place-items: center;
-	align-content: center;
-	gap: 1px;
-	width: 88px;
-	height: 88px;
-	margin: -11px 0 -1px;
-	padding: 0;
-	border: 2.5px solid var(--deck-gold-hi);
-	border-radius: 50%;
-	color: var(--deck-ink);
-	background:
-		radial-gradient(circle at 36% 24%, var(--deck-gold-hi) 0%, var(--deck-gold-mid) 38%, var(--deck-gold-lo) 76%, var(--deck-gold-deep) 100%);
-	box-shadow:
-		inset 0 3px 2px rgba(255, 255, 255, 0.65),
-		inset 0 -6px 8px rgba(72, 38, 4, 0.48),
-		0 0 0 2.5px var(--deck-ink),
-		0 0 0 4px rgba(235, 194, 107, 0.45),
-		0 0 0 5.5px rgba(10, 14, 9, 0.9),
-		0 10px 22px rgba(0, 0, 0, 0.68),
-		0 0 20px var(--deck-glow) !important;
-	transition:
-		transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1),
-		filter 0.16s ease,
-		box-shadow 0.18s ease,
-		background 0.2s ease;
-	isolation: isolate;
-}
-
-/* Engraved inner gold ring */
-.petal-world .bar-v3 .spin-button::before {
-	content: '';
-	position: absolute;
-	inset: 4px;
-	border-radius: 50%;
-	border: 1px solid rgba(54, 28, 6, 0.28);
-	pointer-events: none;
-}
-
-/* Subtle top glass specular arc */
-.petal-world .bar-v3 .spin-button::after {
-	content: '';
-	position: absolute;
-	top: 5px;
-	left: 16%;
-	right: 16%;
-	height: 36%;
-	border-radius: 50% 50% 45% 45% / 85% 85% 35% 35%;
-	background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 100%);
-	pointer-events: none;
-	z-index: -1;
-}
-
-.petal-world .bar-v3 .spin-button:hover:not(:disabled) {
-	transform: translateY(-2px) scale(1.035);
-	filter: brightness(1.06);
-	box-shadow:
-		inset 0 3px 3px rgba(255, 255, 255, 0.72),
-		inset 0 -6px 8px rgba(72, 38, 4, 0.44),
-		0 0 0 3px var(--deck-ink),
-		0 0 0 5.5px rgba(255, 224, 148, 0.68),
-		0 0 0 7.5px rgba(10, 14, 9, 0.9),
-		0 12px 28px rgba(0, 0, 0, 0.72),
-		0 0 32px rgba(248, 206, 112, 0.48) !important;
-}
-
-.petal-world .bar-v3 .spin-button:active:not(:disabled) {
-	transform: translateY(2px) scale(0.95);
-	box-shadow:
-		inset 0 2px 4px rgba(72, 38, 4, 0.45),
-		0 0 0 3px var(--deck-ink),
-		0 0 0 5px rgba(235, 194, 107, 0.42),
-		0 4px 10px rgba(0, 0, 0, 0.65) !important;
-}
-
-.petal-world .bar-v3 .spin-button:disabled {
-	opacity: 0.56;
-	filter: saturate(0.55);
-}
-
-.petal-world .bar-v3 .spin-button > .ui-icon {
-	width: 36px;
-	height: 36px;
-	margin-top: 3px;
-}
-
-.petal-world .bar-v3 .spin-button .spin-label {
-	font-size: 11px;
-	font-weight: 900;
-	line-height: 1;
-	letter-spacing: 1.6px;
-	text-transform: uppercase;
-	text-shadow: 0 1px 0 rgba(255, 248, 220, 0.45) !important;
-}
-
-.petal-world .bar-v3 .spin-button.spinning > .ui-icon[data-icon='spin'] {
-	animation: spin-turn 0.58s linear infinite;
-}
-
-/* Stop mode (slam-stop active) */
-.petal-world .bar-v3 .spin-button.stop-mode {
-	border-color: #ffd9c9;
-	color: #fff5ea;
-	background:
-		radial-gradient(circle at 36% 24%, var(--deck-stop-hi) 0%, var(--deck-stop-mid) 46%, var(--deck-stop-lo) 100%);
-	box-shadow:
-		inset 0 3px 2px rgba(255, 255, 255, 0.42),
-		inset 0 -6px 8px rgba(52, 6, 12, 0.58),
-		0 0 0 3px var(--deck-ink),
-		0 0 0 5px rgba(255, 148, 128, 0.56),
-		0 0 0 7px rgba(10, 14, 9, 0.88),
-		0 10px 24px rgba(0, 0, 0, 0.68),
-		0 0 26px rgba(226, 72, 64, 0.44) !important;
-}
-
-.petal-world .bar-v3 .spin-button.stop-mode > .ui-icon {
-	width: 28px;
-	height: 28px;
-}
-
-.petal-world .bar-v3 .spin-button.stop-mode .spin-label {
-	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72) !important;
-}
-
-/* ---------- Unified Bet Stepper Pill (- BET +) ---------- */
-.petal-world .bar-v3 .bet-picker {
-	position: relative;
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	height: 56px;
-	padding: 0 8px;
-	border: 1px solid var(--deck-pod-rim);
-	border-radius: 14px;
-	background: linear-gradient(180deg, var(--deck-pod-top) 0%, var(--deck-pod-bot) 100%);
-	box-shadow:
-		inset 0 2px 6px rgba(0, 0, 0, 0.52),
-		0 1px 0 rgba(255, 236, 186, 0.08) !important;
-	flex-shrink: 0;
-}
-
-.petal-world .bar-v3 .bet-value {
-	min-width: 82px;
-	height: 44px;
-	display: grid;
-	align-content: center;
-	justify-items: center;
-	gap: 1px;
-	padding: 0 6px;
-	border: 0;
-	border-radius: 10px;
-	background: transparent;
-	color: inherit;
-	text-align: center;
-	cursor: pointer;
-	transition: background 0.14s ease;
-}
-
-.petal-world .bar-v3 .bet-value:hover:not(:disabled) {
-	background: rgba(255, 232, 174, 0.08);
-}
-
-.petal-world .bar-v3 .bet-value:hover:not(:disabled) strong {
-	text-decoration: none;
-	color: var(--deck-gold-hi);
-}
-
-.petal-world .bar-v3 .bet-value small {
-	justify-content: center;
-}
-
-.petal-world .bar-v3 .bet-value strong {
-	font-size: 19px;
-}
-
-.petal-world .bar-v3 .bet-step {
-	display: grid;
-	place-items: center;
-	flex: none;
-	width: 36px;
-	height: 36px;
-	padding: 0;
-	border: 1.5px solid var(--deck-gold-hi);
-	border-radius: 50%;
-	color: var(--deck-ink);
-	background: radial-gradient(circle at 38% 24%, var(--deck-gold-hi) 0%, var(--deck-gold-mid) 52%, var(--deck-gold-lo) 100%);
-	box-shadow:
-		inset 0 2px 1px rgba(255, 255, 255, 0.56),
-		inset 0 -3px 4px rgba(72, 38, 4, 0.42),
-		0 0 0 1.5px var(--deck-ink),
-		0 3px 6px rgba(0, 0, 0, 0.48) !important;
-	transition:
-		transform 0.12s ease,
-		filter 0.14s ease,
-		box-shadow 0.14s ease;
-}
-
-.petal-world .bar-v3 .bet-step:hover:not(:disabled) {
-	filter: brightness(1.08);
-	transform: translateY(-1px);
-	box-shadow:
-		inset 0 2px 1px rgba(255, 255, 255, 0.65),
-		inset 0 -3px 4px rgba(72, 38, 4, 0.4),
-		0 0 0 1.5px var(--deck-ink),
-		0 0 10px var(--deck-glow),
-		0 4px 8px rgba(0, 0, 0, 0.5) !important;
-}
-
-.petal-world .bar-v3 .bet-step:active:not(:disabled) {
-	transform: translateY(1px) scale(0.95);
-	box-shadow:
-		inset 0 2px 3px rgba(72, 38, 4, 0.45),
-		0 0 0 1.5px var(--deck-ink) !important;
-}
-
-.petal-world .bar-v3 .bet-step:disabled {
-	opacity: 0.34;
-	filter: saturate(0.4);
-}
-
-/* Elevated Gilded Bet-Level Popover */
-.petal-world .bar-v3 .bet-menu {
-	bottom: calc(100% + 14px);
-	gap: 7px;
-	padding: 12px;
-	border: 1.5px solid var(--deck-rim);
-	border-radius: 16px;
-	background: linear-gradient(180deg, #1b2617 0%, #0d130b 100%);
-	box-shadow:
-		inset 0 1px 0 var(--deck-rim-bright),
-		0 0 0 2px var(--deck-ink),
-		0 18px 40px rgba(0, 0, 0, 0.86) !important;
-}
-
-.petal-world.blight .bar-v3 .bet-menu {
-	background: linear-gradient(180deg, #2b1618 0%, #13090a 100%);
-}
-
-.petal-world .bar-v3 .bet-menu button {
-	height: 40px;
-	border: 1px solid rgba(255, 232, 174, 0.16);
-	border-radius: 10px;
-	color: var(--deck-value);
-	background: rgba(255, 255, 255, 0.05);
-	font-size: 15px;
-	font-weight: 800;
-	transition:
-		background 0.12s ease,
-		border-color 0.12s ease,
-		transform 0.1s ease;
-}
-
-.petal-world .bar-v3 .bet-menu button:hover {
-	border-color: var(--deck-rim);
-	background: rgba(255, 232, 174, 0.14);
-}
-
-.petal-world .bar-v3 .bet-menu button.current {
-	border-color: var(--deck-gold-hi);
-	color: var(--deck-ink);
-	background: linear-gradient(180deg, var(--deck-gold-hi) 0%, var(--deck-gold-mid) 55%, var(--deck-gold-lo) 100%);
-	box-shadow:
-		inset 0 1px 0 rgba(255, 255, 255, 0.55),
-		0 0 10px var(--deck-glow) !important;
-}
-
-.petal-world .bar-v3 .bet-menu .bet-max {
-	border-color: var(--deck-rim);
-	color: var(--deck-gold-hi);
-	background: linear-gradient(180deg, rgba(235, 194, 107, 0.22) 0%, rgba(189, 133, 44, 0.14) 100%);
-	letter-spacing: 0.6px;
-}
-
-.petal-world .bar-v3 .bet-menu .bet-max:hover {
-	background: linear-gradient(180deg, rgba(235, 194, 107, 0.32) 0%, rgba(189, 133, 44, 0.22) 100%);
-}
-
-/* ---------- Jewel Enamel BONUS BUY Crest CTA ---------- */
-.petal-world .bar-v3 .bonus-buy-button {
-	position: relative;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	flex-shrink: 1;
-	min-width: 0;
-	max-width: 100%;
-	height: 56px;
-	padding: 0 15px;
+.bet-controls .readout strong {
 	overflow: hidden;
-	border: 1.5px solid var(--deck-bonus-rim);
-	border-radius: 14px;
-	color: #fff6e4;
-	background:
-		radial-gradient(ellipse 90% 70% at 50% 0%, rgba(255, 232, 186, 0.26), transparent 62%),
-		linear-gradient(180deg, var(--deck-bonus-hi) 0%, var(--deck-bonus-mid) 52%, var(--deck-bonus-lo) 100%);
-	box-shadow:
-		inset 0 1.5px 0 rgba(255, 240, 206, 0.45),
-		inset 0 -3px 6px rgba(42, 6, 12, 0.46),
-		0 0 0 2px var(--deck-ink),
-		0 6px 16px rgba(0, 0, 0, 0.48),
-		0 0 16px var(--deck-bonus-glow) !important;
-	transition:
-		transform 0.14s ease,
-		filter 0.16s ease,
-		box-shadow 0.16s ease;
-	isolation: isolate;
+	color: var(--value);
+	font-size: var(--value-size);
+	font-weight: 800;
+	line-height: 1.1;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.win-meter.lit {
+	border-color: var(--trim-hi) !important;
+	background: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--win-lo) 62%, transparent), transparent 74%), var(--well) !important;
+}
+.bet-controls .win-meter.lit strong {
+	color: var(--win-hi);
+	animation: win-tick 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes win-tick {
+	0% { transform: scale(1); }
+	40% { transform: scale(1.1); }
+	100% { transform: scale(1); }
 }
 
-/* Sweeping diagonal sheen on hover */
-.petal-world .bar-v3 .bonus-buy-button::before {
-	content: '';
-	position: absolute;
-	inset: -20% -35%;
-	background: linear-gradient(112deg, transparent 36%, rgba(255, 246, 218, 0.34) 50%, transparent 64%);
-	transform: translateX(-85%);
-	transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
-	pointer-events: none;
-	z-index: 0;
+/* ---------- Auto play, Spin, Turbo ---------- */
+.bar-center {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
 }
-
-.petal-world .bar-v3 .bonus-buy-button:hover:not(:disabled)::before {
-	transform: translateX(85%);
-}
-
-/* Inner hairline bevel */
-.petal-world .bar-v3 .bonus-buy-button::after {
-	content: '';
-	position: absolute;
-	inset: 2.5px;
-	border-radius: 11px;
-	border: 1px solid rgba(255, 238, 198, 0.22);
-	pointer-events: none;
-}
-
-.petal-world .bar-v3 .bonus-buy-button:hover:not(:disabled) {
-	transform: translateY(-1.5px);
-	filter: brightness(1.08);
-	box-shadow:
-		inset 0 1.5px 0 rgba(255, 244, 216, 0.56),
-		inset 0 -3px 6px rgba(42, 6, 12, 0.42),
-		0 0 0 2px var(--deck-ink),
-		0 8px 18px rgba(0, 0, 0, 0.55),
-		0 0 24px var(--deck-bonus-glow) !important;
-}
-
-.petal-world .bar-v3 .bonus-buy-button:active:not(:disabled) {
-	transform: translateY(1.5px) scale(0.98);
-	box-shadow:
-		inset 0 2px 5px rgba(42, 6, 12, 0.5),
-		0 0 0 2px var(--deck-ink) !important;
-}
-
-.petal-world .bar-v3 .bonus-buy-button:disabled {
-	opacity: 0.45;
-	filter: saturate(0.5);
-}
-
-.petal-world .bar-v3 .bonus-buy-button > .ui-icon {
-	position: relative;
-	z-index: 1;
-	width: 24px;
-	height: 24px;
-	color: #ffe4a0;
-	--icon-accent: #fff5d4;
-}
-
-.petal-world .bar-v3 .bonus-buy-button > span {
-	position: relative;
-	z-index: 1;
+.secondary-control.token {
 	display: grid;
-	gap: 1px;
-	font-size: 13.5px;
-	font-weight: 900;
+	justify-items: center;
+	gap: 2px;
+	width: 88px;
+	padding: 0;
+	border: 0;
+	color: var(--label);
+	background: none;
+	opacity: 1;
+}
+.token > .token-face {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: var(--knob);
+	height: var(--knob);
+	color: var(--trim-hi);
+	background: var(--knob-art) center / 100% 100% no-repeat;
+	font-size: 22px;
+	font-weight: 800;
+	transition: transform 0.12s, filter 0.15s;
+}
+.token small {
+	font-size: 11.5px;
+	font-weight: 800;
 	line-height: 1.1;
 	letter-spacing: 0.9px;
+	text-align: center;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.token:hover:not(:disabled) > .token-face { transform: translateY(-2px) scale(1.05); filter: brightness(1.18); }
+.token:active:not(:disabled) > .token-face { transform: scale(0.93); }
+.token.active > .token-face { color: var(--ink); background-image: var(--knob-on-art); --icon-ink: transparent; }
+.token.active small { color: var(--trim-hi); }
+/* Off, not broken: controls that wait keep their shape and gold, only the light goes down. */
+.token:disabled > .token-face,
+.bet-step:disabled { filter: brightness(0.7) saturate(0.75); }
+.token:disabled small { opacity: 0.62; }
+
+.petal-world .spin-button {
+	position: relative;
+	display: grid;
+	place-items: center;
+	align-content: center;
+	gap: 1px;
+	flex: none;
+	width: var(--spin);
+	height: var(--spin);
+	/* Rises above the bar without stretching its row. */
+	margin: calc(var(--rise) * -1) 0 calc(var(--bar-h) - var(--spin) + var(--rise));
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: #fffbe9;
+	background: none;
+	opacity: 1;
+	isolation: isolate;
+	transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.spin-art {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: var(--spin-art) center / 100% 100% no-repeat;
+	transition: opacity 0.12s, filter 0.2s;
+}
+.spin-art-stop { background-image: var(--stop-art); opacity: 0; }
+.stop-mode .spin-art-stop { opacity: 1; }
+.spin-button > .ui-icon {
+	width: var(--spin-icon);
+	height: var(--spin-icon);
+	--icon-ink: #1a0f08;
+}
+.spin-button.stop-mode > .ui-icon { width: calc(var(--spin-icon) * 0.72); height: calc(var(--spin-icon) * 0.72); }
+.spin-label {
+	font-size: 14px;
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: 1.5px;
+	text-transform: uppercase;
+	-webkit-text-stroke: 3.5px #1a0f08;
+	paint-order: stroke fill;
+}
+.spin-button:hover:not(:disabled) { transform: scale(1.05); }
+.spin-button:hover:not(:disabled) .spin-art { filter: brightness(1.12); }
+.spin-button:active:not(:disabled) { transform: scale(0.93); }
+.spin-button:disabled { opacity: 1; }
+.spin-button:disabled .spin-art { filter: brightness(0.66) saturate(0.7); }
+.spin-button:disabled > :is(.ui-icon, .spin-label) { opacity: 0.7; }
+.spin-button.spinning > .ui-icon[data-icon='spin'] { animation: spin-turn 0.8s linear infinite; }
+/* An open invitation: a slow ring of light while the game waits for a spin. */
+.spin-button:not(:disabled):not(.spinning)::after {
+	content: '';
+	position: absolute;
+	inset: 7%;
+	z-index: -2;
+	border-radius: 50%;
+	border: 5px solid var(--win-hi);
+	animation: spin-invite 2.6s ease-out infinite;
+	pointer-events: none;
+}
+@keyframes spin-invite {
+	0%, 40% { opacity: 0; transform: scale(0.92); }
+	55% { opacity: 0.8; }
+	100% { opacity: 0; transform: scale(1.3); }
+}
+
+/* ---------- Bet ---------- */
+.bet-picker {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex: 0 1 auto;
+	gap: 4px;
+	min-width: 0;
+	height: var(--well-h);
+	padding: 0 7px;
+	border: 1.5px solid var(--well-rim);
+	border-radius: 32px;
+	background: var(--well);
+}
+.bet-step {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: var(--step);
+	height: var(--step);
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: var(--ink);
+	background: var(--knob-on-art) center / 100% 100% no-repeat;
+	transition: transform 0.12s, filter 0.15s;
+}
+.bet-step:disabled { opacity: 1; }
+.bet-step:hover:not(:disabled) { transform: scale(1.08); filter: brightness(1.1); }
+.bet-step:active:not(:disabled) { transform: scale(0.92); }
+.bet-controls .bet-value {
+	flex: 1 1 auto;
+	justify-items: center;
+	min-width: 118px;
+	height: calc(var(--well-h) - 8px);
+	padding: 0 6px;
+	border: 0;
+	border-radius: 12px;
+	background: none;
+	text-align: center;
+	opacity: 1;
+}
+.bet-value small { justify-content: center; }
+.bet-value strong { max-width: 100%; }
+.bet-value:hover:not(:disabled) { background: #ffffff14; }
+.bet-value:hover:not(:disabled) strong { color: var(--trim-hi); }
+.bet-value:disabled strong { opacity: 0.8; }
+.bet-menu {
+	position: absolute;
+	right: 0;
+	bottom: calc(100% + 22px);
+	z-index: 40;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(92px, 1fr));
+	gap: 8px;
+	padding: 18px;
+	isolation: isolate;
+	animation: menu-in 0.16s ease-out;
+}
+.bet-menu::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border: 30px solid transparent;
+	border-image: var(--cabinet) 120 fill / 30px / 0 stretch;
+	filter: drop-shadow(0 12px 18px #000a);
+}
+.bet-menu button {
+	height: 46px;
+	padding: 0 10px;
+	border: 1.5px solid var(--well-rim);
+	border-radius: 11px;
+	color: var(--value);
+	background: var(--well);
+	font-size: 18px;
+	font-weight: 800;
+	white-space: nowrap;
+}
+.bet-menu button:hover { border-color: var(--trim-hi); background: #ffffff1c; }
+.bet-menu button.current { border-color: var(--trim-hi); color: var(--ink); background: linear-gradient(180deg, var(--trim-hi), var(--trim) 55%, var(--trim-lo)); }
+.bet-menu .bet-max { grid-column: 1 / -1; color: var(--trim-hi); }
+
+/* ---------- Bonus Buy: in the bar on small layouts ---------- */
+.petal-world .bonus-buy-button {
+	position: relative;
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	min-width: 0;
+	max-width: 100%;
+	height: var(--well-h, 60px);
+	padding: 0 15px;
+	border: 2.5px solid var(--trim-hi);
+	border-radius: 15px;
+	outline: 2.5px solid var(--ink);
+	color: #fff9ea;
+	background: var(--cta);
+	opacity: 1;
+	transition: transform 0.13s, filter 0.15s;
+}
+.bonus-buy-button > .ui-icon { color: #ffe9a8; --icon-accent: #fff; }
+.bonus-buy-button > span:not(.bonus-face) {
+	display: grid;
+	gap: 1px;
+	font-size: 15.5px;
+	font-weight: 900;
+	line-height: 1.08;
+	letter-spacing: 0.7px;
 	text-align: start;
 	white-space: nowrap;
-	text-shadow: 0 1.5px 2px rgba(24, 4, 8, 0.78) !important;
 }
+.bonus-buy-button small { color: #ffe9c9; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; }
+.bonus-buy-button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+.bonus-buy-button:active:not(:disabled) { transform: scale(0.96); }
+.bonus-buy-button:disabled { filter: brightness(0.62) saturate(0.7); }
 
-.petal-world .bar-v3 .bonus-buy-button small {
-	color: var(--deck-bonus-sub);
-	font-size: 9.5px;
-	font-weight: 800;
-	letter-spacing: 0.8px;
-	text-shadow: 0 1px 2px rgba(24, 4, 8, 0.7) !important;
+/* ---------- Bonus Buy sign: beside the reels on wide layouts ---------- */
+.petal-world .bonus-buy-button.bonus-sign {
+	display: block;
+	flex: none;
+	align-self: center;
+	width: min(100%, 226px);
+	height: auto;
+	padding: 0;
+	border: 0;
+	outline: 0;
+	background: none;
+	isolation: isolate;
 }
+.bonus-sign::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border: 40px solid transparent;
+	border-image: var(--cabinet) 120 fill / 40px / 0 stretch;
+	filter: drop-shadow(0 9px 12px #0a0503a6);
+}
+.bonus-face {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	width: 100%;
+	padding: 14px 12px 17px;
+}
+.bonus-glow {
+	position: absolute;
+	left: 50%;
+	top: 6%;
+	width: 88%;
+	aspect-ratio: 1;
+	translate: -50% 0;
+	background: radial-gradient(closest-side, color-mix(in srgb, var(--win-hi) 62%, transparent), transparent);
+	animation: bonus-glow 2.4s ease-in-out infinite;
+}
+.bonus-gift {
+	position: relative;
+	width: 100%;
+	margin: -6px 0 -4px;
+	transform-origin: 50% 90%;
+	animation: bonus-hop 4.6s cubic-bezier(0.3, 0.7, 0.4, 1) infinite;
+	-webkit-user-drag: none;
+}
+.bonus-sign strong {
+	position: relative;
+	max-width: 100%;
+	color: var(--trim-hi);
+	font-family: var(--display-font);
+	font-size: 27px;
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: 0.4px;
+	text-align: center;
+	-webkit-text-stroke: 5px var(--ink);
+	paint-order: stroke fill;
+}
+.bonus-sign small { position: relative; margin-top: 7px; color: #fff3da; font-size: 13.5px; letter-spacing: 1px; text-align: center; }
+.bonus-sparks { position: absolute; inset: 0; }
+.bonus-sparks i {
+	position: absolute;
+	left: calc(18% + var(--i) * 10.5%);
+	top: 46%;
+	width: 11px;
+	height: 11px;
+	background: var(--win-hi);
+	clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+	opacity: 0;
+	animation: bonus-spark 3s ease-out calc(var(--i) * -0.43s) infinite;
+}
+@keyframes bonus-glow { 0%, 100% { opacity: 0.55; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes bonus-hop {
+	0%, 74%, 100% { transform: translateY(0) scale(1); }
+	80% { transform: translateY(0) scale(1.05, 0.93); }
+	86% { transform: translateY(-9px) scale(0.97, 1.05); }
+	93% { transform: translateY(0) scale(1.03, 0.97); }
+}
+@keyframes bonus-spark {
+	0% { opacity: 0; transform: translateY(0) scale(0.4) rotate(0); }
+	25% { opacity: 1; }
+	100% { opacity: 0; transform: translateY(-74px) scale(1.1) rotate(120deg); }
+}
+.reduced :is(.bonus-glow, .bonus-gift, .bonus-sparks i),
+.reduced .spin-button::after { animation: none !important; }
 
-/* ---------- Matching Sculpted Replay Bar ---------- */
+/* ---------- Replay bar ---------- */
 .petal-world .replay-controls {
+	position: relative;
 	justify-self: center;
 	align-self: end;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
 	width: 100%;
-	max-width: 820px;
-	height: 82px;
+	max-width: 900px;
+	height: 88px;
 	margin-bottom: 2px;
-	padding: 0 22px;
-	gap: 20px;
-	border: 1.5px solid var(--deck-rim);
-	border-radius: 22px;
-	background:
-		radial-gradient(ellipse 40% 130% at 50% 0%, var(--deck-glow), transparent 70%),
-		linear-gradient(180deg, var(--deck-bg-top) 0%, var(--deck-bg-mid) 52%, var(--deck-bg-bot) 100%);
-	box-shadow:
-		inset 0 1px 0 var(--deck-rim-bright),
-		0 0 0 2px var(--deck-ink),
-		0 14px 32px rgba(0, 0, 0, 0.62) !important;
+	padding: 0 24px;
+	isolation: isolate;
+	font-variant-numeric: tabular-nums;
 }
-
-.petal-world .replay-controls div {
-	padding: 6px 14px;
-	border: 1px solid var(--deck-pod-rim);
-	border-radius: 12px;
-	background: linear-gradient(180deg, var(--deck-pod-top) 0%, var(--deck-pod-bot) 100%);
-	box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5) !important;
-}
-
-.petal-world .replay-controls small {
-	color: var(--deck-label);
-	font-size: 10px;
-	letter-spacing: 1.5px;
-}
-
-.petal-world .replay-controls strong {
-	color: var(--deck-value);
-	font-size: 19px;
-	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7) !important;
-}
-
-.petal-world .replay-controls button {
-	height: 48px;
-	padding: 0 26px;
-	border: 1.5px solid var(--deck-gold-hi);
+.replay-controls div {
+	display: grid;
+	gap: 3px;
+	min-width: 0;
+	padding: 9px 18px;
+	border: 1.5px solid var(--well-rim);
 	border-radius: 13px;
-	color: var(--deck-ink);
-	background: linear-gradient(180deg, var(--deck-gold-hi) 0%, var(--deck-gold-mid) 52%, var(--deck-gold-lo) 100%);
-	font-size: 15px;
+	background: var(--well);
+	text-align: center;
+}
+.replay-controls small { color: var(--label); font-size: 12px; font-weight: 800; letter-spacing: 1.2px; }
+.replay-controls strong { color: var(--value); font-size: 22px; }
+.petal-world .replay-controls button {
+	min-width: 170px;
+	height: 58px;
+	padding: 0 26px;
+	border: 2.5px solid var(--trim-hi);
+	border-radius: 15px;
+	outline: 2.5px solid var(--ink);
+	color: var(--ink);
+	background: linear-gradient(180deg, var(--trim-hi), var(--trim) 52%, var(--trim-lo));
+	font-size: 18px;
 	font-weight: 900;
-	letter-spacing: 0.8px;
-	text-transform: uppercase;
-	box-shadow:
-		inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
-		0 0 0 2px var(--deck-ink),
-		0 5px 14px rgba(0, 0, 0, 0.48) !important;
 }
 
 /* =====================================================================
- * Responsive Layouts: Portrait, Short Landscape, Mini/Popout, Languages
+ * Layouts
  * ===================================================================== */
+/* Square-ish windows and small desktops keep Bonus Buy in the bar. */
+.bet-controls.with-bonus { --value-size: 23px; gap: 14px; }
+.bet-controls.with-bonus .bet-value { min-width: 92px; }
+.bet-controls.with-bonus .bar-side { gap: 10px; }
+.bet-controls.with-bonus .secondary-control.token { width: 78px; }
 
-/* ---------- Portrait Mobile (390×844, 425×812, 320×568, 768×1024) ---------- */
-.petal-world.portrait .bet-controls.bar-v3 {
+/* Phone on its side, and Stake's large popout. */
+.petal-world.short-landscape .bet-controls {
+	--bar-h: 84px;
+	--label-size: 13px;
+	--value-size: 26px;
+	--spin: 116px;
+	--rise: 22px;
+	max-width: 1080px;
+}
+.short-landscape .token small { font-size: 12.5px; }
+
+/* Stake's small popout (400x225): everything is shown at less than half size, so type grows. */
+.petal-world.mini .bet-controls {
+	--bar-h: 82px;
+	--well-h: 62px;
+	--label-size: 15px;
+	--value-size: 26px;
+	--knob: 56px;
+	--step: 44px;
+	--spin: 102px;
+	--rise: 13px;
+	--spin-icon: 44px;
 	max-width: none;
-	height: 162px;
-	margin-bottom: 0;
-	grid-template-columns: minmax(0, 1fr) auto;
-	grid-template-rows: 54px 86px;
-	grid-template-areas:
-		'left bet'
-		'bonus center';
-	gap: 8px 10px;
-	padding: 10px 12px 10px;
-	border-radius: 20px;
-}
-
-.petal-world.portrait .bet-controls.bar-v3::after {
-	width: 180px;
-}
-
-.petal-world.portrait .bar-v3 .bar-left {
-	grid-area: left;
-	gap: 6px;
-}
-
-.petal-world.portrait .bar-v3 .bar-left .readout {
-	max-width: none;
-	height: 50px;
-	padding: 0 10px;
-	border-radius: 11px;
-}
-
-.petal-world.portrait .bar-v3 .readout small {
-	font-size: 9px;
-	letter-spacing: 1.2px;
-}
-
-.petal-world.portrait .bar-v3 .readout strong {
-	font-size: 17px;
-}
-
-.petal-world.portrait .bar-v3 .bar-right {
-	display: contents;
-}
-
-.petal-world.portrait .bar-v3 .bet-picker {
-	grid-area: bet;
-	height: 50px;
-	gap: 4px;
-	padding: 0 6px;
-	border-radius: 11px;
-}
-
-.petal-world.portrait .bar-v3 .bet-value {
-	min-width: 66px;
-	height: 40px;
-	padding: 0 4px;
-}
-
-.petal-world.portrait .bar-v3 .bet-value strong {
-	font-size: 16px;
-}
-
-.petal-world.portrait .bar-v3 .bet-step {
-	width: 32px;
-	height: 32px;
-}
-
-.petal-world.portrait .bar-v3 .bonus-buy-button {
-	grid-area: bonus;
-	height: 62px;
-	padding: 0 10px;
-	border-radius: 14px;
-	gap: 7px;
-}
-
-.petal-world.portrait .bar-v3 .bonus-buy-button > span {
-	font-size: 12.5px;
-}
-
-.petal-world.portrait .bar-v3 .bar-center {
-	grid-area: center;
-	gap: 8px;
-}
-
-.petal-world.portrait .bar-v3 .bar-center .token {
-	width: 60px;
-}
-
-.petal-world.portrait .bar-v3 .token > .token-face {
-	width: 42px;
-	height: 42px;
-}
-
-.petal-world.portrait .bar-v3 .token small {
-	font-size: 8.5px;
-	letter-spacing: 0.6px;
-}
-
-.petal-world.portrait .bar-v3 .spin-button {
-	width: 76px;
-	height: 76px;
-	margin: 0;
-}
-
-.petal-world.portrait .bar-v3 .spin-button > .ui-icon {
-	width: 30px;
-	height: 30px;
-}
-
-.petal-world.portrait .bar-v3 .spin-button.stop-mode > .ui-icon {
-	width: 24px;
-	height: 24px;
-}
-
-.petal-world.portrait .bar-v3 .spin-button .spin-label {
-	font-size: 10px;
-}
-
-.petal-world.portrait .replay-controls {
-	height: auto;
-	padding: 12px 14px;
-	gap: 10px;
-	flex-wrap: wrap;
-}
-
-/* ---------- Short Landscape (844×390, 568×320) ---------- */
-.petal-world.short-landscape .bet-controls.bar-v3 {
-	height: 76px;
-	padding: 0 14px;
-	gap: 10px;
-	border-radius: 20px;
-}
-
-.petal-world.short-landscape .bar-v3 .bar-side,
-.petal-world.short-landscape .bar-v3 .bar-center {
-	gap: 8px;
-}
-
-.petal-world.short-landscape .bar-v3 .bar-left .readout {
-	height: 52px;
-	padding: 0 10px;
-}
-
-.petal-world.short-landscape .bar-v3 .readout strong {
-	font-size: 18px;
-}
-
-.petal-world.short-landscape .bar-v3 .bar-center .token {
-	width: 58px;
-}
-
-.petal-world.short-landscape .bar-v3 .token > .token-face {
-	width: 42px;
-	height: 42px;
-}
-
-.petal-world.short-landscape .bar-v3 .spin-button {
-	width: 78px;
-	height: 78px;
-	margin: -8px 0 -1px;
-}
-
-.petal-world.short-landscape .bar-v3 .bet-picker {
-	height: 52px;
-	gap: 4px;
-	padding: 0 6px;
-}
-
-.petal-world.short-landscape .bar-v3 .bet-value {
-	min-width: 74px;
-}
-
-.petal-world.short-landscape .bar-v3 .bet-step {
-	width: 32px;
-	height: 32px;
-}
-
-.petal-world.short-landscape .bar-v3 .bonus-buy-button {
-	height: 52px;
-	padding: 0 10px;
-	gap: 6px;
-}
-
-.petal-world.short-landscape .bar-v3 .bonus-buy-button > .ui-icon {
-	width: 20px;
-	height: 20px;
-}
-
-.petal-world.short-landscape .bar-v3 .bonus-buy-button > span {
-	font-size: 11.5px;
-}
-
-/* ---------- Mini / Stake Popout S (400×225) & Popout L (800×450) ---------- */
-.petal-world.mini .bet-controls.bar-v3 {
-	max-width: 900px;
-	height: 60px;
 	margin-bottom: 0;
 	gap: 8px;
-	padding: 0 10px;
-	border-radius: 16px;
-}
-
-.petal-world.mini .bet-controls.bar-v3::after {
-	width: 140px;
-}
-
-.petal-world.mini .bar-v3 .bar-side,
-.petal-world.mini .bar-v3 .bar-center {
-	gap: 6px;
-}
-
-.petal-world.mini .bar-v3 .bar-left .readout {
-	height: 44px;
-	padding: 0 9px;
-	border-radius: 10px;
-}
-
-.petal-world.mini .bar-v3 .readout small {
-	font-size: 8.5px;
-	letter-spacing: 1px;
-}
-
-.petal-world.mini .bar-v3 .readout strong {
-	font-size: 16px;
-}
-
-.petal-world.mini .bar-v3 .bar-center .token {
-	width: 42px;
-}
-
-.petal-world.mini .bar-v3 .token small {
-	display: none;
-}
-
-.petal-world.mini .bar-v3 .token > .token-face {
-	width: 38px;
-	height: 38px;
-}
-
-.petal-world.mini .bar-v3 .spin-button {
-	width: 64px;
-	height: 64px;
-	margin: -7px 0 -1px;
-}
-
-.petal-world.mini .bar-v3 .spin-button > .ui-icon {
-	width: 28px;
-	height: 28px;
-}
-
-.petal-world.mini .bar-v3 .spin-button.stop-mode > .ui-icon {
-	width: 22px;
-	height: 22px;
-}
-
-.petal-world.mini .bar-v3 .spin-button .spin-label {
-	font-size: 9.5px;
-}
-
-.petal-world.mini .bar-v3 .bet-picker {
-	height: 44px;
-	gap: 4px;
-	padding: 0 5px;
-	border-radius: 10px;
-}
-
-.petal-world.mini .bar-v3 .bet-value {
-	min-width: 72px;
-	height: 36px;
-}
-
-.petal-world.mini .bar-v3 .bet-step {
-	width: 28px;
-	height: 28px;
-}
-
-.petal-world.mini .bar-v3 .bonus-buy-button {
-	height: 44px;
-	padding: 0 10px;
-	border-radius: 10px;
-	gap: 6px;
-}
-
-.petal-world.mini .bar-v3 .bonus-buy-button > .ui-icon {
-	width: 19px;
-	height: 19px;
-}
-
-.petal-world.mini .bar-v3 .bonus-buy-button > span {
-	font-size: 11px;
-}
-
-.petal-world.mini .bar-v3 .bonus-buy-button small {
-	font-size: 8.5px;
-}
-
-.petal-world.mini .replay-controls {
-	height: 60px;
 	padding: 0 12px;
-	gap: 10px;
-	border-radius: 16px;
 }
+.mini .bar-side { gap: 7px !important; }
+.mini .bar-center { gap: 5px; }
+.mini .bar-left .readout { padding: 0 10px; }
+.mini .bet-controls .readout small { letter-spacing: 0.6px; }
+.mini .secondary-control.token { width: 56px !important; }
+.mini .token small { display: none; }
+.mini .bet-controls .bet-value { min-width: 78px; }
+.mini .spin-label { font-size: 16px; }
+.mini .bonus-buy-button { width: 62px; padding: 0; border-radius: 50%; height: 62px; flex: none; }
+.mini .bonus-buy-button > span:not(.bonus-face) { display: none; }
+.mini .bonus-buy-button > .ui-icon { width: 36px; height: 36px; }
+.petal-world.mini .replay-controls { height: 82px; gap: 10px; padding: 0 14px; }
+.mini .replay-controls small { font-size: 14px; }
 
-.petal-world.mini .replay-controls strong {
-	font-size: 16px;
+/* Portrait: Balance and Bet above, then Bonus Buy, Spin in the middle, Auto play and Turbo. */
+.petal-world.portrait .bet-controls {
+	--bar-h: 182px;
+	--well-h: 58px;
+	--label-size: 12px;
+	--value-size: 22px;
+	--knob: 60px;
+	--step: 48px;
+	--spin: 116px;
+	--rise: 0px;
+	--spin-icon: 44px;
+	max-width: none;
+	margin-bottom: 0;
+	/* Mirrored columns keep Spin exactly in the middle. */
+	grid-template-columns: repeat(2, minmax(0, 1fr)) 60px 60px repeat(2, minmax(0, 1fr));
+	grid-template-rows: 58px 104px;
+	grid-template-areas: 'left left left bet bet bet' 'bonus bonus spin spin autoplay turbo';
+	align-content: center;
+	gap: 4px 7px;
+	padding: 6px 13px 8px;
 }
+.portrait .bet-controls .bar-left { grid-area: left; width: 100%; gap: 6px; }
+.portrait .bet-controls :is(.bar-right, .bar-center) { display: contents; }
+.portrait .bar-left .readout { max-width: none; padding: 0 13px; }
+.portrait .bet-controls .bet-picker { grid-area: bet; width: 100%; }
+.portrait .bet-controls .bet-value { min-width: 0; }
+.portrait .bet-controls .spin-button { grid-area: spin; place-self: center; margin: 0; }
+.portrait .bet-controls .secondary-control.token { place-self: center; width: 100% !important; max-width: 92px; }
+.portrait .bet-controls .token:first-child { grid-area: autoplay; }
+.portrait .bet-controls .token:last-child { grid-area: turbo; }
+.portrait .bet-controls .bonus-buy-button { grid-area: bonus; place-self: center stretch; width: 100%; height: 78px; padding: 0 9px; }
+.portrait .token small { font-size: 11px; letter-spacing: 0.4px; }
+/* The big Win panel sits right above the bar, so the pod would only repeat it; the shortest
+   phones have no room for that panel and keep the pod. */
+.portrait:not(.short-portrait) .win-meter { display: none; }
+.short-portrait .bet-controls { --value-size: 19px; }
+.short-portrait .bar-left .readout { padding: 0 9px; }
+.petal-world.portrait .replay-controls { flex-wrap: wrap; height: auto; padding: 14px 16px; gap: 10px; }
 
-.petal-world.mini .replay-controls button {
-	height: 40px;
-	padding: 0 16px;
-	font-size: 13px;
-}
-
-/* ---------- Non-English & RTL Localization Safeguards ---------- */
-html:not(:lang(en)) .petal-world .bar-v3 .bar-center .token {
-	min-width: 72px;
-}
-html:not(:lang(en)) .petal-world.short-landscape .bar-v3 .bar-center .token {
-	min-width: 58px;
-}
-html:not(:lang(en)) .petal-world.portrait .bar-v3 .bar-center .token {
-	min-width: 60px;
-}
-html:not(:lang(en)) .petal-world.mini .bar-v3 .bar-center .token {
-	min-width: 42px;
-}
-
-html:not(:lang(en)) .petal-world .bar-v3 .token small {
-	max-width: 84px;
-	font-size: 8.5px;
-	white-space: normal;
-	line-height: 1.15;
-	text-align: center;
-}
-
-html:not(:lang(en)) .petal-world .bar-v3 .bonus-buy-button > span {
-	white-space: normal;
-	line-height: 1.1;
-	font-size: 12px;
-}
-
-html:not(:lang(en)) .petal-world .bar-v3 .bonus-buy-button small {
-	white-space: normal;
-	line-height: 1.1;
-}
-
-:lang(ar) .petal-world .bar-v3 :is(.readout small, .token small, .spin-label, .bonus-buy-button > span, .bonus-buy-button small) {
-	letter-spacing: normal;
-}
-
-/* ---------- Portrait: two clear rows ----------
- * 1: Balance | Bet stepper.  2: Bonus Buy | SPIN (dead centre) | Auto, Turbo.
- * The WIN pod is dropped here because the big WIN panel sits right above the bar; the shortest
- * phones have no room for that panel and keep the pod. */
-.petal-world.portrait .bet-controls.bar-v3 {
-	height: 174px;
-	/* Mirrored columns keep SPIN exactly in the middle. */
-	grid-template-columns: repeat(2, minmax(0, 1fr)) 54px 54px repeat(2, minmax(0, 1fr));
-	grid-template-rows: 52px 96px;
-	grid-template-areas:
-		'left left left bet bet bet'
-		'bonus bonus spin spin autoplay turbo';
-	gap: 6px 8px;
-	padding: 9px 12px 9px;
-}
-.petal-world.portrait .bar-v3 .bar-center {
-	display: contents;
-}
-.petal-world.portrait .bar-v3 .bar-center > .token:first-child {
-	grid-area: autoplay;
-}
-.petal-world.portrait .bar-v3 .bar-center > .token:last-child {
-	grid-area: turbo;
-}
-.petal-world.portrait .bar-v3 .bar-center > .token {
-	place-self: center;
-	width: 100%;
-	max-width: 84px;
-}
-.petal-world.portrait .bar-v3 .token > .token-face {
-	width: 50px;
-	height: 50px;
-}
-.petal-world.portrait .bar-v3 .token small {
-	font-size: 9.5px;
-}
-.petal-world.portrait .bar-v3 .spin-button {
-	grid-area: spin;
-	place-self: center;
-	width: 96px;
-	height: 96px;
-}
-.petal-world.portrait .bar-v3 .spin-button > .ui-icon {
-	width: 38px;
-	height: 38px;
-}
-.petal-world.portrait .bar-v3 .spin-button.stop-mode > .ui-icon {
-	width: 30px;
-	height: 30px;
-}
-.petal-world.portrait .bar-v3 .spin-button .spin-label {
-	font-size: 11.5px;
-}
-.petal-world.portrait .bar-v3 .bar-left {
-	width: 100%;
-}
-.petal-world.portrait .bar-v3 .bar-left .readout,
-.petal-world.portrait .bar-v3 .bet-picker {
-	height: 52px;
-}
-.petal-world.portrait .bar-v3 .bar-left .wallet {
-	flex: 1;
-}
-.petal-world.portrait .bar-v3 .bet-picker {
-	justify-content: space-between;
-	width: 100%;
-}
-.petal-world.portrait .bar-v3 .bet-value {
-	flex: 1;
-}
-.petal-world.portrait .bar-v3 .bet-step {
-	width: 42px;
-	height: 42px;
-}
-.petal-world.portrait .bar-v3 .readout small {
-	font-size: 10px;
-}
-.petal-world.portrait .bar-v3 .readout strong,
-.petal-world.portrait .bar-v3 .bet-value strong {
-	font-size: 19px;
-}
-.petal-world.portrait .bar-v3 .bonus-buy-button {
-	place-self: center stretch;
-	width: 100%;
-	height: 72px;
-}
-.petal-world.portrait .bar-v3 .bonus-buy-button > span {
-	font-size: 13.5px;
-}
-.petal-world.portrait:not(.short-portrait) .bar-v3 :is(.win-meter, .bar-rule) {
-	display: none;
-}
-.petal-world.short-portrait .bar-v3 .bar-left .readout {
-	padding: 0 8px;
-}
-.petal-world.short-portrait .bar-v3 :is(.readout, .bet-value) strong {
-	font-size: 16px;
-}
+/* ---------- Longer words in other languages, right-to-left scripts ---------- */
+html:not(:lang(en)) .token small { max-width: 92px; font-size: 10.5px; line-height: 1.05; letter-spacing: 0.2px; white-space: normal; }
+html:not(:lang(en)) .bonus-buy-button > span:not(.bonus-face) { font-size: 13.5px; white-space: normal; }
+html:not(:lang(en)) .bonus-buy-button small { white-space: normal; }
+html:not(:lang(en)) .bonus-sign strong { font-size: 22px; line-height: 1.05; }
+:lang(ar) :is(.readout small, .token small, .spin-label, .bonus-buy-button *) { letter-spacing: normal !important; }
+:lang(ar) .spin-label, :lang(hi) .spin-label { -webkit-text-stroke-width: 2px; }

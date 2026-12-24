@@ -27,6 +27,7 @@
  import { createBloomWalkingAudio } from './bloomWalkingAudio';
  import { createSfx } from './sfx';
  import BetControls from './BetControls.svelte';
+ import BonusSign from './BonusSign.svelte';
  import GameSettings from './GameSettings.svelte';
  import BonusBuy from './BonusBuy.svelte';
  import AutoPlayConfirm from './AutoPlayConfirm.svelte';
@@ -104,6 +105,8 @@
  const shortLandscape = $derived(!portrait && !mini && viewH < 520);
  // Near-square windows (tablet, small desktop window): stack the win panel under full-width reels.
  const squarish = $derived(!portrait && !mini && !shortLandscape && viewW / viewH < 1.45);
+ // Wide layouts hang the Bonus Buy sign beside the reels; the others keep it in the bet bar.
+ const signLayout = $derived(!portrait && !mini && !squarish);
  const stageW = $derived(mini ? Math.round(Math.min(1000, Math.max(860, 405 * viewW / viewH))) : portrait ? 540 : Math.round(Math.min(1720, Math.max(1280, 720 * viewW / viewH))));
  const stageH = $derived(mini ? 405 : portrait ? Math.round(Math.min(1180, Math.max(960, 540 * viewH / viewW))) : Math.round(Math.min(860, Math.max(720, 1280 * viewH / viewW))));
  const stageScale = $derived(Math.min(viewW / stageW, viewH / stageH));
@@ -425,7 +428,7 @@
  // Space always spins, even right after a click left focus on Turbo, Auto, -/+ or Bonus Buy;
  // only the bet-level list keeps Space for picking a level.
  function barButton(target: EventTarget|null){
-  return target instanceof HTMLButtonElement&&!!target.closest('.bet-controls')&&!target.closest('.bet-menu, dialog');
+  return target instanceof HTMLButtonElement&&!!target.closest('.bet-controls, .bonus-sign')&&!target.closest('.bet-menu, dialog');
  }
  function keyup(e: KeyboardEvent){
   // A focused button would otherwise "click" itself when Space is released.
@@ -463,7 +466,7 @@
 </script>
 
 <svelte:window onkeydown={keydown} onkeyup={keyup}/>
-<main class="petal-world" class:blight={world==='BLIGHT'} class:in-feature={feature} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${roomArt(world,fullRoom)}')`} style:--cabinet={frameArt('cabinet')} style:--corner={frameArt('corner')} style:--reels={frameArt('reels')} style:--card-frame={frameArt('tile-frame')}>
+<main class="petal-world" class:blight={world==='BLIGHT'} class:in-feature={feature} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish class:with-sign={signLayout} data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${roomArt(world,fullRoom)}')`} style:--cabinet={frameArt('cabinet')} style:--corner={frameArt('corner')} style:--reels={frameArt('reels')} style:--card-frame={frameArt('tile-frame')} style:--spin-art={frameArt('spin')} style:--stop-art={frameArt('stop')} style:--knob-art={frameArt('knob')} style:--knob-on-art={frameArt('knob-on')}>
  <div class="scene-art"><RoomFx {world} src={roomArt(world,fullRoom)} {reduced}/></div><div class="scene-shade"></div>
  {#if feature && !reduced}<div class="feature-particles" aria-hidden="true">{#each Array.from({length:30},(_,i)=>i) as i (i)}<span style:--i={i}></span>{/each}</div>{/if}
  <svg class="svg-defs" aria-hidden="true" focusable="false"><defs>
@@ -483,12 +486,13 @@
  <section class="game-scene">
   <CharacterStage {world} {reaction} {feature} {reduced}/>
   <div class="slot-stage">
-   <div class="board-wrap"><ReelGrid bind:this={reelGrid} {turbo} {quick} {board} {world} spinning={moving} {wilds} sticky={feature} {highlights} {winCells} {bird} birdMs={BIRD_MS} line={showWinningLines ? selectedWin : undefined} {reduced} onreelstop={reelStopped} onanticipate={()=>cues()?.anticipation(world)}/></div>
+   <div class="board-wrap" class:telling={!!lineDetail}><ReelGrid bind:this={reelGrid} {turbo} {quick} {board} {world} spinning={moving} {wilds} sticky={feature} {highlights} {winCells} {bird} birdMs={BIRD_MS} line={showWinningLines ? selectedWin : undefined} {reduced} onreelstop={reelStopped} onanticipate={()=>cues()?.anticipation(world)}/>
+    <div class="line-detail" aria-live="polite" title={lineDetail}>{lineDetail}</div></div>
   </div>
   <aside class="under-reels info-rail" class:in-feature={feature}>
    <FreeSpinsPresentation active={feature} current={freeSpinNumber} remaining={freeSpins} total={money(shownFeatureWin)}/>
    <WinPresentation win={money(shownWin)} label={lowBalance ? t('insufficient') : t('win')} big={win/bet>=20} warn={lowBalance}/>
-   <div class="round-details"><div class="line-detail" aria-live="polite" title={lineDetail}>{lineDetail}</div></div>
+   {#if signLayout && !replay()}<BonusSign {world} disabled={!canOpenBonus} open={()=>panel='bonus'}/>{/if}
    <div class="purchase-summary"><PurchaseReceipt {receipt}/></div>
   </aside>
  </section>
@@ -501,7 +505,7 @@
    <button type="button" disabled={busy||blocked||!replayRound} onclick={()=>void startReplay()} aria-label={replayDone?tr('Play replay again'):tr('Play replay')}>{busy?tr('Playing replay…'):replayDone?tr('Play Again'):tr('Play')}</button>
   </footer>
  {:else}
-  <BetControls bet={money(bet)} balance={money(stateBet.balanceAmount)} balanceValue={stateBet.balanceAmount} win={money(shownWin)} winning={win>0 && !busy} {locked} {canSpin} {busy} {stoppable} {auto} {turbo} {canOpenBonus} openBonus={()=>panel='bonus'} autoAllowed={!stateConfig.jurisdiction?.disabledAutoplay} turboAllowed={!stateConfig.jurisdiction?.disabledTurbo} {change} spin={()=>void spin()} stop={stopReels} toggleAuto={()=>void toggleAuto()} toggleTurbo={()=>turbo=!turbo} {betLevels} betValue={bet} format={money} setBet={v=>{if(!locked&&betLevels.includes(v))stateBet.betAmount=v;}}/>
+  <BetControls bet={money(bet)} balance={money(stateBet.balanceAmount)} balanceValue={stateBet.balanceAmount} win={money(shownWin)} winning={win>0 && !busy} {locked} {canSpin} {busy} {stoppable} {auto} {turbo} {canOpenBonus} openBonus={()=>panel='bonus'} showBonus={!signLayout} autoAllowed={!stateConfig.jurisdiction?.disabledAutoplay} turboAllowed={!stateConfig.jurisdiction?.disabledTurbo} {change} spin={()=>void spin()} stop={stopReels} toggleAuto={()=>void toggleAuto()} toggleTurbo={()=>turbo=!turbo} {betLevels} betValue={bet} format={money} setBet={v=>{if(!locked&&betLevels.includes(v))stateBet.betAmount=v;}}/>
  {/if}
  <div class="game-footnote"><span>{demo()?tr('DEVELOPMENT DEMO · FIXED SHOWCASE BOOKS'):replay()?tr('READ-ONLY REPLAY'):''}</span><span>{stateConfig.jurisdiction?.displaySessionTimer?tr(`Session ${Math.floor(elapsed/60)}:${String(elapsed%60).padStart(2,'0')}`):''}{stateConfig.jurisdiction?.displayNetPosition?tr(` · Net ${money(netPosition)}`):''}</span></div>
  </div>

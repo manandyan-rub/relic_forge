@@ -711,290 +711,6 @@ input:focus-visible {
 }
 
 /* ---------- Bet bar ---------- */
-.bet-controls {
-	position: relative;
-	z-index: 5;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-	align-items: center;
-	gap: 22px;
-	padding: 0 18px;
-	border: 2px solid var(--ink);
-	border-radius: 24px;
-	background: var(--panel);
-	box-shadow:
-		inset 0 0 0 1.5px var(--line-soft),
-		0 10px 30px #0009;
-	font-variant-numeric: tabular-nums;
-}
-.bet-controls-left,
-.bet-controls-right {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	min-width: 0;
-}
-.bet-controls-left {
-	justify-content: flex-end;
-}
-.bet-controls-right {
-	justify-content: flex-start;
-}
-.meter {
-	display: grid;
-	align-content: center;
-	gap: 1px;
-	min-width: 128px;
-	height: 64px;
-	padding: 0 14px;
-	border: 1px solid #ffffff14;
-	border-radius: 14px;
-	background: var(--well);
-	text-align: center;
-}
-.meter small {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 4px;
-	color: var(--gold);
-	font-size: 11.5px;
-	font-weight: 800;
-	line-height: 1.2;
-	letter-spacing: 1.8px;
-}
-.meter strong {
-	display: block;
-	color: var(--cream);
-	font-size: 23px;
-	font-weight: 800;
-	line-height: 1.15;
-	white-space: nowrap;
-}
-.win-meter strong {
-	color: #d9cba9;
-}
-.win-meter.lit strong {
-	color: #ffe08a;
-	animation: win-tick 0.5s ease-out;
-}
-.bet-picker {
-	position: relative;
-	display: flex;
-	align-items: center;
-	gap: 6px;
-}
-.bet-step {
-	display: grid;
-	flex: none;
-	place-items: center;
-	width: 42px;
-	height: 42px;
-	padding: 0;
-	border: 2px solid var(--ink);
-	border-radius: 50%;
-	color: var(--ink);
-	background: var(--gold);
-	box-shadow:
-		inset 0 2px 0 #ffffff70,
-		inset 0 -3px 0 #00000030;
-}
-.bet-step:hover:not(:disabled) {
-	filter: brightness(1.08);
-}
-.bet-step:active:not(:disabled) {
-	transform: translateY(1px);
-}
-.bet-value {
-	min-width: 122px;
-	color: inherit;
-}
-.bet-value:hover:not(:disabled) {
-	border-color: var(--line);
-}
-.bet-value:disabled {
-	opacity: 1;
-}
-.bet-menu {
-	position: absolute;
-	bottom: calc(100% + 16px);
-	left: 50%;
-	z-index: 40;
-	display: grid;
-	grid-template-columns: repeat(4, minmax(88px, 1fr));
-	gap: 6px;
-	padding: 10px;
-	border: 2px solid var(--ink);
-	border-radius: 16px;
-	background: #1a140ff7;
-	box-shadow:
-		inset 0 0 0 1.5px var(--line),
-		0 14px 34px #000c;
-	transform: translateX(-50%);
-	animation: menu-in 0.16s ease-out;
-}
-.blight .bet-menu {
-	background: #1d0f0ef7;
-}
-.bet-menu button {
-	height: 42px;
-	padding: 0 10px;
-	border: 1px solid #ffffff1c;
-	border-radius: 10px;
-	color: var(--cream);
-	background: #ffffff0d;
-	font-size: 16px;
-	font-weight: 800;
-	white-space: nowrap;
-}
-.bet-menu button:hover {
-	background: #ffffff1f;
-}
-.bet-menu button.current {
-	border-color: var(--ink);
-	color: var(--ink);
-	background: var(--gold);
-}
-.spin-button {
-	position: relative;
-	display: grid;
-	place-items: center;
-	width: 108px;
-	height: 108px;
-	margin: -22px 0 -6px;
-	padding: 0;
-	border: 3px solid var(--ink);
-	border-radius: 50%;
-	color: var(--ink);
-	background: var(--gold);
-	box-shadow:
-		inset 0 4px 0 #ffffff80,
-		inset 0 -7px 0 #00000038,
-		0 0 0 5px #f6e6c0,
-		0 0 0 8px var(--ink),
-		0 12px 28px #000b;
-	transition:
-		transform 0.12s,
-		filter 0.15s,
-		background 0.2s;
-}
-.spin-button:hover:not(:disabled) {
-	filter: brightness(1.06);
-	transform: scale(1.03);
-}
-.spin-button:active:not(:disabled) {
-	transform: scale(0.95);
-}
-.spin-button:disabled {
-	opacity: 0.6;
-}
-.spin-button > .ui-icon {
-	width: 42px;
-	height: 42px;
-	stroke-width: 2.4;
-}
-.spin-button.spinning > .ui-icon[data-icon='spin'] {
-	animation: spin-turn 0.6s linear infinite;
-}
-.spin-button.stop-mode {
-	color: #fff4e6;
-	background: var(--accent);
-}
-.spin-button.stop-mode > .ui-icon {
-	width: 34px;
-	height: 34px;
-}
-.spin-button {
-	align-content: center;
-	gap: 1px;
-}
-.spin-label {
-	font-size: 12px;
-	font-weight: 800;
-	line-height: 1;
-	letter-spacing: 1.6px;
-	text-transform: uppercase;
-}
-.spin-button > .ui-icon {
-	margin-top: 4px;
-}
-.secondary-control {
-	display: grid;
-	align-content: center;
-	justify-items: center;
-	gap: 3px;
-	width: 74px;
-	height: 64px;
-	padding: 0;
-	border: 1px solid #ffffff14;
-	border-radius: 14px;
-	color: var(--cream);
-	background: var(--well);
-	text-align: center;
-}
-.secondary-control:hover:not(:disabled) {
-	border-color: var(--line-soft);
-}
-.secondary-control > svg,
-.secondary-control > span {
-	display: grid;
-	place-items: center;
-	width: 28px;
-	height: 28px;
-	font-size: 22px;
-	font-weight: 800;
-	line-height: 1;
-}
-.secondary-control small {
-	color: var(--gold);
-	font-size: 10.5px;
-	font-weight: 800;
-	letter-spacing: 1px;
-	white-space: nowrap;
-}
-.secondary-control.active {
-	border-color: var(--ink);
-	color: var(--ink);
-	background: var(--gold);
-}
-.secondary-control.active small {
-	color: var(--ink);
-}
-.bonus-buy-button {
-	display: flex;
-	flex-shrink: 0;
-	align-items: center;
-	gap: 8px;
-	height: 64px;
-	padding: 0 14px;
-	border: 2px solid var(--ink);
-	border-radius: 14px;
-	color: #fff3dc;
-	background: var(--accent);
-	box-shadow:
-		inset 0 2px 0 #ffffff40,
-		inset 0 -4px 0 #00000040;
-}
-.bonus-buy-button > .ui-icon {
-	color: #ffe2a6;
-}
-.bonus-buy-button > span {
-	display: grid;
-	font-size: 14px;
-	font-weight: 800;
-	line-height: 1.15;
-	letter-spacing: 1px;
-	text-align: start;
-	white-space: nowrap;
-}
-.bonus-buy-button small {
-	color: #ffdcbf;
-	font-size: 10.5px;
-	letter-spacing: 0.6px;
-}
-.bonus-buy-button:hover:not(:disabled) {
-	filter: brightness(1.1);
-}
 
 .game-footnote {
 	position: absolute;
@@ -1026,42 +742,6 @@ input:focus-visible {
 	font-size: 15px;
 	line-height: 1.5;
 	transform: translateX(-50%);
-}
-.replay-controls {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 24px;
-	padding: 0 24px;
-	border: 2px solid var(--ink);
-	border-radius: 24px;
-	background: var(--panel);
-	box-shadow: inset 0 0 0 1.5px var(--line-soft);
-}
-.replay-controls div {
-	display: grid;
-	gap: 4px;
-	text-align: center;
-}
-.replay-controls small {
-	color: var(--gold);
-	font-size: 11px;
-	font-weight: 800;
-	letter-spacing: 0.1em;
-}
-.replay-controls strong {
-	font-size: 20px;
-	font-variant-numeric: tabular-nums;
-}
-.replay-controls button {
-	min-width: 160px;
-	padding: 14px 24px;
-	border: 2px solid var(--ink);
-	border-radius: 14px;
-	color: var(--ink);
-	background: var(--gold);
-	font-size: 17px;
-	font-weight: 800;
 }
 
 /* ---------- Paylines ---------- */
@@ -1109,8 +789,8 @@ input:focus-visible {
 
 /* ---------- Portrait stage (phones) ---------- */
 .portrait .stage {
-	--mid-h: calc(var(--stage-h-px, 960px) - 336px);
-	grid-template-rows: 104px minmax(0, 1fr) 174px;
+	--mid-h: calc(var(--stage-h-px, 960px) - 340px);
+	grid-template-rows: 104px minmax(0, 1fr) 182px;
 	row-gap: 6px;
 	padding: 6px 12px 18px;
 }
@@ -1183,78 +863,6 @@ input:focus-visible {
 	display: none;
 }
 .portrait .line-detail {
-	font-size: 13px;
-}
-.portrait .bet-controls {
-	grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr));
-	grid-template-rows: 64px 84px;
-	gap: 10px 8px;
-	padding: 10px 10px 8px;
-}
-.portrait .bet-controls-left {
-	grid-column: 1 / -1;
-	justify-content: space-between;
-	gap: 6px;
-}
-.portrait .meter {
-	min-width: 0;
-	height: 60px;
-	padding: 0 8px;
-}
-.portrait .wallet,
-.portrait .win-meter {
-	flex: 1 1 0;
-}
-.portrait .meter strong {
-	font-size: 19px;
-}
-.portrait .bet-picker {
-	flex: 1.4 1 0;
-	gap: 4px;
-}
-.portrait .bet-value {
-	flex: 1;
-	min-width: 0;
-}
-.portrait .bet-step {
-	width: 36px;
-	height: 36px;
-}
-.portrait .bet-menu {
-	left: auto;
-	right: 0;
-	grid-template-columns: repeat(3, minmax(80px, 1fr));
-	transform: none;
-}
-.portrait .bet-controls-right {
-	display: contents;
-}
-.portrait .spin-button {
-	grid-row: 2;
-	grid-column: 3;
-	width: 92px;
-	height: 92px;
-	margin: 0 4px;
-}
-.portrait .secondary-control {
-	grid-row: 2;
-	width: 100%;
-	height: 70px;
-}
-.portrait .secondary-control:nth-child(1) {
-	grid-column: 1;
-}
-.portrait .secondary-control:nth-child(2) {
-	grid-column: 2;
-}
-.portrait .bonus-buy-button {
-	grid-row: 2;
-	grid-column: 4 / 6;
-	justify-content: center;
-	height: 70px;
-	padding: 0 8px;
-}
-.portrait .bonus-buy-button > span {
 	font-size: 13px;
 }
 .portrait .free-spins-kicker,
@@ -1336,11 +944,6 @@ input:focus-visible {
 		opacity: 1;
 	}
 }
-@keyframes spin-turn {
-	to {
-		transform: rotate(360deg);
-	}
-}
 @keyframes big-glow {
 	from {
 		text-shadow:
@@ -1352,23 +955,6 @@ input:focus-visible {
 			0 2px 0 var(--ink),
 			0 0 22px #f5c96acc;
 	}
-}
-@keyframes win-tick {
-	0% {
-		transform: scale(1.18);
-	}
-	100% {
-		transform: scale(1);
-	}
-}
-@keyframes menu-in {
-	from {
-		opacity: 0;
-		transform: translate(-50%, 8px);
-	}
-}
-.portrait .bet-menu {
-	animation: none;
 }
 .short-landscape .stage {
 	--mid-h: calc(var(--stage-h-px, 720px) - 108px);
@@ -1411,9 +997,6 @@ input:focus-visible {
 }
 .short-landscape .character-stage {
 	padding-top: 64px;
-}
-.short-landscape .bet-controls {
-	gap: 16px;
 }
 .short-portrait .slot-stage {
 	--win-ratio: 1;
@@ -1458,12 +1041,7 @@ input:focus-visible {
 :root:lang(zh) { --font-ui: 'Alegreya Sans', 'Google Sans', 'Petal Chinese', sans-serif; }
 /* Payline geometry and reel order always run left to right. */
 .petal-world { direction: ltr; }
-:lang(ar) :is(.title-lockup,.character-caption,.world-selection,.under-reels,.line-detail,.game-footnote,.petal-modal,.bonus-panel,.auto-confirm,.purchase-receipt,.replay-controls,.count-content,.award .content,.session-error) { direction: rtl; }
 html:not(:lang(en)) .edition > span:last-child { max-width: 190px; line-height: 1.5; }
-html:not(:lang(en)) .secondary-control { min-width: 70px; }
-html:not(:lang(en)) .secondary-control small { max-width: 110px; font-size: 9px; white-space: normal; line-height: 1.35; }
-html:not(:lang(en)) .bonus-buy-button { min-width: 0; }
-html:not(:lang(en)) .bonus-buy-button > span { white-space: normal; line-height: 1.35; }
 html:not(:lang(en)) .free-spins-kicker { letter-spacing: .08em; }
 html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 .win-presentation.warn small {
@@ -1475,8 +1053,8 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 
 /* ---------- Mini stage (Stake popout S/L and other tiny frames) ---------- */
 .mini .stage {
-	--mid-h: calc(var(--stage-h-px, 405px) - 86px);
-	grid-template-rows: minmax(0, 1fr) 68px;
+	--mid-h: calc(var(--stage-h-px, 405px) - 100px);
+	grid-template-rows: minmax(0, 1fr) 82px;
 	row-gap: 6px;
 	padding: 6px 12px 12px;
 }
@@ -1515,80 +1093,12 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	--win-ratio: 1.3;
 	--win-h: calc(var(--mid-h) - 58px);
 }
-.mini .reel-cabinet {
-	padding-inline: 8px;
-	border-radius: 14px;
-}
-.mini .cabinet-top {
-	font-size: 11px;
-}
-.mini .bet-controls {
-	gap: 10px;
-	padding: 0 10px;
-	border-radius: 18px;
-}
-.mini .bet-controls-left,
-.mini .bet-controls-right {
-	gap: 6px;
-}
-.mini .meter {
-	min-width: 92px;
-	height: 50px;
-	padding: 0 8px;
-}
-.mini .meter strong {
-	font-size: 18px;
-}
-.mini .bet-value {
-	min-width: 96px;
-}
-.mini .bet-step {
-	width: 34px;
-	height: 34px;
-}
-.mini .spin-button {
-	width: 76px;
-	height: 76px;
-	margin: -14px 0 -4px;
-}
-.mini .spin-button > .ui-icon {
-	width: 32px;
-	height: 32px;
-}
-.mini .spin-label {
-	font-size: 10px;
-}
-.mini .secondary-control {
-	width: 56px;
-	height: 50px;
-}
-.mini .bonus-buy-button {
-	height: 50px;
-	padding: 0 10px;
-}
-.mini .bonus-buy-button > span {
-	font-size: 12px;
-}
-.mini .bet-menu {
-	grid-template-columns: repeat(4, minmax(72px, 1fr));
-}
-.bet-menu .bet-max {
-	grid-column: 1 / -1;
-	border-color: var(--ink);
-	color: var(--ink);
-	background: #f3d38d;
-}
-.bet-menu {
-	max-height: min(420px, calc(var(--mid-h) + 40px));
-	overflow-y: auto;
-	scrollbar-width: thin;
-}
 
 /* Portrait: the row under the reels is exactly as wide as the reel frame and sits right below it.
    The height cap leaves room for the frame's header/footer strip and the win row (425x812 overlapped). */
 .portrait .game-scene {
-	--p-win-h: min(calc((var(--stage-w-px, 540px) - 54px) / 0.9), calc(var(--mid-h) - 258px));
-	--cab-w: calc(var(--p-win-h) * 0.9 + 22px);
+	--p-win-h: min(calc((var(--stage-w-px, 540px) - 62px) / 0.9), calc(var(--mid-h) - 178px));
+	--cab-w: calc(var(--p-win-h) * 0.9 + 34px);
 	grid-template-columns: 96px calc(var(--cab-w) - 104px);
 	grid-template-rows: auto auto;
 	align-content: center;
@@ -1620,72 +1130,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 }
 
 /* ---------- Bet bar balance: groups span the full width, smaller Spin ---------- */
-.bet-controls-left {
-	justify-content: flex-start;
-}
-.bet-controls-left .bet-picker {
-	margin-inline-start: auto;
-}
-.bet-controls-right .bonus-buy-button {
-	margin-inline-start: auto;
-}
-.spin-button {
-	width: 88px;
-	height: 88px;
-	margin: -14px 0 -4px;
-	box-shadow:
-		inset 0 3px 0 #ffffff80,
-		inset 0 -6px 0 #00000038,
-		0 0 0 4px #f6e6c0,
-		0 0 0 7px var(--ink),
-		0 10px 24px #000b;
-}
-.spin-button > .ui-icon {
-	width: 34px;
-	height: 34px;
-}
-.spin-label {
-	font-size: 11px;
-}
-.bonus-buy-button {
-	padding: 0 18px;
-}
-.portrait .bet-controls-right .bonus-buy-button {
-	margin-inline-start: 0;
-}
-.portrait .spin-button {
-	width: 80px;
-	height: 80px;
-	margin: 0 4px;
-}
-.mini .spin-button {
-	width: 70px;
-	height: 70px;
-	margin: -10px 0 -4px;
-}
-.short-landscape .spin-button {
-	margin-top: -10px;
-}
-.secondary-control {
-	width: 96px;
-}
-.bonus-buy-button {
-	justify-content: center;
-	min-width: 220px;
-}
-.short-landscape .secondary-control {
-	width: 84px;
-}
-.short-landscape .bonus-buy-button {
-	min-width: 190px;
-}
-.mini .secondary-control {
-	width: 56px;
-}
-.mini .bonus-buy-button,
-.portrait .bonus-buy-button {
-	min-width: 0;
-}
 
 /* =====================================================================
  * Flat ink pass (review: "standard fonts, gradients, emoji icons, border effects").
@@ -1753,272 +1197,10 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 }
 
 /* ---------- Bet bar v2 (Engine reference layout) ---------- */
-.bet-controls.bar-v2 {
-	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-	gap: 18px;
-	padding: 0 22px;
-	border: 2.5px solid var(--ink);
-	background: var(--paper-noise), var(--panel);
-}
-.bar-v2 .bar-side {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	min-width: 0;
-}
-.bar-v2 .bar-left {
-	justify-content: flex-start;
-}
-.bar-v2 .bar-right {
-	justify-content: space-between;
-}
-.bar-v2 .bar-right .bonus-buy-button {
-	margin-inline-start: 0;
-}
-.bar-v2 .bar-center {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-}
-.bar-v2 .readout {
-	display: grid;
-	gap: 1px;
-	min-width: 0;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: inherit;
-	text-align: start;
-}
-.bar-v2 .readout small {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	color: var(--gold);
-	font-size: 11.5px;
-	font-weight: 800;
-	line-height: 1.2;
-	letter-spacing: 1.8px;
-}
-.bar-v2 .readout strong {
-	color: var(--cream);
-	font-size: 24px;
-	font-weight: 800;
-	line-height: 1.15;
-	white-space: nowrap;
-	font-variant-numeric: tabular-nums;
-}
-.bar-v2 .win-meter strong {
-	color: #d9cba9;
-}
-.bar-v2 .win-meter.lit strong {
-	color: #ffe08a;
-}
-.bar-v2 .bar-rule {
-	flex: none;
-	width: 2px;
-	height: 40px;
-	border-radius: 2px;
-	background: #e7c98c33;
-}
-.bar-v2 .bet-picker {
-	gap: 10px;
-	margin-inline-start: 0;
-}
-.bar-v2 .bet-value {
-	min-width: 112px;
-	text-align: center;
-	cursor: pointer;
-}
-.bar-v2 .bet-value small {
-	justify-content: center;
-}
-.bar-v2 .bet-value:hover:not(:disabled) strong {
-	text-decoration: underline 2px #e7c98c80;
-	text-underline-offset: 4px;
-}
-.bar-v2 .bet-step {
-	width: 40px;
-	height: 40px;
-	border: 2px solid var(--ink);
-	background: var(--gold);
-	box-shadow: 0 3px 0 var(--ink) !important;
-}
-.bar-v2 .bet-step:active:not(:disabled) {
-	transform: translateY(2px);
-	box-shadow: 0 1px 0 var(--ink) !important;
-}
-.bar-v2 .token {
-	display: grid;
-	justify-items: center;
-	gap: 4px;
-	width: auto;
-	height: auto;
-	min-width: 0;
-	padding: 0;
-	border: 0;
-	border-radius: 0;
-	color: var(--gold);
-	background: none;
-}
-.bar-v2 .token > .token-face {
-	display: grid;
-	place-items: center;
-	width: 52px;
-	height: 52px;
-	border: 2.5px solid var(--ink);
-	border-radius: 50%;
-	color: var(--gold);
-	background: #0d1409;
-	font-size: 20px;
-}
-.blight .bar-v2 .token > .token-face {
-	background: #1a0c0c;
-}
-.bar-v2 .token:hover:not(:disabled) > .token-face {
-	border-color: var(--gold);
-}
-.bar-v2 .token.active > .token-face {
-	color: var(--ink);
-	background: var(--gold);
-}
-.bar-v2 .token small {
-	color: var(--gold);
-	font-size: 10.5px;
-	font-weight: 800;
-	letter-spacing: 1px;
-	white-space: nowrap;
-}
-.bar-v2 .token.active small {
-	color: var(--gold);
-}
-.bar-v2 .spin-button {
-	width: 86px;
-	height: 86px;
-	margin: -12px 0 -4px;
-	border: 3px solid var(--ink);
-	background: var(--gold);
-	box-shadow: 0 5px 0 var(--ink) !important;
-}
-.bar-v2 .spin-button:active:not(:disabled) {
-	transform: translateY(3px);
-	box-shadow: 0 2px 0 var(--ink) !important;
-}
-.bar-v2 .spin-button.stop-mode {
-	background: var(--accent);
-}
-.bar-v2 .bonus-buy-button {
-	min-width: 196px;
-	height: 58px;
-	border: 2.5px solid var(--ink);
-	background: var(--accent);
-	box-shadow: 0 4px 0 var(--ink) !important;
-}
-.bar-v2 .bonus-buy-button:active:not(:disabled) {
-	transform: translateY(2px);
-	box-shadow: 0 2px 0 var(--ink) !important;
-}
-.bar-v2 .bet-menu {
-	border: 2.5px solid var(--ink);
-	background: var(--paper-noise), #1a140f;
-}
 
 /* Portrait bar: readouts + bet on top, Bonus Buy + Auto · Spin · Turbo below. */
-.portrait .bet-controls.bar-v2 {
-	grid-template-columns: minmax(0, 1fr) auto;
-	grid-template-rows: 54px 86px;
-	grid-template-areas: 'left bet' 'bonus center';
-	gap: 8px 12px;
-	padding: 10px 12px 8px;
-}
-.portrait .bar-v2 .bar-left {
-	grid-area: left;
-	gap: 10px;
-}
-.portrait .bar-v2 .bar-right {
-	display: contents;
-}
-.portrait .bar-v2 .bet-picker {
-	grid-area: bet;
-	gap: 6px;
-}
-.portrait .bar-v2 .bonus-buy-button {
-	grid-area: bonus;
-	min-width: 0;
-	height: 64px;
-	padding: 0 10px;
-}
-.portrait .bar-v2 .bar-center {
-	grid-area: center;
-	gap: 10px;
-}
-.portrait .bar-v2 .readout strong {
-	font-size: 19px;
-}
-.portrait .bar-v2 .bet-value {
-	min-width: 84px;
-}
-.portrait .bar-v2 .bet-step {
-	width: 36px;
-	height: 36px;
-}
-.portrait .bar-v2 .token > .token-face {
-	width: 46px;
-	height: 46px;
-}
-.portrait .bar-v2 .spin-button {
-	width: 78px;
-	height: 78px;
-	margin: 0;
-}
-.portrait .bar-v2 .bar-rule {
-	height: 30px;
-}
 
 /* Phone landscape and popout frames. */
-.short-landscape .bar-v2 .token > .token-face {
-	width: 46px;
-	height: 46px;
-}
-.short-landscape .bar-v2 .bonus-buy-button {
-	min-width: 170px;
-}
-.mini .bet-controls.bar-v2 {
-	gap: 10px;
-	padding: 0 12px;
-}
-.mini .bar-v2 .bar-side,
-.mini .bar-v2 .bar-center {
-	gap: 8px;
-}
-.mini .bar-v2 .readout strong {
-	font-size: 17px;
-}
-.mini .bar-v2 .bar-rule,
-.mini .bar-v2 .token small {
-	display: none;
-}
-.mini .bar-v2 .token > .token-face {
-	width: 40px;
-	height: 40px;
-}
-.mini .bar-v2 .bet-value {
-	min-width: 84px;
-}
-.mini .bar-v2 .bet-step {
-	width: 32px;
-	height: 32px;
-}
-.mini .bar-v2 .spin-button {
-	width: 68px;
-	height: 68px;
-	margin: -8px 0 -4px;
-}
-.mini .bar-v2 .bonus-buy-button {
-	min-width: 0;
-	height: 48px;
-	padding: 0 10px;
-}
 
 /* ---------- Character Wilds: a character steps into the reel, multiplier above the head ---------- */
 .slot-stage {
@@ -2338,33 +1520,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 
 
 /* Bet bar: a compact centred panel, never edge-to-edge on wide screens. */
-.bet-controls.bar-v2 {
-	justify-self: center;
-	width: 100%;
-	max-width: 980px;
-}
-.mini .bet-controls.bar-v2 {
-	max-width: 900px;
-}
-.portrait .bet-controls.bar-v2 {
-	max-width: none;
-}
-.bet-controls.bar-v2 {
-	max-width: 1040px;
-}
-.bar-v2 .bar-right {
-	gap: 12px;
-}
-.bar-v2 .bet-picker {
-	gap: 8px;
-}
-.bar-v2 .bet-value {
-	min-width: 92px;
-}
-.bar-v2 .bonus-buy-button {
-	min-width: 0;
-	padding: 0 14px;
-}
 
 /* Blight resting character: the cut-out keeper rig, bottom-aligned in the figure box. */
 .stage-rig-wrap {
@@ -2472,15 +1627,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	grid-template-areas: 'reels' 'info';
 }
 /* Equal-width Auto and Turbo keep Spin exactly centred in the bar. */
-.bar-v2 .bar-center .token {
-	width: 76px;
-}
-.mini .bar-v2 .bar-center .token {
-	width: 44px;
-}
-.portrait .bar-v2 .bar-center .token {
-	width: 64px;
-}
 
 /* Squarish: reels span the stage, the win panel sits beneath them; no side character. */
 .squarish .character-stage {
@@ -2542,24 +1688,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	align-content: start;
 }
 /* Phone landscape: compact controls so Bonus Buy stays inside the bar. */
-.short-landscape .bar-v2 .bar-center .token {
-	width: 62px;
-}
-.short-landscape .bar-v2 .bar-center,
-.short-landscape .bar-v2 .bar-side {
-	gap: 10px;
-}
-.short-landscape .bar-v2 .bonus-buy-button {
-	min-width: 0;
-	padding: 0 10px;
-}
-.short-landscape .bar-v2 .bonus-buy-button > span {
-	font-size: 12px;
-}
-.short-landscape .bet-controls.bar-v2 {
-	padding: 0 14px;
-	gap: 12px;
-}
 /* Phones & squarish: reserve the receipt's row so buying a bonus never shifts the board. */
 .portrait .purchase-receipt.empty,
 .squarish .purchase-receipt.empty {
@@ -2812,14 +1940,30 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 /* ---------- Layout fit fixes (the 40px cabinet header and the reserved receipt row were not counted) ---------- */
 /* Phone landscape and popout: the reels end above the bet bar. */
 .short-landscape .slot-stage {
-	--win-h: calc(var(--mid-h) - 78px);
+	--win-h: calc(var(--mid-h) - 88px);
 }
 .mini .slot-stage {
-	--win-h: calc(var(--mid-h) - 74px);
+	--win-h: calc(var(--mid-h) - 50px);
 }
 /* Square-ish windows: room for the win row and the receipt row under the reels. */
 .squarish .slot-stage {
 	--win-h: min(calc(var(--mid-h) - 250px), calc((var(--stage-w-px, 1280px) - 90px) / var(--win-ratio, 1.55)));
+}
+/* Tall phones: after a Bonus Buy the receipt stands beside the win instead of under it. */
+.portrait:not(.short-portrait) .info-rail {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: stretch;
+	height: 74px;
+}
+.portrait:not(.short-portrait) .purchase-receipt.empty {
+	display: none;
+}
+.portrait:not(.short-portrait) .info-rail:has(.purchase-receipt:not(.empty)) {
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.portrait:not(.short-portrait) .purchase-receipt {
+	height: 100%;
 }
 /* Short portrait (small phones, tablets): the bet bar already shows the win, so the rail keeps only
    the line detail and the receipt row; a low-balance warning floats over that row. */
@@ -2846,16 +1990,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	transform-origin: 100% 0;
 }
 /* Long Bonus Buy labels (e.g. Spanish) wrap inside the bar instead of pushing past its edge. */
-.bar-v2 .bar-right {
-	min-width: 0;
-}
-.bar-v2 .bonus-buy-button {
-	flex-shrink: 1;
-	max-width: 100%;
-}
-html:not(:lang(en)) .bar-v2 .bonus-buy-button > span {
-	line-height: 1.1;
-}
 
 /* ---------- Premium symbols: an inked, paper-textured colour fill over the whole cell for the three paying characters ---------- */
 /* One flat colour per tier (Keeper > Traveler > Guardian), no gradient or glow. */
@@ -3006,38 +2140,32 @@ html:not(:lang(en)) .bar-v2 .bonus-buy-button > span {
 
 /* ---------- Bonus Buy banner (owner's painted lettering, English only, and not in social mode: the words are part of the
    picture ("BUY" is restricted on Stake.US), so those keep the translated text button) ---------- */
-html:lang(en) .bonus-buy-button.painted {
-	--banner: var(--banner-bloom);
-	position: relative;
-	isolation: isolate;
-	border-color: transparent !important;
-	background: none !important;
-	box-shadow: none !important;
-}
-html:lang(en) .blight .bonus-buy-button.painted {
-	--banner: var(--banner-blight);
-}
 /* The label stays in the layout (it sizes the button) but the banner is what shows. */
-html:lang(en) .bonus-buy-button.painted > * {
-	visibility: hidden;
-}
-html:lang(en) .bonus-buy-button.painted::before {
-	content: '';
-	position: absolute;
-	inset: -12px -4px;
-	z-index: -1;
-	background: var(--banner) center / contain no-repeat;
-	transition: transform 0.15s;
-}
-html:lang(en) .bonus-buy-button.painted:hover:not(:disabled)::before {
-	transform: scale(1.04);
-}
-html:lang(en) .bonus-buy-button.painted:active:not(:disabled) {
-	transform: translateY(2px);
-}
-html:lang(en) .bonus-buy-button.painted:disabled::before {
-	filter: grayscale(0.6);
-	opacity: 0.55;
-}
 
 /* ---------- Wild and Scatter: the owner's drawings, each on an inked colour tile ---------- */
+
+/* ---------- Wide layouts: the bar shows the win, so the rail belongs to the Bonus Buy sign ---------- */
+.with-sign .info-rail > .win-presentation:not(.warn) { display: none; }
+.with-sign .info-rail > .win-presentation.warn strong { display: none; }
+/* The line being counted is told on the cabinet's lower rail, right under the reels. */
+.board-wrap > .line-detail {
+	position: absolute;
+	right: 60px;
+	bottom: 4px;
+	left: 60px;
+	z-index: 9;
+	overflow: hidden;
+	color: var(--win-hi, #ffe58a);
+	font-size: 17px;
+	font-weight: 800;
+	line-height: 30px;
+	letter-spacing: 0.4px;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.board-wrap.telling .cabinet-bottom { opacity: 0; }
+.portrait .board-wrap > .line-detail { right: 12px; left: 12px; font-size: 15px; }
+/* A slightly larger name plate where there is room for it. */
+.petal-world:not(.portrait):not(.mini):not(.short-landscape) .title-lockup h1.logo-title { --logo-h: 58px; }
