@@ -126,7 +126,7 @@
   "guideBonus": "Bonuskøb viser bonusvalgene. Hvert køb viser den fulde pris og skal bekræftes.",
   "guideWorld": "Bloom og Blight skifter verden mellem runderne.",
   "guideIcons": "? åbner disse regler, skyderne åbner indstillinger, og højttaleren slår al lyd til eller fra.",
-  "guideSettings": "I {settings} slår {sound} al lyd til eller fra, {reduceMotion} dæmper animationerne, og {turbo} gør dem kortere.",
+  "guideSettings": "I {settings} slår {music} musikken og {sound} alle andre lyde til eller fra, {reduceMotion} dæmper animationerne, og {turbo} gør dem kortere.",
   "guideScreens": "På gevinst- og free spins-skærme viser {skipCount} det endelige beløb med det samme, {continue} lukker skærmen, og {startFreeSpins} starter funktionen. Mellemrum eller Enter gør det samme; Esc stopper også autospil.",
   "guideClose": "× lukker ethvert panel. Esc lukker også paneler og stopper autospil.",
   "guideReplay": "I en genafspilning viser {play} den optagede runde, og {playAgain} viser den én gang til. Indsatser er slået fra.",
@@ -137,5 +137,8 @@
   "tabLines": "Gevinstlinjer",
   "valuesAtBet": "Beløb vist for en indsats på {bet}.",
   "wildCard": "Erstatter alle betalende symboler og udvider sig over to hjul.",
-  "scatterCard": "3 Scatters hvor som helst giver 10 gratis spins."
+  "scatterCard": "3 Scatters hvor som helst giver 10 gratis spins.",
+  "music": "Musik",
+  "megaWin": "Megagevinst",
+  "epicWin": "Episk gevinst"
 }

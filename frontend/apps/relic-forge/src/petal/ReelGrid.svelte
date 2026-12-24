@@ -10,6 +10,7 @@
 	import ReelVfxCanvas from './ReelVfxCanvas.svelte';
 	import PaylineBird from './PaylineBird.svelte';
 	import './animations.css';
+	import './wins.css';
 	let {
 		board,
 		world,

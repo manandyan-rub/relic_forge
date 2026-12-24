@@ -126,7 +126,7 @@
   "guideBonus": "Bonus satın alma bonus seçeneklerini gösterir. Her satın alma toplam maliyeti gösterir ve onay gerektirir.",
   "guideWorld": "Bloom ve Blight turlar arasında dünyayı değiştirir.",
   "guideIcons": "? bu kuralları açar, kaydırıcılar ayarları açar, hoparlör tüm sesi açar veya kapatır.",
-  "guideSettings": "{settings} bölümünde {sound} tüm sesi açar veya kapatır, {reduceMotion} animasyonları sakinleştirir ve {turbo} onları kısaltır.",
+  "guideSettings": "{settings} bölümünde {music} müziği, {sound} diğer sesleri açar veya kapatır, {reduceMotion} animasyonları sakinleştirir ve {turbo} onları kısaltır.",
   "guideScreens": "Kazanç ve ücretsiz dönüş ekranlarında {skipCount} son tutarı hemen gösterir, {continue} ekranı kapatır ve {startFreeSpins} özelliği başlatır. Boşluk veya Enter aynı işi yapar; Esc ayrıca otomatik oyunu durdurur.",
   "guideClose": "× herhangi bir paneli kapatır. Esc de panelleri kapatır ve otomatik oyunu durdurur.",
   "guideReplay": "Tekrar izlemede {play} kaydedilen turu gösterir, {playAgain} onu bir kez daha gösterir. Bahis kapalıdır.",
@@ -137,5 +137,8 @@
   "tabLines": "Çizgiler",
   "valuesAtBet": "Tutarlar {bet} bahis içindir.",
   "wildCard": "Tüm ödeme sembollerinin yerine geçer ve iki makarayı doldurur.",
-  "scatterCard": "Herhangi bir yerde 3 Scatter 10 bedava dönüş verir."
+  "scatterCard": "Herhangi bir yerde 3 Scatter 10 bedava dönüş verir.",
+  "music": "Müzik",
+  "megaWin": "Mega kazanç",
+  "epicWin": "Efsanevi kazanç"
 }

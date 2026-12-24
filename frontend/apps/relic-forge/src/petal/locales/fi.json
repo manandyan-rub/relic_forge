@@ -126,7 +126,7 @@
   "guideBonus": "Bonusosto näyttää bonusvaihtoehdot. Jokainen osto näyttää koko hinnan ja vaatii vahvistuksen.",
   "guideWorld": "Bloom ja Blight vaihtavat maailmaa kierrosten välillä.",
   "guideIcons": "? avaa nämä säännöt, liukusäätimet avaavat asetukset ja kaiutin kytkee kaikki äänet päälle tai pois.",
-  "guideSettings": "Kohdassa {settings} {sound} kytkee kaikki äänet päälle tai pois, {reduceMotion} rauhoittaa animaatioita ja {turbo} lyhentää niitä.",
+  "guideSettings": "Kohdassa {settings} {music} kytkee musiikin ja {sound} muut äänet päälle tai pois, {reduceMotion} rauhoittaa animaatioita ja {turbo} lyhentää niitä.",
   "guideScreens": "Voitto- ja ilmaiskierrosnäytöissä {skipCount} näyttää loppusumman heti, {continue} sulkee näytön ja {startFreeSpins} käynnistää ominaisuuden. Välilyönti tai Enter tekee saman; Esc pysäyttää myös automaattipelin.",
   "guideClose": "× sulkee minkä tahansa paneelin. Esc myös sulkee paneelit ja pysäyttää automaattipelin.",
   "guideReplay": "Uusinnassa {play} näyttää tallennetun kierroksen ja {playAgain} näyttää sen vielä kerran. Panostus on pois päältä.",
@@ -137,5 +137,8 @@
   "tabLines": "Voittolinjat",
   "valuesAtBet": "Summat panoksella {bet}.",
   "wildCard": "Korvaa kaikki maksavat symbolit ja laajenee kahdelle rullalle.",
-  "scatterCard": "3 Scatteria missä tahansa antaa 10 ilmaiskierrosta."
+  "scatterCard": "3 Scatteria missä tahansa antaa 10 ilmaiskierrosta.",
+  "music": "Musiikki",
+  "megaWin": "Megavoitto",
+  "epicWin": "Eeppinen voitto"
 }

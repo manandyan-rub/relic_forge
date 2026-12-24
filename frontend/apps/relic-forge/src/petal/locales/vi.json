@@ -126,7 +126,7 @@
   "guideBonus": "Mua thưởng hiển thị các lựa chọn thưởng. Mỗi lần mua hiển thị tổng chi phí và cần xác nhận.",
   "guideWorld": "Bloom và Blight đổi thế giới giữa các vòng.",
   "guideIcons": "? mở luật này, thanh trượt mở cài đặt, loa bật hoặc tắt toàn bộ âm thanh.",
-  "guideSettings": "Trong {settings}, {sound} bật hoặc tắt mọi âm thanh, {reduceMotion} làm hoạt ảnh nhẹ nhàng hơn và {turbo} rút ngắn chúng.",
+  "guideSettings": "Trong {settings}, {music} bật hoặc tắt nhạc, {sound} bật hoặc tắt các âm thanh khác, {reduceMotion} làm hoạt ảnh nhẹ nhàng hơn và {turbo} rút ngắn chúng.",
   "guideScreens": "Trên màn hình thắng và lượt quay miễn phí, {skipCount} hiện ngay số tiền cuối cùng, {continue} đóng màn hình và {startFreeSpins} khởi động tính năng. Phím cách hoặc Enter cũng làm như vậy; Esc còn dừng tự động chơi.",
   "guideClose": "× đóng mọi bảng. Esc cũng đóng bảng và dừng tự động chơi.",
   "guideReplay": "Khi xem lại, {play} hiển thị vòng đã ghi và {playAgain} hiển thị thêm một lần nữa. Đặt cược bị tắt.",
@@ -137,5 +137,8 @@
   "tabLines": "Đường thắng",
   "valuesAtBet": "Số tiền theo mức cược {bet}.",
   "wildCard": "Thay thế mọi biểu tượng trả thưởng và mở rộng phủ kín hai cuộn.",
-  "scatterCard": "3 Scatter ở bất kỳ đâu tặng 10 vòng quay miễn phí."
+  "scatterCard": "3 Scatter ở bất kỳ đâu tặng 10 vòng quay miễn phí.",
+  "music": "Nhạc",
+  "megaWin": "Thắng cực lớn",
+  "epicWin": "Thắng huyền thoại"
 }

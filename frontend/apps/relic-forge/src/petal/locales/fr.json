@@ -126,7 +126,7 @@
   "guideBonus": "Achat de bonus affiche les choix de bonus. Chaque achat affiche son coût total et doit être confirmé.",
   "guideWorld": "Bloom et Blight changent de monde entre les manches.",
   "guideIcons": "? ouvre ces règles, les curseurs ouvrent les réglages et le haut-parleur active ou coupe tout le son.",
-  "guideSettings": "Dans {settings}, {sound} active ou coupe tout le son, {reduceMotion} adoucit les animations et {turbo} les raccourcit.",
+  "guideSettings": "Dans {settings}, {music} active ou coupe la musique et {sound} les autres sons, {reduceMotion} adoucit les animations et {turbo} les raccourcit.",
   "guideScreens": "Sur les écrans de gain et de tours gratuits, {skipCount} affiche aussitôt le montant final, {continue} ferme l’écran et {startFreeSpins} démarre la fonction. Espace ou Entrée font de même ; Échap arrête aussi le jeu automatique.",
   "guideClose": "× ferme n’importe quel panneau. Échap ferme aussi les panneaux et arrête le jeu automatique.",
   "guideReplay": "Dans une rediffusion, {play} montre la manche enregistrée et {playAgain} la montre une fois de plus. Les mises sont désactivées.",
@@ -137,5 +137,8 @@
   "tabLines": "Lignes",
   "valuesAtBet": "Montants affichés pour une mise de {bet}.",
   "wildCard": "Remplace tout symbole payant et s’étend sur deux rouleaux.",
-  "scatterCard": "3 Scatters n’importe où offrent 10 tours gratuits."
+  "scatterCard": "3 Scatters n’importe où offrent 10 tours gratuits.",
+  "music": "Musique",
+  "megaWin": "Méga gain",
+  "epicWin": "Gain épique"
 }

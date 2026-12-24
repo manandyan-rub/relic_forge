@@ -126,7 +126,7 @@
   "guideBonus": "Bonus Buy shows the bonus choices. Each purchase shows its full cost and must be confirmed.",
   "guideWorld": "Bloom and Blight switch between the two worlds between rounds.",
   "guideIcons": "? opens these rules, the sliders open settings, and the speaker turns all sound on or off.",
-  "guideSettings": "In {settings}, {sound} turns all sound on or off, {reduceMotion} calms the animations, and {turbo} shortens them.",
+  "guideSettings": "In {settings}, {music} turns the music on or off, {sound} does the same for all other sounds, {reduceMotion} calms the animations, and {turbo} shortens them.",
   "guideScreens": "On win and Free Spins screens, {skipCount} shows the final amount at once, {continue} closes the screen and {startFreeSpins} begins the feature. Space or Enter does the same; Esc also stops autoplay.",
   "guideClose": "× closes any panel. Esc also closes panels and stops autoplay.",
   "guideReplay": "In a replay, {play} shows the recorded round and {playAgain} shows it once more. Betting is turned off.",
@@ -137,5 +137,8 @@
   "tabLines": "Paylines",
   "valuesAtBet": "Amounts shown for a bet of {bet}.",
   "wildCard": "Substitutes for every paying symbol and expands to fill two reels.",
-  "scatterCard": "3 Scatters anywhere award 10 Free Spins."
+  "scatterCard": "3 Scatters anywhere award 10 Free Spins.",
+  "music": "Music",
+  "megaWin": "Mega Win",
+  "epicWin": "Epic Win"
 }

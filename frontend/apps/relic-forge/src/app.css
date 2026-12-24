@@ -309,65 +309,6 @@ input:focus-visible {
 	grid-template-columns: repeat(5, 1fr);
 	pointer-events: none;
 }
-.expanded-wild {
-	position: relative;
-	grid-row: 1;
-	margin: 3px;
-	overflow: hidden;
-	border: 2.5px solid var(--ink);
-	border-radius: 10px;
-	color: #9cb974;
-	background: #36573a;
-	box-shadow:
-		inset 0 0 0 2px #e9cf8c,
-		0 0 18px #f7e2a580;
-	animation: expand 0.5s ease-out;
-}
-.expanded-wild > svg {
-	width: 100%;
-	height: 100%;
-	opacity: 0.8;
-}
-.wild-badge {
-	position: absolute;
-	top: 38%;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	width: 100%;
-	padding: 8px 0;
-	border-block: 2px solid var(--ink);
-	color: #fff1c1;
-	background: #2b4a2f;
-	box-shadow: 0 0 0 1px #e9cf8c inset;
-}
-.wild-badge > span {
-	color: #f3d58c;
-}
-.wild-badge strong {
-	font-family: var(--display-font);
-	font-size: 42px;
-	font-weight: 800;
-	line-height: 1;
-	text-shadow: 0 2px 0 var(--ink);
-}
-.wild-badge small {
-	font-size: 10px;
-	font-weight: 700;
-	line-height: 1.3;
-	letter-spacing: 1px;
-}
-.blight .expanded-wild {
-	color: #8d6d74;
-	background: #3a2228;
-	box-shadow:
-		inset 0 0 0 2px #d9a274,
-		0 0 20px #b0577f90;
-}
-.blight .wild-badge {
-	color: #f5cf93;
-	background: #2a1416;
-}
 
 /* Feature header sits on the cabinet's top rail. */
 .free-spins-banner {
@@ -744,49 +685,6 @@ input:focus-visible {
 	transform: translateX(-50%);
 }
 
-/* ---------- Paylines ---------- */
-.winning-payline {
-	--trail: #fff3cf;
-	--trail-glow: #ffcf5a;
-	--vine: #b5782d;
-	position: absolute;
-	inset: 0;
-	z-index: 4;
-	width: 100%;
-	height: 100%;
-	overflow: visible;
-	pointer-events: none;
-}
-.winning-payline[data-world='BLIGHT'] {
-	--trail: #ffe2f2;
-	--trail-glow: #e48ac2;
-	--vine: #6b2c55;
-}
-.winning-payline polyline {
-	fill: none;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-	vector-effect: non-scaling-stroke;
-}
-.payline-shadow {
-	stroke: #24170fcc;
-	stroke-width: 8;
-}
-.payline-glow {
-	stroke: var(--vine);
-	stroke-width: 5;
-	filter: drop-shadow(0 0 4px var(--trail-glow));
-}
-.payline-core {
-	stroke: var(--trail);
-	stroke-width: 2;
-	stroke-dasharray: 1;
-	animation: payline-trace 0.28s ease-out both;
-}
-.winning-payline.still * {
-	animation: none;
-}
-
 /* ---------- Portrait stage (phones) ---------- */
 .portrait .stage {
 	--mid-h: calc(var(--stage-h-px, 960px) - 340px);
@@ -885,9 +783,6 @@ input:focus-visible {
 	right: 14px;
 	font-size: 9px;
 }
-.portrait .wild-badge strong {
-	font-size: 30px;
-}
 
 /* ---------- Motion ---------- */
 @keyframes character-idle {
@@ -922,26 +817,6 @@ input:focus-visible {
 	100% {
 		opacity: 0.5;
 		transform: scale(1.1);
-	}
-}
-@keyframes expand {
-	from {
-		clip-path: inset(45% 0);
-		opacity: 0.4;
-	}
-	to {
-		clip-path: inset(0);
-		opacity: 1;
-	}
-}
-@keyframes payline-trace {
-	from {
-		stroke-dashoffset: 1;
-		opacity: 0;
-	}
-	to {
-		stroke-dashoffset: 0;
-		opacity: 1;
 	}
 }
 @keyframes big-glow {
@@ -1180,12 +1055,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 }
 
 /* Flat painted surfaces. */
-.expanded-wild {
-	border: 3px solid var(--ink);
-}
-.wild-badge {
-	border-block: 2.5px solid var(--ink);
-}
 .world-selection,
 .header-tools button,
 .win-presentation {
@@ -1212,156 +1081,7 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 .short-portrait .slot-stage {
 	--win-ratio: 1;
 }
-.expanded-wild.char-wild {
-	display: flex;
-	flex-direction: column;
-	margin: 3px;
-	overflow: hidden;
-	border: 3px solid var(--ink);
-	border-radius: 12px;
-	color: inherit;
-	background: var(--paper-noise), #f6e7c0;
-	animation: char-card-in 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) both;
-}
-.blight .expanded-wild.char-wild {
-	background: var(--paper-noise), #d3bfa6;
-}
-.char-wild-head {
-	display: grid;
-	flex: none;
-	justify-items: center;
-	gap: 1px;
-	padding: 6px 2px 5px;
-	border-bottom: 3px solid var(--ink);
-	color: #fff1c1;
-	background: #36573a;
-}
-.blight .char-wild-head {
-	background: #4a1f33;
-}
-.petal-world .char-wild-mult {
-	display: block;
-	color: #ffe08a;
-	font-family: var(--display-font);
-	font-size: clamp(30px, 3.2vw, 46px);
-	font-weight: 800;
-	line-height: 1;
-	-webkit-text-stroke: 1.5px var(--ink);
-	paint-order: stroke fill;
-	animation: char-mult-stamp 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s both;
-}
-.char-wild-head small {
-	font-size: 9.5px;
-	font-weight: 800;
-	line-height: 1.2;
-	letter-spacing: 0.8px;
-	text-align: center;
-	white-space: nowrap;
-}
-.char-wild-stage {
-	position: relative;
-	display: flex;
-	flex: 1;
-	align-items: flex-end;
-	justify-content: center;
-	min-height: 0;
-	padding: 6px 4px 10px;
-	container-type: size;
-}
 /* Flat ground shadow the character stands on. */
-.char-wild-stage::after {
-	content: '';
-	position: absolute;
-	bottom: 6px;
-	left: 18%;
-	width: 64%;
-	height: 10px;
-	border-radius: 50%;
-	background: #3a28181f;
-}
-.char-rig {
-	--ratio: 0.7;
-	position: relative;
-	z-index: 1;
-	/* Fit the stage in both directions without distorting the drawing. */
-	width: min(100cqw, calc(100cqh * var(--ratio)));
-	translate: 0 0;
-	scale: 1 1;
-	transform-origin: 50% 100%;
-	animation:
-		char-rise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.12s both,
-		char-breathe 3.4s ease-in-out 0.9s infinite;
-	animation-delay: 0.12s, calc(0.9s + var(--delay, 0s));
-}
-.char-base {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	-webkit-user-drag: none;
-}
-.char-part {
-	position: absolute;
-	-webkit-user-drag: none;
-	animation-duration: 2.4s;
-	animation-timing-function: ease-in-out;
-	animation-iteration-count: infinite;
-	animation-delay: calc(0.8s + var(--delay, 0s));
-}
-.char-part[data-anim='wave'] {
-	animation-name: char-wave;
-	animation-duration: 2.2s;
-}
-.char-part[data-anim='lift'] {
-	animation-name: char-lift;
-	animation-duration: 2.8s;
-}
-.char-part[data-anim='tap'] {
-	animation-name: char-tap;
-	animation-duration: 1.6s;
-}
-.char-part[data-anim='swing'],
-.char-part[data-anim='pendulum'] {
-	animation-name: char-swing;
-	animation-duration: 2s;
-}
-.char-part[data-anim='bob'] {
-	animation-name: char-lift;
-	animation-duration: 2.2s;
-}
-.char-part[data-anim='pump'] {
-	animation-name: char-pump;
-	animation-duration: 1.8s;
-}
-
-@keyframes char-card-in {
-	from {
-		clip-path: inset(100% 0 0 0 round 10px);
-	}
-	to {
-		clip-path: inset(0 0 0 0 round 10px);
-	}
-}
-@keyframes char-rise {
-	from {
-		translate: 0 45%;
-		opacity: 0;
-	}
-	to {
-		translate: 0 0;
-		opacity: 1;
-	}
-}
-@keyframes char-mult-stamp {
-	from {
-		opacity: 0;
-		scale: 1.9;
-	}
-	to {
-		opacity: 1;
-		scale: 1;
-	}
-}
 @keyframes char-breathe {
 	0%,
 	100% {
@@ -1369,21 +1089,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	}
 	50% {
 		scale: 1.012 1.028;
-	}
-}
-@keyframes char-wave {
-	0%,
-	100% {
-		rotate: 0deg;
-	}
-	30% {
-		rotate: -10deg;
-	}
-	55% {
-		rotate: 3deg;
-	}
-	75% {
-		rotate: -7deg;
 	}
 }
 @keyframes char-lift {
@@ -1395,40 +1100,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 		rotate: 7deg;
 	}
 }
-@keyframes char-tap {
-	0%,
-	60%,
-	100% {
-		rotate: 0deg;
-	}
-	75% {
-		rotate: 10deg;
-	}
-	85% {
-		rotate: -2deg;
-	}
-}
-@keyframes char-swing {
-	0%,
-	100% {
-		rotate: -10deg;
-	}
-	50% {
-		rotate: 10deg;
-	}
-}
-@keyframes char-pump {
-	0%,
-	100% {
-		rotate: 0deg;
-	}
-	40% {
-		rotate: 12deg;
-	}
-	55% {
-		rotate: 9deg;
-	}
-}
 /* Character Wild, framed window: the character stands in the room inside a rounded frame. */
 .slot-stage {
 	--win-ratio: 1.4;
@@ -1438,33 +1109,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 }
 .short-portrait .slot-stage {
 	--win-ratio: 1;
-}
-.char-wild-head {
-	padding: 8px 2px 7px;
-}
-.petal-world .char-wild-mult {
-	font-size: clamp(34px, 3.6vw, 52px);
-}
-.char-wild-stage {
-	margin: 6px 6px 7px;
-	padding: 8px 4px 6px;
-	overflow: hidden;
-	border: 2px solid var(--ink);
-	border-radius: 12px;
-	background: var(--scene) 30% 60% / cover;
-}
-.char-wild-stage::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	background: #f6e7c047;
-}
-.blight .char-wild-stage::before {
-	background: #f1d7c22e;
-}
-.char-wild-stage::after {
-	bottom: 4px;
-	background: #2a1a0f40;
 }
 .slot-stage {
 	--win-ratio: 1.55;
@@ -1479,29 +1123,12 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 .short-portrait .slot-stage {
 	--win-ratio: 1;
 }
-.char-wild-stage {
-	padding: 4px 0 2px;
-}
-.char-rig {
-	width: min(116cqw, calc(96cqh * var(--ratio)));
-}
 .feature-notes .world-description > span,
 .feature-notes .feature-hint > span {
 	white-space: normal;
 }
 /* Size the character by the window height (the column is far taller than a character is wide). */
-.char-wild-stage {
-	justify-content: center;
-}
-.char-rig {
-	flex: none;
-	width: auto;
-	height: min(78cqh, calc(150cqw / var(--ratio)));
-}
 /* Grandma's drawing leans left (her open hand reaches right): shift her toward the window centre. */
-.char-wild[data-character='bloom-grandma'] .char-rig {
-	left: 12%;
-}
 /* Gnome: gentler lift from the shoulder, and a little smaller so the flowerpot stays in the window. */
 @keyframes char-lift {
 	0%,
@@ -1512,10 +1139,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	55% {
 		rotate: 5deg;
 	}
-}
-.char-wild[data-character='bloom-gnome'] .char-rig {
-	left: 6%;
-	height: min(70cqh, calc(132cqw / var(--ratio)));
 }
 
 
@@ -1701,58 +1324,9 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 }
 
 /* Double Wild: the card spans two columns, so the character stands full height and centred. */
-.char-wild.double .char-rig,
-.char-wild.double[data-character] .char-rig {
-	left: 0;
-	height: min(88cqh, calc(92cqw / var(--ratio)));
-}
-.char-wild.double .char-wild-mult {
-	font-size: clamp(38px, 4.2vw, 60px);
-}
-.char-wild.double .char-wild-head small {
-	font-size: 11px;
-}
 
 /* Paylines pass behind the Wild cards (never over the characters); a Wild that is part
    of the shown line lights up with a pulsing gold frame and its multiplier pops. */
-.reel-window .winning-payline {
-	z-index: 2;
-}
-.char-wild.in-line {
-	border-color: #ffd877;
-	outline: 3px solid #ffd877;
-	outline-offset: -1px;
-	/* Keep the entry animation in the list: dropping it and adding it back would replay
-	   the card opening every time the line highlight ends. */
-	animation:
-		char-card-in 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) both,
-		wild-line-pulse 0.9s ease-in-out infinite;
-}
-.blight .char-wild.in-line {
-	border-color: #e48ac2;
-	outline-color: #e48ac2;
-}
-.char-wild.in-line .char-wild-mult {
-	animation: wild-mult-pop 0.9s ease-in-out infinite;
-}
-@keyframes wild-line-pulse {
-	0%,
-	100% {
-		outline-width: 2px;
-	}
-	50% {
-		outline-width: 5px;
-	}
-}
-@keyframes wild-mult-pop {
-	0%,
-	100% {
-		scale: 1;
-	}
-	50% {
-		scale: 1.12;
-	}
-}
 
 /* ---------- Clean info rail: just the win; the free-spins panel takes its place in the feature ---------- */
 .info-rail {
@@ -2169,3 +1743,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 .portrait .board-wrap > .line-detail { right: 12px; left: 12px; font-size: 15px; }
 /* A slightly larger name plate where there is room for it. */
 .petal-world:not(.portrait):not(.mini):not(.short-landscape) .title-lockup h1.logo-title { --logo-h: 58px; }
+/* Cut-out rigs (fallback for a companion without an animated sheet). */
+.stage-rig .char-base { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage-rig .char-part { position: absolute; }

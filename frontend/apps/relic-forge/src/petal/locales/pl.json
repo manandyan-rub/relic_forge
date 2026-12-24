@@ -126,7 +126,7 @@
   "guideBonus": "Kup bonus pokazuje opcje bonusu. Każdy zakup pokazuje pełny koszt i wymaga potwierdzenia.",
   "guideWorld": "Bloom i Blight zmieniają świat między rundami.",
   "guideIcons": "? otwiera te zasady, suwaki otwierają ustawienia, a głośnik włącza lub wyłącza cały dźwięk.",
-  "guideSettings": "W sekcji {settings} opcja {sound} włącza lub wyłącza cały dźwięk, {reduceMotion} uspokaja animacje, a {turbo} je skraca.",
+  "guideSettings": "W sekcji {settings} opcja {music} włącza lub wyłącza muzykę, a {sound} pozostałe dźwięki; {reduceMotion} uspokaja animacje, a {turbo} je skraca.",
   "guideScreens": "Na ekranach wygranej i darmowych obrotów {skipCount} od razu pokazuje końcową kwotę, {continue} zamyka ekran, a {startFreeSpins} uruchamia funkcję. Spacja lub Enter działają tak samo; Esc dodatkowo zatrzymuje autogrę.",
   "guideClose": "× zamyka każdy panel. Esc również zamyka panele i zatrzymuje autogrę.",
   "guideReplay": "W powtórce {play} pokazuje zapisaną rundę, a {playAgain} pokazuje ją jeszcze raz. Zakłady są wyłączone.",
@@ -137,5 +137,8 @@
   "tabLines": "Linie",
   "valuesAtBet": "Kwoty dla stawki {bet}.",
   "wildCard": "Zastępuje każdy płatny symbol i rozszerza się na dwa bębny.",
-  "scatterCard": "3 Scattery w dowolnym miejscu dają 10 darmowych spinów."
+  "scatterCard": "3 Scattery w dowolnym miejscu dają 10 darmowych spinów.",
+  "music": "Muzyka",
+  "megaWin": "Mega wygrana",
+  "epicWin": "Epicka wygrana"
 }

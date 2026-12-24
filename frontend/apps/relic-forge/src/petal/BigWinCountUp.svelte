@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tr, t, locale } from './i18n';
 	import { roomArt } from './room';
+	import { art } from './config';
 	import { stateBet } from 'state-shared';
 	import { currencyStep } from '../game/currency';
 	import { onMount } from 'svelte';
@@ -41,6 +42,11 @@
 	const liveMult = $derived(amount > 0 ? (displayed / amount) * multiplier : multiplier);
 	const tier = $derived<'big' | 'mega' | 'epic'>(liveMult >= 100 ? 'epic' : liveMult >= 50 ? 'mega' : 'big');
 
+	// The heading climbs with the count: Big from 20×, Mega from 50×, Epic from 100×.
+	const TITLES = { big: 'BIG WIN', mega: 'MEGA WIN', epic: 'EPIC WIN' } as const;
+	const heading = $derived(title ?? tr(TITLES[tier]));
+	const heroes = $derived(world === 'BLOOM' ? ['guardian', 'keeper-symbol'] : ['traveler', 'guardian']);
+
 	type FxParticle = {
 		kind: 'coin' | 'petal' | 'spark' | 'ring';
 		x: number;
@@ -59,6 +65,8 @@
 		accent?: string;
 	};
 	const fxParticles: FxParticle[] = [];
+	/** Coins and petals keep their share of the screen from popout to desktop. */
+	const fxScale = () => Math.max(0.5, Math.min(1.7, Math.min(fxWidth, fxHeight) / 620));
 	let fxWidth = 1;
 	let fxHeight = 1;
 	let fxDpr = 1;
@@ -118,7 +126,7 @@
 				y: cy,
 				vx: Math.cos(angle) * speed,
 				vy: Math.sin(angle) * speed - 90,
-				size: roll === 0 ? 9 + Math.random() * 5 : roll === 1 ? 7 + Math.random() * 5 : 3 + Math.random() * 3,
+				size: (roll === 0 ? 14 + Math.random() * 9 : roll === 1 ? 11 + Math.random() * 8 : 3.5 + Math.random() * 3.5) * fxScale(),
 				rot: Math.random() * Math.PI * 2,
 				vrot: (Math.random() - 0.5) * 8,
 				spin: Math.random() * Math.PI * 2,
@@ -156,7 +164,7 @@
 				y: Math.random() * fxHeight,
 				vx: (Math.random() - 0.5) * 60,
 				vy: isPetal ? 35 + Math.random() * 55 : -(40 + Math.random() * 70),
-				size: isPetal ? 6.5 + Math.random() * 4 : 2.6 + Math.random() * 2.5,
+				size: (isPetal ? 10 + Math.random() * 7 : 3 + Math.random() * 3) * fxScale(),
 				rot: Math.random() * Math.PI * 2,
 				vrot: (Math.random() - 0.5) * 5,
 				spin: 0,
@@ -189,7 +197,7 @@
 			// Continuous upward fountain of coins, petals, and sparks while open.
 			const rate = (counting ? 24 : 12) * intensity;
 			spawnCarry += dt * rate;
-			while (spawnCarry >= 1 && fxParticles.length < 130) {
+			while (spawnCarry >= 1 && fxParticles.length < 150) {
 				spawnCarry -= 1;
 				const roll = Math.random();
 				const fromBottom = roll < 0.6;
@@ -204,7 +212,7 @@
 					y,
 					vx: (Math.random() - 0.5) * (fromBottom ? 190 : 75),
 					vy: fromBottom ? -(320 + Math.random() * 260) : 70 + Math.random() * 90,
-					size: kind === 'coin' ? 8 + Math.random() * 4.5 : kind === 'petal' ? 6.5 + Math.random() * 4.5 : 2.6 + Math.random() * 2.8,
+					size: (kind === 'coin' ? 13 + Math.random() * 9 : kind === 'petal' ? 10 + Math.random() * 8 : 3 + Math.random() * 3) * fxScale(),
 					rot: Math.random() * Math.PI * 2,
 					vrot: (Math.random() - 0.5) * 6.5,
 					spin: Math.random() * Math.PI * 2,
@@ -283,20 +291,34 @@
 					ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
 					ctx.stroke();
 				} else if (p.kind === 'coin') {
-					const squash = Math.max(0.22, Math.abs(Math.cos(p.spin)));
+					// A gilded coin with a raised rim and a five-petal flower, seen turning.
+					const turn = Math.cos(p.spin), squash = Math.max(0.16, Math.abs(turn)), r = p.size;
 					ctx.translate(p.x, p.y);
 					ctx.rotate(p.rot);
 					ctx.scale(squash, 1);
-					ctx.fillStyle = p.color;
-					ctx.strokeStyle = p.accent ?? '#9c5f14';
-					ctx.lineWidth = 2;
+					ctx.fillStyle = '#2a160a';
 					ctx.beginPath();
-					ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+					ctx.arc(0, 0, r * 1.12, 0, Math.PI * 2);
 					ctx.fill();
-					ctx.stroke();
-					ctx.fillStyle = 'rgba(255, 250, 224, 0.55)';
+					ctx.fillStyle = p.accent ?? '#9c5f14';
 					ctx.beginPath();
-					ctx.arc(-p.size * 0.22, -p.size * 0.22, p.size * 0.34, 0, Math.PI * 2);
+					ctx.arc(0, 0, r, 0, Math.PI * 2);
+					ctx.fill();
+					ctx.fillStyle = p.color;
+					ctx.beginPath();
+					ctx.arc(-r * 0.06, -r * 0.08, r * 0.84, 0, Math.PI * 2);
+					ctx.fill();
+					ctx.fillStyle = p.accent ?? '#9c5f14';
+					ctx.beginPath();
+					for (let k = 0; k < 5; k++) {
+						const q = (k / 5) * Math.PI * 2 - Math.PI / 2;
+						ctx.moveTo(Math.cos(q) * r * 0.36 + r * 0.2, Math.sin(q) * r * 0.36);
+						ctx.arc(Math.cos(q) * r * 0.36, Math.sin(q) * r * 0.36, r * 0.2, 0, Math.PI * 2);
+					}
+					ctx.fill();
+					ctx.fillStyle = `rgba(255, 252, 230, ${0.25 + 0.6 * Math.max(0, turn)})`;
+					ctx.beginPath();
+					ctx.ellipse(-r * 0.34, -r * 0.42, r * 0.3, r * 0.15, -0.7, 0, Math.PI * 2);
 					ctx.fill();
 				} else if (p.kind === 'petal') {
 					ctx.translate(p.x, p.y);
@@ -431,11 +453,16 @@
 		{#if !reduced}<canvas bind:this={fxCanvas} class="big-win-canvas"></canvas>{/if}
 	</div>
 	<div class="count-content">
-		<p class="count-kicker">{kicker ?? tr("THE LAST PETAL")}</p>
-		<h2 id={`${id}-heading`}>{title ?? tr("BIG WIN")}</h2>
-		<div class="count-amount" dir="ltr" style={`--amount-characters:${Math.max(6, target.length)}`} aria-hidden="true">
-			<strong class="count-target">{target}</strong>
-			<strong class="count-value">{format(displayed)}</strong>
+		{#if kicker}<p class="count-kicker">{kicker}</p>{/if}
+		{#key heading}<h2 id={`${id}-heading`} data-text={heading}><span>{heading}</span></h2>{/key}
+		<div class="count-stage">
+			{#each heroes as role, i (role)}<img class="count-hero" class:right={i === 1} src={art(world, role)} alt="" draggable="false" />{/each}
+			<div class="count-plate">
+				<div class="count-amount" dir="ltr" style={`--amount-characters:${Math.max(6, target.length)}`} aria-hidden="true">
+					<strong class="count-target">{target}</strong>
+					<strong class="count-value">{format(displayed)}</strong>
+				</div>
+			</div>
 		</div>
 		<p id={`${id}-total`} class="visually-hidden">{t('youWon')} {target} · {ratio} {t('bet')}.</p>
 		<span class="count-multiplier" dir="ltr">{ratio}</span>
@@ -499,21 +526,21 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		background: radial-gradient(ellipse 68% 64% at 50% 48%, rgba(16, 26, 15, 0.66) 0%, rgba(9, 14, 9, 0.9) 100%);
+		background: radial-gradient(ellipse 70% 66% at 50% 48%, rgba(34, 74, 40, 0.5) 0%, rgba(9, 24, 14, 0.9) 100%);
 	}
 	.big-win-count[data-world='BLIGHT'] .count-backdrop::after {
-		background: radial-gradient(ellipse 68% 64% at 50% 48%, rgba(28, 14, 18, 0.68) 0%, rgba(12, 6, 8, 0.92) 100%);
+		background: radial-gradient(ellipse 70% 66% at 50% 48%, rgba(92, 28, 84, 0.5) 0%, rgba(24, 7, 28, 0.92) 100%);
 	}
 	.count-aura {
 		position: absolute;
 		left: 50%;
 		top: 48%;
-		width: min(86vw, 760px);
-		height: min(62vh, 520px);
+		width: min(110vw, 1000px);
+		height: min(86vh, 700px);
 		transform: translate(-50%, -50%);
 		border-radius: 50%;
 		background: radial-gradient(ellipse at center, var(--count-glow) 0%, transparent 68%);
-		opacity: 0.55;
+		opacity: 0.6;
 		z-index: 1;
 		animation: aura-breathe 1.6s ease-in-out infinite alternate;
 	}
@@ -526,141 +553,227 @@
 		pointer-events: none;
 	}
 	.count-content {
+		--plate: min(100vw - 56px, 880px, 122vh);
 		position: relative;
 		z-index: 3;
 		display: grid;
 		justify-items: center;
 		width: 100%;
 		min-width: 0;
-		animation: win-modal-in 0.34s cubic-bezier(0.2, 1.15, 0.3, 1) both;
+		animation: win-modal-in 0.4s cubic-bezier(0.2, 1.3, 0.3, 1) both;
 	}
+	.big-win-count[data-tier='mega'] .count-content { animation: tier-shake 0.5s ease-out both; }
+	.big-win-count[data-tier='epic'] .count-content { animation: tier-shake-hard 0.62s ease-out both; }
 	.count-kicker {
-		display: inline-flex;
-		align-items: center;
-		gap: 12px;
-		margin: 0 0 14px;
-		font-size: 0.78rem;
+		margin: 0 0 4px;
+		color: var(--count-gold-hi);
+		font-size: clamp(0.95rem, 2.2vw, 1.4rem);
 		font-weight: 800;
-		letter-spacing: 0.28em;
-		color: var(--count-gold-hi);
-		text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8) !important;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
 	}
-	.count-kicker::before,
-	.count-kicker::after {
-		content: '';
-		width: 34px;
-		height: 1.5px;
-		background: linear-gradient(90deg, transparent, var(--count-gold), transparent);
-	}
+	/* Gold letters over their own ink outline. */
 	h2 {
-		margin: 0 0 18px;
-		font-family: var(--display-font, serif);
-		font-size: clamp(2.1rem, 5.6vw, 4.1rem);
-		font-style: italic;
+		position: relative;
+		z-index: 2;
+		max-width: 94vw;
+		margin: 0;
+		font-family: var(--display-font, serif) !important;
+		font-size: calc(var(--plate) * 0.142);
 		font-weight: 900;
-		letter-spacing: 0.08em;
-		color: var(--count-gold-hi);
-		-webkit-text-stroke: 1.5px #22140a;
+		line-height: 1;
+		letter-spacing: 0.01em;
+		text-align: center;
+		text-transform: uppercase;
+		isolation: isolate;
+		animation: title-slam 0.62s cubic-bezier(0.2, 1.5, 0.36, 1) both;
+	}
+	h2 span {
+		position: relative;
+		z-index: 1;
+		color: transparent;
+		background: linear-gradient(180deg, #fffdf0 14%, #ffe58e 42%, #f0a92f 66%, #b8621a 90%);
+		-webkit-background-clip: text;
+		background-clip: text;
+		font-family: inherit !important;
+	}
+	h2::before {
+		content: attr(data-text);
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		color: #2a1408;
+		-webkit-text-stroke: calc(var(--plate) * 0.026) #2a1408;
 		paint-order: stroke fill;
-		text-shadow:
-			0 4px 0 #1e120a,
-			0 0 28px var(--count-glow) !important;
-		animation: heading-pop 0.52s cubic-bezier(0.2, 1.5, 0.36, 1) both;
+		filter: drop-shadow(0 calc(var(--plate) * 0.011) 0 #2a1408) drop-shadow(0 0 26px var(--count-glow));
+	}
+	.big-win-count[data-world='BLIGHT'] h2 span { background-image: linear-gradient(180deg, #fff6fc 14%, #ffc4ee 40%, #f06cc6 66%, #a02d84 90%); }
+	.big-win-count[data-tier='mega'] h2 { font-size: calc(var(--plate) * 0.158); }
+	.big-win-count[data-tier='epic'] h2 { font-size: calc(var(--plate) * 0.172); }
+	/* The characters pop up from behind the plate and bounce with the count. */
+	.count-stage {
+		position: relative;
+		width: var(--plate);
+		margin-top: calc(var(--plate) * 0.168);
+	}
+	.count-hero {
+		position: absolute;
+		bottom: calc(100% - var(--plate) * 0.022);
+		left: calc(var(--plate) * -0.012);
+		width: calc(var(--plate) * 0.36);
+		transform-origin: 50% 100%;
+		animation:
+			hero-rise 0.6s cubic-bezier(0.2, 1.25, 0.35, 1) 0.16s both,
+			hero-bounce 0.72s ease-in-out 0.8s infinite alternate;
+		-webkit-user-drag: none;
+	}
+	.count-hero.right {
+		right: calc(var(--plate) * -0.012);
+		left: auto;
+		animation-delay: 0.26s, 1.12s;
+	}
+	.big-win-count[data-counting='false'] .count-hero { animation-duration: 0.6s, 0.36s; }
+	.count-plate {
+		position: relative;
+		display: grid;
+		place-items: center;
+		min-height: calc(var(--plate) * 0.2);
+		padding: calc(var(--plate) * 0.022) calc(var(--plate) * 0.05);
+		isolation: isolate;
+	}
+	.count-plate::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border: calc(var(--plate) * 0.058) solid transparent;
+		border-image: var(--cabinet) 120 fill / calc(var(--plate) * 0.058) / 0 stretch;
+		filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.62));
 	}
 	.count-amount {
 		display: grid;
 		max-width: 100%;
-		color: var(--count-gold-hi);
-		font-size: min(clamp(2.8rem, 14vw, 11rem), calc((100vw - 48px) / (var(--amount-characters) * 0.72)));
+		color: #fff3bd;
+		font-size: min(calc(var(--plate) * 0.17), calc(var(--plate) * 0.88 / (var(--amount-characters) * 0.6)));
 		font-family: var(--display-font, serif);
-		font-weight: 900;
 		font-variant-numeric: tabular-nums lining-nums;
-		line-height: 1.12;
-		-webkit-text-stroke: 2px #1f130a;
+		line-height: 1.05;
+		-webkit-text-stroke: calc(var(--plate) * 0.011) #2a1408;
 		paint-order: stroke fill;
-		text-shadow:
-			0 6px 0 #1c1108,
-			0 0 38px var(--count-glow) !important;
+		filter: drop-shadow(0 calc(var(--plate) * 0.006) 0 #2a1408);
 		white-space: nowrap;
 	}
-	.count-amount strong { grid-area: 1 / 1; text-align: right; }
+	.count-amount strong { grid-area: 1 / 1; font-family: inherit; font-weight: 900; text-align: right; }
 	.count-target { visibility: hidden; }
+	.big-win-count[data-counting='false'] .count-amount { animation: amount-done 0.55s cubic-bezier(0.2, 1.6, 0.35, 1) both; }
 	.count-multiplier {
-		margin-top: 22px;
-		padding: 9px 26px;
-		border: 1.5px solid var(--count-gold);
+		position: relative;
+		z-index: 2;
+		margin-top: calc(var(--plate) * -0.022);
+		padding: 0.2em 1.1em 0.26em;
+		border: 2.5px solid var(--count-gold-hi);
 		border-radius: 999px;
-		background: rgba(14, 18, 12, 0.72);
-		color: var(--count-gold-hi);
-		font-size: clamp(1.05rem, 3vw, 1.55rem);
-		font-weight: 800;
+		outline: 2.5px solid #2a1408;
+		background: linear-gradient(180deg, #ff9a7c, #d8453c 46%, #8e1f2b);
+		color: #fff9e8;
+		font-size: clamp(1.1rem, calc(var(--plate) * 0.037), 2rem);
+		font-weight: 900;
 		font-variant-numeric: tabular-nums;
-		box-shadow:
-			inset 0 1px 0 rgba(255, 244, 210, 0.3),
-			0 6px 18px rgba(0, 0, 0, 0.55),
-			0 0 18px var(--count-glow) !important;
-		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8) !important;
 	}
-	.big-win-count[data-counting='false'] .count-multiplier {
-		animation: mult-done 0.5s cubic-bezier(0.2, 1.5, 0.35, 1) both;
-	}
+	.big-win-count[data-world='BLIGHT'] .count-multiplier { background: linear-gradient(180deg, #ff9fe0, #b83c93 46%, #571a4c); }
+	.big-win-count[data-counting='false'] .count-multiplier { animation: mult-done 0.5s cubic-bezier(0.2, 1.5, 0.35, 1) both; }
 	.count-continue {
-		margin-top: 34px;
-		min-width: 184px;
-		padding: 14px 32px;
-		border: 1.5px solid var(--count-gold-hi);
-		border-radius: 13px;
-		background: linear-gradient(180deg, var(--count-gold-hi) 0%, var(--count-gold) 52%, var(--count-gold-lo) 100%);
-		color: var(--count-ink);
-		font: 900 0.98rem / 1.2 var(--font-ui, sans-serif);
-		letter-spacing: 0.08em;
+		margin-top: clamp(14px, 3.4vh, 32px);
+		min-width: 190px;
+		min-height: 48px;
+		padding: 10px 32px;
+		border: 2.5px solid var(--count-gold-hi);
+		border-radius: 14px;
+		outline: 2.5px solid #2a1408;
+		background: linear-gradient(180deg, #fff3bd, #f0c25a 50%, #a9691c);
+		color: #2a1408;
+		font: 900 1.05rem / 1.2 var(--font-ui, sans-serif);
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		cursor: pointer;
 		user-select: none;
 		-webkit-user-select: none;
-		box-shadow:
-			inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
-			0 0 0 2px #1c1108,
-			0 8px 22px rgba(0, 0, 0, 0.62) !important;
 		transition: transform 0.14s ease, filter 0.15s ease;
 	}
 	.count-continue:hover { filter: brightness(1.08); transform: translateY(-1.5px); }
 	.count-continue:active { transform: translateY(1.5px) scale(0.97); }
-	.count-continue:focus-visible { outline: 3px solid var(--count-paper); outline-offset: 5px; }
+	.count-continue:focus-visible { outline: 3px solid var(--count-paper); outline-offset: 4px; }
 	.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 	.reduced .count-aura,
 	.reduced .count-content,
 	.reduced h2,
-	.reduced .count-multiplier { animation: none; }
+	.reduced .count-hero,
+	.reduced .count-amount,
+	.reduced .count-multiplier { animation: none !important; }
 
 	@keyframes aura-breathe {
 		from { opacity: 0.42; transform: translate(-50%, -50%) scale(0.94); }
-		to { opacity: 0.72; transform: translate(-50%, -50%) scale(1.08); }
+		to { opacity: 0.78; transform: translate(-50%, -50%) scale(1.1); }
 	}
 	@keyframes win-modal-in {
-		from { opacity: 0; transform: scale(0.92); }
+		from { opacity: 0; transform: scale(0.8); }
 		to { opacity: 1; transform: scale(1); }
 	}
-	@keyframes heading-pop {
-		0% { opacity: 0; transform: scale(0.65) translateY(12px); }
-		70% { opacity: 1; transform: scale(1.06) translateY(-2px); }
-		100% { opacity: 1; transform: scale(1) translateY(0); }
+	@keyframes title-slam {
+		0% { opacity: 0; transform: scale(2.4) rotate(-5deg); }
+		45% { opacity: 1; transform: scale(0.92) rotate(1.2deg); }
+		70% { transform: scale(1.05); }
+		100% { opacity: 1; transform: scale(1); }
+	}
+	@keyframes hero-rise {
+		from { transform: translateY(62%) scale(0.86); }
+		to { transform: translateY(0) scale(1); }
+	}
+	@keyframes hero-bounce {
+		from { transform: translateY(0) scale(1.03, 0.97) rotate(-1.6deg); }
+		to { transform: translateY(-5%) scale(0.98, 1.04) rotate(1.8deg); }
+	}
+	@keyframes amount-done {
+		0% { transform: scale(1); }
+		40% { transform: scale(1.13); }
+		100% { transform: scale(1); }
 	}
 	@keyframes mult-done {
 		0% { transform: scale(1); }
-		45% { transform: scale(1.14); }
+		45% { transform: scale(1.22); }
 		100% { transform: scale(1); }
 	}
+	@keyframes tier-shake {
+		0%, 100% { transform: translate(0, 0); }
+		15% { transform: translate(-9px, 5px); }
+		35% { transform: translate(8px, -6px); }
+		55% { transform: translate(-5px, 3px); }
+		75% { transform: translate(3px, -2px); }
+	}
+	@keyframes tier-shake-hard {
+		0%, 100% { transform: translate(0, 0) scale(1); }
+		12% { transform: translate(-16px, 9px) scale(1.03); }
+		28% { transform: translate(14px, -11px) scale(1.02); }
+		44% { transform: translate(-10px, 7px); }
+		60% { transform: translate(7px, -5px); }
+		78% { transform: translate(-4px, 2px); }
+	}
 
-	@media (max-height: 500px) {
-		.count-kicker { margin-bottom: 8px; }
-		h2 { margin-bottom: 10px; font-size: 1.45rem; }
-		.count-amount { font-size: min(18vh, calc((100vw - 48px) / (var(--amount-characters) * 0.72))); }
-		.count-multiplier { margin-top: 10px; padding: 6px 18px; }
-		.count-continue { margin-top: 16px; padding: 10px 24px; }
+	@media (max-aspect-ratio: 3 / 4) {
+		.count-content { --plate: min(100vw - 48px, 700px); }
+		h2, .big-win-count[data-tier] h2 { font-size: calc(var(--plate) * 0.172); }
+		.count-stage { margin-top: calc(var(--plate) * 0.27); }
+		.count-hero { width: calc(var(--plate) * 0.47); }
+		.count-plate { min-height: calc(var(--plate) * 0.26); }
+		.count-multiplier { font-size: 1.35rem; }
+	}
+	@media (max-height: 330px) {
+		.count-hero { display: none; }
+		.count-stage { margin-top: 8px; }
+		.count-continue { min-height: 38px; padding: 5px 22px; margin-top: 10px; }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.count-aura, .count-content, h2, .count-multiplier { animation: none; }
+		.count-aura, .count-content, h2, .count-hero, .count-amount, .count-multiplier { animation: none !important; }
 	}
 </style>

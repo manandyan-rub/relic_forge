@@ -126,7 +126,7 @@
   "guideBonus": "Bonuskauf zeigt die Bonusoptionen. Jeder Kauf zeigt die vollen Kosten und muss bestätigt werden.",
   "guideWorld": "Bloom und Blight wechseln zwischen den Runden die Welt.",
   "guideIcons": "? öffnet diese Regeln, die Regler öffnen die Einstellungen, der Lautsprecher schaltet alle Töne ein oder aus.",
-  "guideSettings": "In {settings} schaltet {sound} den gesamten Ton ein oder aus, {reduceMotion} beruhigt die Animationen und {turbo} verkürzt sie.",
+  "guideSettings": "In {settings} schaltet {music} die Musik und {sound} alle anderen Töne ein oder aus, {reduceMotion} beruhigt die Animationen und {turbo} verkürzt sie.",
   "guideScreens": "Auf Gewinn- und Freispiel-Bildschirmen zeigt {skipCount} sofort den Endbetrag, {continue} schließt den Bildschirm und {startFreeSpins} beginnt das Feature. Leertaste oder Enter tun dasselbe; Esc stoppt zusätzlich Autoplay.",
   "guideClose": "× schließt jedes Fenster. Esc schließt Fenster ebenfalls und stoppt Autoplay.",
   "guideReplay": "In einer Wiederholung zeigt {play} die aufgezeichnete Runde und {playAgain} zeigt sie noch einmal. Einsätze sind deaktiviert.",
@@ -137,5 +137,8 @@
   "tabLines": "Gewinnlinien",
   "valuesAtBet": "Beträge gelten für einen Einsatz von {bet}.",
   "wildCard": "Ersetzt jedes Gewinnsymbol und füllt zwei Walzen.",
-  "scatterCard": "3 Scatter an beliebiger Stelle bringen 10 Freispiele."
+  "scatterCard": "3 Scatter an beliebiger Stelle bringen 10 Freispiele.",
+  "music": "Musik",
+  "megaWin": "Megagewinn",
+  "epicWin": "Epischer Gewinn"
 }

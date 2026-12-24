@@ -21,6 +21,7 @@
  import { preloadGift } from './gift';
  import PurchaseReceipt from './PurchaseReceipt.svelte';
  import WinPresentation from './WinPresentation.svelte';
+ import WinPlaque from './WinPlaque.svelte';
  import BigWinCountUp from './BigWinCountUp.svelte';
  import { createWinCountAudio } from './winCountAudio';
  import { createFreeSpinsAwardAudio } from './freeSpinsAwardAudio';
@@ -73,13 +74,14 @@
  });
  let turbo = $state(false), reduced = $state(false), sound = $state(true);
  let auto = $state(0), sequence = 0;
- // The world's bird crosses each counted line, then bursts. Idle cycling leaves room for the whole
- // burst; the big-win review speeds up with the number of lines.
+ // After a round the winning lines take turns, and the world's bird crosses each one. Before a big
+ // win every line flashes once in a quick run of rising notes, faster the more lines there are, so
+ // the count starts within about two seconds.
  const LINE_CYCLE_MS = 1300;
- const lineStep = $derived(winningLines.length<=4 ? 1000 : winningLines.length<=10 ? 800 : 700);
+ const lineStep = $derived(Math.round(Math.max(115, Math.min(520, 1900 / Math.max(1, winningLines.length)))));
  const BIRD_MS = 460;
  // Fast play moves on before a crossing could finish, so it keeps the plain line.
- const bird = $derived(!(turbo && busy && (feature || auto>0)));
+ const bird = $derived(!presentingLines && !(turbo && busy && (feature || auto>0)));
  let confirmAuto = $state(false);
  let panel = $state<'rules' | 'settings' | 'bonus' | null>(null);
  let receipt = $state<PurchaseReceiptData|null>(null);
@@ -138,7 +140,16 @@
  function money(n: number) { return formatCurrency(n,stateBet.currency || 'USD'); }
  // Wins count up to each new authoritative total, so multi-win rounds update incrementally.
  const winTween = new Tween(0,{duration:420,easing:cubicOut});
- $effect(()=>{const target=win;winTween.set(target,{duration:reduced||target<=winTween.target?0:Math.min(900,(turbo?180:420)+60*Math.log10(1+target/Math.max(bet,1e-9)))});});
+ $effect(()=>{const target=win;winTween.set(target,{duration:reduced||target<=winTween.target?0:presentingLines?Math.min(110,lineStep*.8):Math.min(900,(turbo?180:420)+60*Math.log10(1+target/Math.max(bet,1e-9)))});});
+ // The stamp over the reels for wins below the big-win screen.
+ let plaque = $state<{amount:number;ratio:number;id:number}|null>(null), plaqueId = 0;
+ let plaqueTimer: ReturnType<typeof setTimeout> | undefined;
+ function stampWin(amount: number, stake: number) {
+  if(reduced||!(amount>0))return;
+  clearTimeout(plaqueTimer);plaque={amount,ratio:amount/stake,id:++plaqueId};
+  plaqueTimer=setTimeout(()=>{plaque=null;},turbo?900:1500);
+ }
+ function clearStamp(){clearTimeout(plaqueTimer);plaque=null;}
  const shownWin = $derived(winTween.current===win?win:Math.floor(winTween.current/currencyStep(stateBet.currency))*currencyStep(stateBet.currency));
  const shownFeatureWin = $derived(Math.max(0, shownWin - featureBase));
  // Page-relative, like every other picture, so an uploaded build finds them at any path.
@@ -234,22 +245,28 @@
    finishSummary=done;abort.signal.addEventListener('abort',done,{once:true});
   });
  }
- function presentWinningLines() {
-  if(!mounted || !showWinningLines || !winningLines.length || reduced) return Promise.resolve();
+ /** `from` is what the round had won before these lines; the win meter climbs line by line. */
+ function presentWinningLines(from: number, total: number) {
+  if(!mounted || !showWinningLines || !winningLines.length || reduced) {win=total;return Promise.resolve();}
   presentingLines=true;activeWin=0;
-  playLineCue(0, true);
+  const count=winningLines.length, step=lineStep;
+  let running=from;
+  const countLine=(index: number)=>{
+   running+=lineStake*winningLines[index].win/100;
+   win=index+1>=count?total:Math.min(total,running);
+   playLineCue(index,true);
+  };
+  countLine(0);
   return new Promise<void>(resolve=>{
-   const count=winningLines.length;
-   const step=lineStep;
    let timer: ReturnType<typeof setTimeout>;
-   const done=()=>{clearTimeout(timer);abort.signal.removeEventListener('abort',done);finishLines=undefined;presentingLines=false;showWinningLines=false;resolve();};
+   const done=()=>{clearTimeout(timer);abort.signal.removeEventListener('abort',done);finishLines=undefined;presentingLines=false;showWinningLines=false;win=total;resolve();};
    const next=()=>{
     if(activeWin+1>=count)return done();
-    activeWin++;playLineCue(activeWin, true);
-    // The last line stays a little longer so its burst is seen before the money count.
-    timer=setTimeout(next,activeWin+1===count&&!turbo?step+300:step);
+    activeWin++;countLine(activeWin);
+    // A breath on the last line before the count takes over.
+    timer=setTimeout(next,activeWin+1===count&&!turbo?step+320:step);
    };
-   timer=setTimeout(next,count===1&&!turbo?step+300:step);
+   timer=setTimeout(next,count===1&&!turbo?step+320:step);
    finishLines=done;abort.signal.addEventListener('abort',done,{once:true});
   });
  }
@@ -275,10 +292,10 @@
   suppressLineClick=false;event.preventDefault();event.stopImmediatePropagation();
  }
  function cancelLinePointer() {suppressLineClick=false;}
- function chime(kind: 'win' | 'wild') {
+ function chime(kind: 'win' | 'wild', amount = win) {
   if (!sound || !mounted) return;
   const s=cues();if(!s)return;
-  if(kind==='wild')s.wild(world);else s.win(world,win/Math.max(bet,1e-9));
+  if(kind==='wild')s.wild(world);else s.win(world,amount/Math.max(bet,1e-9));
  }
  function fail(e: unknown) { spinAudio?.stop();awardAudio?.stop();countAudio?.stop();finishBigWin?.();finishSummary?.();finishFreeSpinsAward?.();error=e instanceof Error?tr(e.message):tr('The round could not be presented safely.'); blocked=true;busy=false;moving=false;auto=0; }
  function choose(next: World) { if (locked || !available(next)) return; spinAudio?.stop();awardAudio?.stop();world=next;stateBet.activeBetModeKey=next;board=initialBoard();wilds=[];win=0;receipt=null;winningLines=[];activeWin=0;showWinningLines=false;reaction='idle'; }
@@ -289,8 +306,8 @@
    reaction='spin';moving=true;
    if(animate&&!document.hidden)prepareSpinAudio()?.start();
    if (!feature) wilds=[];
-   winningLines=[];activeWin=0;showWinningLines=false;
-   if(animate&&!reduced){const end=Date.now()+(feature?200:260)*(turbo?.3:1);while(mounted&&!quick&&Date.now()<end)await wait(25,true);}
+   winningLines=[];activeWin=0;showWinningLines=false;clearStamp();
+   if(animate&&!reduced){const end=Date.now()+(feature?150:180)*(turbo?.3:1);while(mounted&&!quick&&Date.now()<end)await wait(25,true);}
    if(!mounted) return;
    board=e.board!;moving=false;
    // Free Spins are coming: fetch the gift opening while the reels stop.
@@ -309,10 +326,12 @@
    winningLines=e.wins??[];activeWin=0;lineStake=stake;lineAudioPlayed=new Set();showWinningLines=winningLines.length>0;
    if(animate && winningLines.length>0) playLineCue(0, false);
   } else if(e.type==='setTotalWin') {
-   win=amount(e.amount);
-   if(win/stake>=20 && !feature && animate){await presentWinningLines();if(!mounted)return;}
+   const before=win,total=amount(e.amount);
+   if(total/stake>=20 && !feature && animate){await presentWinningLines(before,total);if(!mounted)return;}
+   win=total;
    if(e.amount!>0){reaction=win/stake>=20?'big':'win';if(animate){
-    if(reaction!=='big'||reduced)chime('win');
+    if(reaction!=='big'||feature)stampWin(total-before,stake);
+    if(reaction!=='big'||reduced||feature)chime('win',total-before);
     // Free Spins and autoplay move on by themselves: hold until the bird has crossed and burst.
     await wait(showWinningLines&&bird&&(feature||auto>0)?900:220);
    }}
@@ -458,7 +477,7 @@
     catch(e){fail(e);}
    }else void consume(round,stake,true).then(()=>{if(mounted){stateBet.betToResume=null;busy=false;reaction='idle';}}).catch(fail);
   }else{busy=false;if(replay()){blocked=true;error=tr('This replay has no authoritative round.');}}
-  return()=>{mounted=false;auto=0;abort.abort();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);sfx?.dispose();spinAudio?.dispose();awardAudio?.dispose();countAudio?.dispose();clearInterval(timer);media.removeEventListener('change',motion);document.removeEventListener('visibilitychange',silenceHidden);window.removeEventListener('pointerdown',skipLinePointer,true);window.removeEventListener('click',skipLineClick,true);window.removeEventListener('pointercancel',cancelLinePointer,true);void audio?.close();};
+  return()=>{mounted=false;auto=0;abort.abort();clearTimeout(plaqueTimer);window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);sfx?.dispose();spinAudio?.dispose();awardAudio?.dispose();countAudio?.dispose();clearInterval(timer);media.removeEventListener('change',motion);document.removeEventListener('visibilitychange',silenceHidden);window.removeEventListener('pointerdown',skipLinePointer,true);window.removeEventListener('click',skipLineClick,true);window.removeEventListener('pointercancel',cancelLinePointer,true);void audio?.close();};
  });
  $effect(()=>{countAudio?.setMuted(!sound);sfx?.setMuted(!sound);if(!sound){spinAudio?.stop();awardAudio?.stop();}});
  $effect(()=>{if(panel==='bonus'&&!reduced)preloadGift(world);});
@@ -466,7 +485,7 @@
 </script>
 
 <svelte:window onkeydown={keydown} onkeyup={keyup}/>
-<main class="petal-world" class:blight={world==='BLIGHT'} class:in-feature={feature} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish class:with-sign={signLayout} data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${roomArt(world,fullRoom)}')`} style:--cabinet={frameArt('cabinet')} style:--corner={frameArt('corner')} style:--reels={frameArt('reels')} style:--card-frame={frameArt('tile-frame')} style:--spin-art={frameArt('spin')} style:--stop-art={frameArt('stop')} style:--knob-art={frameArt('knob')} style:--knob-on-art={frameArt('knob-on')}>
+<main class="petal-world" class:blight={world==='BLIGHT'} class:in-feature={feature} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish class:with-sign={signLayout} data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${roomArt(world,fullRoom)}')`} style:--cabinet={frameArt('cabinet')} style:--corner={frameArt('corner')} style:--reels={frameArt('reels')} style:--card-frame={frameArt('tile-frame')} style:--spin-art={frameArt('spin')} style:--stop-art={frameArt('stop')} style:--knob-art={frameArt('knob')} style:--knob-on-art={frameArt('knob-on')} style:--wild-tile={frameArt('wild-tile')}>
  <div class="scene-art"><RoomFx {world} src={roomArt(world,fullRoom)} {reduced}/></div><div class="scene-shade"></div>
  {#if feature && !reduced}<div class="feature-particles" aria-hidden="true">{#each Array.from({length:30},(_,i)=>i) as i (i)}<span style:--i={i}></span>{/each}</div>{/if}
  <svg class="svg-defs" aria-hidden="true" focusable="false"><defs>
@@ -487,6 +506,7 @@
   <CharacterStage {world} {reaction} {feature} {reduced}/>
   <div class="slot-stage">
    <div class="board-wrap" class:telling={!!lineDetail}><ReelGrid bind:this={reelGrid} {turbo} {quick} {board} {world} spinning={moving} {wilds} sticky={feature} {highlights} {winCells} {bird} birdMs={BIRD_MS} line={showWinningLines ? selectedWin : undefined} {reduced} onreelstop={reelStopped} onanticipate={()=>cues()?.anticipation(world)}/>
+    {#if plaque}<WinPlaque {world} amount={plaque.amount} ratio={plaque.ratio} id={plaque.id} format={money}/>{/if}
     <div class="line-detail" aria-live="polite" title={lineDetail}>{lineDetail}</div></div>
   </div>
   <aside class="under-reels info-rail" class:in-feature={feature}>

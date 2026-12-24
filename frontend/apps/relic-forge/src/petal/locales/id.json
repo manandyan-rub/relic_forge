@@ -126,7 +126,7 @@
   "guideBonus": "Beli Bonus menampilkan pilihan bonus. Setiap pembelian menunjukkan biaya penuh dan harus dikonfirmasi.",
   "guideWorld": "Bloom dan Blight mengganti dunia di antara ronde.",
   "guideIcons": "? membuka aturan ini, penggeser membuka pengaturan, dan speaker menyalakan atau mematikan semua suara.",
-  "guideSettings": "Di {settings}, {sound} menyalakan atau mematikan semua suara, {reduceMotion} menenangkan animasi, dan {turbo} mempersingkatnya.",
+  "guideSettings": "Di {settings}, {music} menyalakan atau mematikan musik dan {sound} suara lainnya, {reduceMotion} menenangkan animasi, dan {turbo} mempersingkatnya.",
   "guideScreens": "Di layar kemenangan dan putaran gratis, {skipCount} langsung menampilkan jumlah akhir, {continue} menutup layar, dan {startFreeSpins} memulai fitur. Spasi atau Enter melakukan hal yang sama; Esc juga menghentikan putar otomatis.",
   "guideClose": "× menutup panel apa pun. Esc juga menutup panel dan menghentikan putar otomatis.",
   "guideReplay": "Dalam tayangan ulang, {play} menampilkan ronde yang direkam dan {playAgain} menampilkannya sekali lagi. Taruhan dinonaktifkan.",
@@ -137,5 +137,8 @@
   "tabLines": "Garis",
   "valuesAtBet": "Jumlah untuk taruhan {bet}.",
   "wildCard": "Menggantikan setiap simbol pembayar dan meluas memenuhi dua gulungan.",
-  "scatterCard": "3 Scatter di mana saja memberi 10 Putaran Gratis."
+  "scatterCard": "3 Scatter di mana saja memberi 10 Putaran Gratis.",
+  "music": "Musik",
+  "megaWin": "Kemenangan Mega",
+  "epicWin": "Kemenangan Epik"
 }

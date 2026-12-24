@@ -1,0 +1,296 @@
+/* =====================================================================
+ * What happens when something wins: paylines, the amount stamped over the
+ * reels, and the Wild that grows over its reels.
+ * ===================================================================== */
+
+/* ---------- Payline: a ribbon of light with a spark running along it ---------- */
+.winning-payline {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+.winning-payline polyline {
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+.payline-shadow { stroke: var(--ink); stroke-width: 13; opacity: 0.85; }
+.payline-glow {
+	stroke: var(--win-lo);
+	stroke-width: 8;
+	filter: drop-shadow(0 0 7px var(--win-lo));
+}
+.payline-core {
+	stroke: #fffdf0;
+	stroke-width: 3.4;
+	stroke-dasharray: 1;
+	animation: payline-trace 0.26s ease-out both;
+}
+.payline-energy {
+	stroke: #fff;
+	stroke-width: 7;
+	stroke-dasharray: 0.1 0.9;
+	animation: payline-run 0.9s linear infinite;
+}
+.winning-payline.still * { animation: none; }
+@keyframes payline-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes payline-run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ---------- The amount, stamped over the reels ---------- */
+.win-plaque {
+	--s: 1;
+	position: absolute;
+	left: 50%;
+	top: 56%;
+	z-index: 10;
+	display: grid;
+	place-content: center;
+	place-items: center;
+	width: 0;
+	height: 0;
+	pointer-events: none;
+	animation: plaque-life 1.5s linear both;
+}
+.win-plaque.medium { --s: 1.25; }
+.win-plaque.large { --s: 1.55; }
+.portrait .win-plaque { --s: 0.82; }
+.portrait .win-plaque.medium { --s: 0.95; }
+.portrait .win-plaque.large { --s: 1.12; }
+.mini .win-plaque { --s: 0.8; }
+.win-plaque strong {
+	position: relative;
+	color: var(--win-hi);
+	font-family: var(--display-font);
+	font-size: calc(68px * var(--s));
+	font-weight: 900;
+	line-height: 1;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums lining-nums;
+	-webkit-text-stroke: calc(11px * var(--s)) #1d0e07;
+	paint-order: stroke fill;
+	filter: drop-shadow(0 calc(5px * var(--s)) 0 #1d0e07) drop-shadow(0 0 16px var(--win-lo));
+}
+.plaque-rays {
+	position: absolute;
+	z-index: -1;
+	width: calc(420px * var(--s));
+	height: calc(230px * var(--s));
+	border-radius: 50%;
+	background: radial-gradient(closest-side, color-mix(in srgb, var(--win-lo) 88%, #1d0e07) 0, color-mix(in srgb, var(--win-lo) 45%, transparent) 52%, transparent);
+	opacity: 0.92;
+}
+.win-plaque i {
+	position: absolute;
+	width: calc(17px * var(--s));
+	height: calc(17px * var(--s));
+	background: var(--win-hi);
+	clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+	animation: plaque-spark 0.82s cubic-bezier(0.15, 0.7, 0.4, 1) calc(0.1s + var(--d)) both;
+}
+.win-plaque i:nth-of-type(3n) {
+	width: calc(13px * var(--s));
+	height: calc(19px * var(--s));
+	border-radius: 100% 0 100% 0;
+	background: #ff9fb8;
+	clip-path: none;
+}
+.win-plaque[data-world='BLIGHT'] i:nth-of-type(3n) { background: #ff8a3c; }
+@keyframes plaque-life {
+	0% { opacity: 0; transform: scale(0.3); }
+	11% { opacity: 1; transform: scale(1.18); }
+	19% { transform: scale(0.96); }
+	25%, 74% { opacity: 1; transform: scale(1); }
+	100% { opacity: 0; transform: translateY(150px) scale(0.42); }
+}
+@keyframes plaque-spark {
+	0% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-30px * var(--s))) scale(0.3); }
+	25% { opacity: 1; }
+	100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-190px * var(--s))) scale(1.1) rotate(160deg); }
+}
+
+/* ---------- Expanded Wild ---------- */
+.char-wild {
+	position: relative;
+	grid-row: 1;
+	min-width: 0;
+	margin: 1px 2px;
+	overflow: hidden;
+	border-radius: 14px;
+	background: var(--wild-tile) center / cover;
+	isolation: isolate;
+	/* Grows out of the cell the Wild landed on. */
+	animation: wild-grow 0.44s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+	container-type: size;
+}
+@keyframes wild-grow {
+	from {
+		clip-path: inset(calc(var(--seed, 2) * 20%) 0 calc((4 - var(--seed, 2)) * 20%) 0 round 12px);
+		filter: brightness(2.1);
+	}
+	60% { clip-path: inset(0 0 0 0 round 14px); filter: brightness(1.5); }
+	to { clip-path: inset(0 0 0 0 round 14px); filter: brightness(1); }
+}
+.char-wild.double { transform-origin: calc(25% + var(--seed-side, 0) * 50%) 50%; }
+.wild-rays {
+	position: absolute;
+	left: 50%;
+	top: 52%;
+	z-index: -1;
+	width: 240cqh;
+	aspect-ratio: 1;
+	translate: -50% -50%;
+}
+.wild-rays::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: repeating-conic-gradient(color-mix(in srgb, var(--trim-hi) 30%, transparent) 0 8deg, transparent 8deg 24deg);
+	-webkit-mask: radial-gradient(closest-side, #000 8%, transparent 62%);
+	mask: radial-gradient(closest-side, #000 8%, transparent 62%);
+	animation: card-rays 26s linear infinite;
+}
+.wild-frame {
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+	border: 27px solid transparent;
+	border-image: var(--card-frame) 72 / 27px / 0 stretch;
+}
+.portrait .wild-frame { border-width: 19px; border-image-width: 19px; }
+.mini .wild-frame { border-width: 17px; border-image-width: 17px; }
+.char-wild-stage {
+	position: absolute;
+	inset: 0 9px 30px;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+}
+/* A pool of light on the ground under the character. */
+.char-wild-stage::after {
+	content: '';
+	position: absolute;
+	bottom: -8px;
+	left: 50%;
+	z-index: -1;
+	width: min(94%, 60cqh);
+	height: 13cqh;
+	translate: -50% 0;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, #1d0e07b8 0 30%, color-mix(in srgb, var(--trim-hi) 42%, transparent) 62%, transparent);
+}
+.char-wild .char-rig {
+	position: relative;
+	flex: none;
+	/* The drawing has empty air above the head and at the sides: size by the figure, not the frame. */
+	height: min(82cqh, calc(172cqw * 1.411));
+	aspect-ratio: 360 / 508;
+	transform-origin: 50% 96%;
+	animation: wild-jump 0.62s cubic-bezier(0.25, 0.9, 0.35, 1) 0.2s both;
+}
+.char-wild.double .char-rig { height: min(90cqh, calc(136cqw * 1.411)); }
+.char-loop-img,
+.char-loop-canvas {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: 50% 100%;
+	-webkit-user-drag: none;
+}
+.char-loop-img.canvas-ready { opacity: 0; }
+@keyframes wild-jump {
+	0% { opacity: 0; transform: translateY(46%) scale(0.8, 1.2); }
+	38% { opacity: 1; transform: translateY(-11%) scale(0.95, 1.09); }
+	62% { transform: translateY(1%) scale(1.1, 0.88); }
+	80% { transform: translateY(-3%) scale(0.98, 1.03); }
+	100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* The multiplier: a flower medal that slams in once the character has landed. */
+.char-wild-head {
+	position: absolute;
+	top: 7px;
+	left: 50%;
+	z-index: 5;
+	display: grid;
+	place-items: center;
+	width: min(88cqw, 25cqh);
+	aspect-ratio: 1;
+	translate: -50% 0;
+	background: var(--spin-art) center / contain no-repeat;
+	animation: medal-slam 0.5s cubic-bezier(0.2, 1.5, 0.35, 1) 0.46s both;
+}
+.char-wild.double .char-wild-head { width: min(56cqw, 29cqh); }
+.char-wild-head::after {
+	content: '';
+	position: absolute;
+	inset: 8%;
+	border: 5px solid var(--win-hi);
+	border-radius: 50%;
+	animation: medal-ring 0.6s ease-out 0.62s both;
+}
+.char-wild-mult {
+	color: #fff6cf;
+	font-family: var(--display-font) !important;
+	font-size: min(37cqw, 10.5cqh);
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	-webkit-text-stroke: 7px #1d0e07;
+	paint-order: stroke fill;
+}
+.char-wild.double .char-wild-mult { font-size: min(23cqw, 12cqh); }
+.char-wild-name {
+	position: absolute;
+	right: 9px;
+	bottom: 9px;
+	left: 9px;
+	z-index: 3;
+	overflow: hidden;
+	padding: 3px 4px 4px;
+	border-top: 2.5px solid var(--trim);
+	border-radius: 0 0 8px 8px;
+	color: var(--trim-hi);
+	background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 74%, transparent), var(--ink));
+	font-size: clamp(9.5px, 9.4cqw, 17px);
+	font-weight: 900;
+	line-height: 1.15;
+	letter-spacing: 0.6px;
+	text-align: center;
+	text-overflow: ellipsis;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.char-wild.double .char-wild-name { font-size: clamp(12px, 6.4cqw, 19px); letter-spacing: 1.6px; }
+@keyframes medal-slam {
+	0% { opacity: 0; transform: scale(2.7) rotate(-24deg); }
+	55% { opacity: 1; transform: scale(0.9) rotate(4deg); }
+	100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes medal-ring {
+	0% { opacity: 0.95; transform: scale(0.9); }
+	100% { opacity: 0; transform: scale(2.1); }
+}
+/* Part of the line being counted: the frame lights up and the medal beats. */
+.char-wild::after {
+	content: '';
+	position: absolute;
+	inset: 2px;
+	z-index: 4;
+	border: 5px solid var(--trim-hi);
+	border-radius: 13px;
+	box-shadow: inset 0 0 26px var(--win-lo) !important;
+	opacity: 0;
+	transition: opacity 0.16s;
+}
+.char-wild.in-line::after { opacity: 1; }
+.char-wild.in-line .char-wild-mult { animation: medal-beat 0.6s ease-in-out infinite; }
+@keyframes medal-beat { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.17); } }
+.reduced :is(.char-wild, .char-rig, .char-wild-head, .char-wild-head::after, .char-wild-mult, .wild-rays::before) { animation: none !important; }
+.reduced .char-wild-head::after { display: none; }

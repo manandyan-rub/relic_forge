@@ -126,7 +126,7 @@
   "guideBonus": "购买奖励显示奖励选项。每次购买都会显示全部费用并需要确认。",
   "guideWorld": "Bloom 和 Blight 可在两轮之间切换世界。",
   "guideIcons": "? 打开本规则，滑块打开设置，扬声器开启或关闭所有声音。",
-  "guideSettings": "在“{settings}”中，“{sound}”可开启或关闭所有声音，“{reduceMotion}”让动画更柔和，“{turbo}”让动画更短。",
+  "guideSettings": "在“{settings}”中，“{music}”可开启或关闭音乐，“{sound}”控制其他声音，“{reduceMotion}”让动画更柔和，“{turbo}”让动画更短。",
   "guideScreens": "在赢奖和免费旋转画面中，“{skipCount}”立即显示最终金额，“{continue}”关闭画面，“{startFreeSpins}”启动该功能。空格键或 Enter 键作用相同；Esc 还会停止自动游戏。",
   "guideClose": "× 可关闭任何面板。Esc 也可关闭面板并停止自动游戏。",
   "guideReplay": "在回放中，“{play}”显示记录的回合，“{playAgain}”再显示一次。投注已关闭。",
@@ -137,5 +137,8 @@
   "tabLines": "赔付线",
   "valuesAtBet": "金额按 {bet} 投注显示。",
   "wildCard": "可替代所有赔付符号，并扩展覆盖两条卷轴。",
-  "scatterCard": "任意位置出现 3 个分散符号获得 10 次免费旋转。"
+  "scatterCard": "任意位置出现 3 个分散符号获得 10 次免费旋转。",
+  "music": "音乐",
+  "megaWin": "巨奖",
+  "epicWin": "史诗大奖"
 }

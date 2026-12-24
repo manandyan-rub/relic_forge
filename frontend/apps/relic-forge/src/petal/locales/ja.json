@@ -126,7 +126,7 @@
   "guideBonus": "ボーナス購入でボーナスの選択肢を表示します。各購入は総コストを表示し、確認が必要です。",
   "guideWorld": "BloomとBlightでラウンド間に世界を切り替えます。",
   "guideIcons": "？でこのルール、スライダーで設定を開き、スピーカーですべての音をオン/オフします。",
-  "guideSettings": "「{settings}」では、「{sound}」ですべてのサウンドをオン／オフ、「{reduceMotion}」でアニメーションを控えめに、「{turbo}」で短くします。",
+  "guideSettings": "「{settings}」では、「{music}」で音楽を、「{sound}」でその他のサウンドをオン／オフ、「{reduceMotion}」でアニメーションを控えめに、「{turbo}」で短くします。",
   "guideScreens": "勝利画面とフリースピン画面では、「{skipCount}」で最終金額をすぐ表示、「{continue}」で画面を閉じ、「{startFreeSpins}」で機能を始めます。スペースまたはEnterでも同じ操作ができ、Escはオートプレイも停止します。",
   "guideClose": "×でどのパネルも閉じます。Escでもパネルを閉じ、オートプレイを停止します。",
   "guideReplay": "リプレイでは、「{play}」で記録されたラウンドを表示し、「{playAgain}」でもう一度表示します。ベットはできません。",
@@ -137,5 +137,8 @@
   "tabLines": "ライン",
   "valuesAtBet": "金額は{bet}ベットの場合です。",
   "wildCard": "すべての配当シンボルの代わりになり、2本のリールに拡張します。",
-  "scatterCard": "スキャッター3個でどこでもフリースピン10回。"
+  "scatterCard": "スキャッター3個でどこでもフリースピン10回。",
+  "music": "音楽",
+  "megaWin": "メガウィン",
+  "epicWin": "エピックウィン"
 }

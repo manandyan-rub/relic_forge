@@ -22,8 +22,8 @@
 	--value-size: 25px;
 	--knob: 50px;
 	--step: 46px;
-	--spin: 126px;
-	--rise: 25px;
+	--spin: 118px;
+	--rise: 13px;
 	--spin-icon: 46px;
 	position: relative;
 	z-index: 25;
@@ -494,8 +494,8 @@
 	--bar-h: 84px;
 	--label-size: 13px;
 	--value-size: 26px;
-	--spin: 116px;
-	--rise: 22px;
+	--spin: 112px;
+	--rise: 14px;
 	max-width: 1080px;
 }
 .short-landscape .token small { font-size: 12.5px; }

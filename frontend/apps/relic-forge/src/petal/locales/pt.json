@@ -126,7 +126,7 @@
   "guideBonus": "Comprar bônus mostra as opções. Cada compra mostra o custo total e precisa ser confirmada.",
   "guideWorld": "Bloom e Blight trocam de mundo entre as rodadas.",
   "guideIcons": "? abre estas regras, os controles deslizantes abrem as configurações e o alto-falante liga ou desliga todo o som.",
-  "guideSettings": "Em {settings}, {sound} liga ou desliga todo o som, {reduceMotion} suaviza as animações e {turbo} as encurta.",
+  "guideSettings": "Em {settings}, {music} liga ou desliga a música e {sound} os outros sons, {reduceMotion} suaviza as animações e {turbo} as encurta.",
   "guideScreens": "Nas telas de ganho e de giros grátis, {skipCount} mostra o valor final na hora, {continue} fecha a tela e {startFreeSpins} começa o recurso. Espaço ou Enter fazem o mesmo; Esc também para o jogo automático.",
   "guideClose": "× fecha qualquer painel. Esc também fecha painéis e para o jogo automático.",
   "guideReplay": "Em um replay, {play} mostra a rodada gravada e {playAgain} a mostra mais uma vez. As apostas ficam desativadas.",
@@ -137,5 +137,8 @@
   "tabLines": "Linhas",
   "valuesAtBet": "Valores para uma aposta de {bet}.",
   "wildCard": "Substitui qualquer símbolo pagante e se expande por dois rolos.",
-  "scatterCard": "3 Scatters em qualquer posição dão 10 rodadas grátis."
+  "scatterCard": "3 Scatters em qualquer posição dão 10 rodadas grátis.",
+  "music": "Música",
+  "megaWin": "Megaprêmio",
+  "epicWin": "Prêmio épico"
 }
