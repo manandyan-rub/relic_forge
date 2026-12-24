@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { art, worldLabels } from './config';
 	import { startCanvasSheetLoop, type SheetMeta } from './sheetPlayer';
+	import { blurUrl, frameUrl, winSheetUrl } from './preload';
 	import rawSheets from './win-sheets.json';
 	import type { SymbolId, World } from './types';
 	/**
@@ -21,7 +22,7 @@
 	$effect(() => {
 		const meta = sheet, key = `win-${place}-${symbol}`;
 		if (!canvas || !meta) return;
-		return startCanvasSheetLoop(canvas, meta, key, `./art/win/${place}-${symbol}.webp?v=1`, phase);
+		return startCanvasSheetLoop(canvas, meta, key, winSheetUrl(world, symbol), phase);
 	});
 </script>
 
@@ -34,7 +35,7 @@
 	aria-label={worldLabels[world][symbol]}
 >
 	{#if character || special}
-		<span class="card" style:background-image={`url('./art/frame/${place}-${symbol}-tile.webp?v=1')`}></span>
+		<span class="card" style:background-image={`url('${frameUrl(world, `${symbol}-tile`)}')`}></span>
 		{#if special}<span class="card-rays" aria-hidden="true"></span>{/if}
 		<span class="card-frame"></span>
 	{/if}
@@ -43,7 +44,7 @@
 	{:else}
 		{@render figure()}
 	{/if}
-	{#if blur}<img class="streak" src={`./art/blur/${place}-${symbol}.webp?v=1`} alt="" draggable="false" decoding="sync" />{/if}
+	{#if blur}<img class="streak" src={blurUrl(world, symbol)} alt="" draggable="false" decoding="sync" />{/if}
 </div>
 
 {#snippet figure()}

@@ -63,8 +63,9 @@ export function loadSheetSource(cacheKey: string, url: string): Promise<CanvasIm
 	return promise;
 }
 
-// Every character has a normal sheet, an HD one (`<name>-hd`, 1.5x) and a phone one (`<name>-sm`). HD sheets are large once
-// decoded, so only the last few used stay in memory.
+// Every character has a normal sheet, an HD one (`<name>-hd`, 1.5x) and a phone one (`<name>-sm`).
+// Sheets are large once decoded (4 bytes a pixel), so they share a budget: past it, the ones that
+// were used longest ago and are not playing are dropped. They come back from the browser's cache.
 //
 // A whole sheet can be 6000 px wide: drawing from it makes the GPU re-upload all of it for every
 // frame, which drops animations to a few fps. So a character sheet is cut into small per-frame
@@ -88,7 +89,7 @@ function loadFrames(cacheKey: string, url: string, meta: SheetMeta): Promise<Fra
 			sheet.close();
 		} else frames = at.map((spot) => ({ image: sheet, ...spot }));
 		frameSets.set(cacheKey, frames);
-		dropUnusedHd();
+		keepWithinBudget(cacheKey);
 		return frames;
 	})().catch((err) => {
 		frameLoads.delete(cacheKey);
@@ -105,7 +106,8 @@ export function preloadSheet(cacheKey: string, url: string, meta: SheetMeta) {
 
 const HD = '-hd';
 const SMALL = '-sm';
-const HD_KEPT = 4;
+export const phone = Math.min(screen.width, screen.height) < 600;
+const BUDGET_BYTES = (phone ? 150 : 420) * 1024 * 1024;
 const OVERSAMPLE = 1.5;
 const playing = new Map<string, number>();
 
@@ -131,16 +133,19 @@ function drawnWidth(canvas: HTMLCanvasElement, meta: SheetMeta): number {
 	return Math.min(canvas.offsetWidth, (canvas.offsetHeight * meta.frameW) / meta.frameH) * scale * enlarged * (window.devicePixelRatio || 1);
 }
 
-function dropUnusedHd() {
-	const loaded = [...frameSets.keys()].filter((key) => key.endsWith(HD));
-	let extra = loaded.length - HD_KEPT;
-	for (const key of loaded) {
-		if (extra <= 0) return;
-		if (playing.get(key)) continue;
-		for (const { image } of frameSets.get(key) ?? []) if (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) image.close();
+const frameBytes = (frames: Frame[]) => frames.reduce((sum, { image }) => sum + (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap ? image.width * image.height * 4 : 0), 0);
+
+/** `frameSets` is kept in order of use, oldest first. `latest` has just loaded and stays. */
+function keepWithinBudget(latest: string) {
+	let total = 0;
+	for (const frames of frameSets.values()) total += frameBytes(frames);
+	for (const [key, frames] of [...frameSets]) {
+		if (total <= BUDGET_BYTES) return;
+		if (key === latest || playing.get(key)) continue;
+		total -= frameBytes(frames);
+		for (const { image } of frames) if (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) image.close();
 		frameSets.delete(key);
 		frameLoads.delete(key);
-		extra--;
 	}
 }
 

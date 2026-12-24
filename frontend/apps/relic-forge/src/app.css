@@ -1,5 +1,7 @@
 @import './petal/reels.css';
-@import './petal/dialogs.css';
+@import './petal/menus.css';
+@import './petal/rail.css';
+@import './petal/header.css';
 
 /*
  * The Last Petal — storybook UI.
@@ -189,93 +191,8 @@ input:focus-visible {
 	justify-self: end;
 	gap: 8px;
 }
-.header-tools button {
-	display: grid;
-	place-items: center;
-	width: 44px;
-	height: 44px;
-	padding: 0;
-	border: 1.5px solid var(--line-soft);
-	border-radius: 50%;
-	color: var(--cream);
-	background: var(--panel);
-	box-shadow: 0 3px 10px #0006;
-	transition:
-		border-color 0.15s,
-		transform 0.15s;
-}
-.header-tools button:hover {
-	border-color: var(--line);
-	transform: translateY(-1px);
-}
-.header-tools button[aria-pressed='false'] {
-	color: #cdbf9f;
-}
 
 /* World switch: one segmented control. */
-.world-selection {
-	display: flex;
-	gap: 4px;
-	padding: 4px;
-	border: 1.5px solid var(--line-soft);
-	border-radius: 999px;
-	background: var(--panel);
-	box-shadow: 0 4px 14px #0007;
-}
-.world-choice {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	height: 44px;
-	padding: 0 18px 0 12px;
-	border: 0;
-	border-radius: 999px;
-	color: #eadfc4;
-	background: transparent;
-	text-align: start;
-	transition: background 0.2s;
-}
-.world-choice:hover:not(:disabled):not(.chosen) {
-	background: #ffffff12;
-}
-.world-choice strong {
-	display: block;
-	font-family: var(--display-font);
-	font-size: 19px;
-	font-weight: 800;
-	line-height: 1;
-}
-.world-choice small {
-	display: block;
-	margin-top: 2px;
-	color: #cfc1a0;
-	font-size: 11px;
-	line-height: 1.1;
-	white-space: nowrap;
-}
-.world-choice.chosen {
-	color: var(--ink);
-	background: var(--gold);
-	box-shadow:
-		inset 0 2px 0 #ffffff70,
-		inset 0 -3px 0 #00000030;
-}
-.world-choice.chosen small {
-	color: #5a4128;
-}
-.world-choice:disabled {
-	opacity: 1;
-}
-.world-choice:disabled:not(.chosen) {
-	opacity: 0.5;
-}
-.world-icon {
-	display: grid;
-	place-items: center;
-}
-.world-dot {
-	display: none;
-}
 
 /* ---------- Scene ---------- */
 .game-scene {
@@ -311,61 +228,6 @@ input:focus-visible {
 }
 
 /* Feature header sits on the cabinet's top rail. */
-.free-spins-banner {
-	position: absolute;
-	z-index: 4;
-	top: 2px;
-	left: 14px;
-	right: 14px;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-	align-items: center;
-	gap: 8px;
-	height: var(--cabinet-header-height);
-	padding: 2px 10px;
-	border: 1.5px solid var(--ink);
-	border-radius: 8px;
-	background: var(--gold);
-	color: var(--ink);
-	text-align: center;
-	font-size: 11px;
-	font-weight: 700;
-	line-height: 1.2;
-	letter-spacing: 1px;
-	pointer-events: none;
-}
-.free-spins-banner > span {
-	min-width: 0;
-}
-.petal-world .free-spins-count {
-	font-family: var(--display-font);
-	font-size: 18px;
-	font-weight: 800;
-	line-height: 1.1;
-	letter-spacing: 0;
-	white-space: nowrap;
-}
-.free-spins-progress-compact {
-	display: none;
-}
-.free-spins-win {
-	display: flex;
-	justify-content: flex-end;
-	gap: 6px;
-	align-items: baseline;
-	font-size: 11px;
-	letter-spacing: 0;
-}
-.free-spins-win strong {
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	font-size: 15px;
-	white-space: nowrap;
-}
-.free-spins-banner + .reel-cabinet .cabinet-top > span {
-	visibility: hidden;
-}
 
 /* ---------- Info rail (right of the reels) ---------- */
 .info-rail {
@@ -377,46 +239,6 @@ input:focus-visible {
 	padding-inline: 4px;
 	text-align: center;
 }
-.win-presentation {
-	display: grid;
-	gap: 4px;
-	padding: 14px 16px 16px;
-	border: 2px solid var(--ink);
-	border-radius: 16px;
-	background: var(--panel);
-	box-shadow:
-		inset 0 0 0 1.5px var(--line-soft),
-		0 8px 24px #0008;
-}
-.win-presentation small {
-	display: block;
-	min-height: 1.3em;
-	overflow: hidden;
-	color: #e7d6b0;
-	font-size: 14px;
-	font-style: italic;
-	line-height: 1.3;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-.win-presentation strong {
-	display: block;
-	color: var(--gold);
-	font-family: var(--display-font);
-	font-size: 40px;
-	font-weight: 800;
-	line-height: 1.05;
-	white-space: nowrap;
-	font-variant-numeric: tabular-nums lining-nums;
-	text-shadow: 0 2px 0 var(--ink);
-}
-.win-presentation.big strong {
-	color: #ffe7a5;
-	animation: big-glow 1.2s ease-in-out infinite alternate;
-}
-.round-details {
-	min-height: 20px;
-}
 .line-detail {
 	overflow: hidden;
 	color: #fbe6b5;
@@ -427,111 +249,10 @@ input:focus-visible {
 	white-space: nowrap;
 	text-shadow: 0 1px 4px #000;
 }
-.feature-notes {
-	display: grid;
-	gap: 6px;
-	padding: 10px 14px;
-	border-radius: 14px;
-	background: #0f0b0752;
-	text-align: start;
-}
-.world-description,
-.feature-hint {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	min-width: 0;
-	color: #f0e2c2;
-	font-size: 13.5px;
-	line-height: 1.3;
-	text-shadow: 0 1px 3px #000c;
-}
-.world-description > .ui-icon,
-.feature-hint > .ui-icon {
-	color: var(--gold);
-}
-.world-description > span,
-.feature-hint > span {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
 .purchase-summary {
 	display: grid;
 	place-items: center;
 	min-height: 0;
-}
-.purchase-receipt {
-	display: grid;
-	grid-template-rows: auto auto;
-	row-gap: 4px;
-	inline-size: 100%;
-	margin: 0;
-	padding: 8px 10px;
-	border: 1.5px solid var(--line-soft);
-	border-radius: 12px;
-	color: #ead9b1;
-	background: var(--panel);
-	font-variant-numeric: tabular-nums;
-}
-.receipt-heading {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	min-width: 0;
-	font-size: 13px;
-	line-height: 16px;
-}
-.receipt-heading > strong {
-	min-width: 0;
-	overflow: hidden;
-	font-weight: 700;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-.receipt-heading > strong > span {
-	color: #d2c39f;
-	font-weight: 400;
-}
-.receipt-multiplier {
-	flex-shrink: 0;
-	padding: 0 5px;
-	border: 1px solid #d4bc7d66;
-	border-radius: 4px;
-	color: #f2daa4;
-	font-size: 12px;
-	line-height: 14px;
-}
-.receipt-metrics {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 6px;
-	min-width: 0;
-	margin: 0;
-	text-align: center;
-}
-.receipt-metrics > div {
-	display: grid;
-	min-width: 0;
-}
-.receipt-metrics dt {
-	color: #c4b691;
-	font-size: 11px;
-	line-height: 13px;
-}
-.receipt-metrics dd {
-	min-width: 0;
-	margin: 0;
-	overflow: hidden;
-	color: #f3e3bc;
-	font-size: 14px;
-	line-height: 17px;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-.purchase-receipt.empty {
-	display: none;
 }
 
 /* ---------- Character ---------- */
@@ -566,47 +287,6 @@ input:focus-visible {
 	transform-origin: 50% 100%;
 	animation: character-idle 4.6s ease-in-out infinite;
 }
-.character-aura {
-	position: absolute;
-	top: 18%;
-	width: 90%;
-	aspect-ratio: 1;
-	border-radius: 50%;
-	background: radial-gradient(ellipse, #ffe0a040, transparent 65%);
-	pointer-events: none;
-}
-.character-caption {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	margin-top: 6px;
-	text-align: center;
-	text-shadow:
-		0 2px 0 #000a,
-		0 2px 12px #000;
-}
-.character-caption small {
-	color: var(--gold);
-	font-size: 11px;
-	font-weight: 700;
-	line-height: 1.3;
-	letter-spacing: 2px;
-}
-.character-caption strong {
-	color: var(--cream);
-	font-family: var(--display-font);
-	font-size: 40px;
-	font-style: italic;
-	font-weight: 800;
-	line-height: 1;
-}
-.character-caption > span {
-	color: #f1e1bf;
-	font-size: 14px;
-	font-style: italic;
-	line-height: 1.4;
-}
 .character-stage[data-reaction='win'] .character-art,
 .character-stage[data-reaction='big'] .character-art {
 	animation: character-cheer 0.6s ease-in-out 2;
@@ -614,41 +294,12 @@ input:focus-visible {
 .character-stage[data-reaction='wild'] .character-art {
 	animation: character-cheer 0.5s ease-in-out 1;
 }
-.character-stage[data-reaction='win'] .character-aura,
-.character-stage[data-reaction='big'] .character-aura,
-.character-stage[data-reaction='wild'] .character-aura,
-.character-stage[data-reaction='intro'] .character-aura,
-.character-stage[data-reaction='ending'] .character-aura {
-	background: radial-gradient(ellipse, #ffe3a090, transparent 70%);
-	animation: aura 1s ease-out;
-}
 .petal-world:not(.blight) .character-stage[data-reaction='anticipation'] .character-art {
 	filter: drop-shadow(0 0 16px #ffd57a);
 }
 .blight .character-stage {
 	--character-frame-ratio: 0.6;
 	--character-shadow: drop-shadow(0 16px 12px #070301);
-}
-.character-motion {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	object-fit: contain;
-	object-position: center bottom;
-	opacity: 0;
-	transition: opacity 0.18s ease;
-	pointer-events: none;
-	filter: var(--character-shadow);
-}
-.character-stage .has-motion > .character-art {
-	animation-play-state: paused;
-}
-.motion-active > .character-art {
-	opacity: 0;
-}
-.motion-active > .character-motion {
-	opacity: 1;
 }
 
 /* ---------- Bet bar ---------- */
@@ -740,10 +391,6 @@ input:focus-visible {
 	width: 100%;
 	height: 150px;
 }
-.portrait .character-caption,
-.portrait .character-aura {
-	display: none;
-}
 .portrait .info-rail {
 	grid-area: info;
 	align-self: center;
@@ -751,29 +398,8 @@ input:focus-visible {
 	gap: 6px;
 	padding: 0;
 }
-.portrait .win-presentation {
-	padding: 8px 12px 10px;
-}
-.portrait .win-presentation strong {
-	font-size: 32px;
-}
-.portrait .feature-notes {
-	display: none;
-}
 .portrait .line-detail {
 	font-size: 13px;
-}
-.portrait .free-spins-kicker,
-.portrait .free-spins-progress-full {
-	display: none;
-}
-.portrait .free-spins-progress-compact {
-	display: inline;
-}
-.portrait .free-spins-banner {
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-	left: 9px;
-	right: 9px;
 }
 .portrait .round-error {
 	top: 110px;
@@ -804,31 +430,6 @@ input:focus-visible {
 	}
 	70% {
 		transform: translateY(0) scale(1.01, 0.98);
-	}
-}
-@keyframes aura {
-	0% {
-		opacity: 0;
-		transform: scale(0.9);
-	}
-	60% {
-		opacity: 1;
-	}
-	100% {
-		opacity: 0.5;
-		transform: scale(1.1);
-	}
-}
-@keyframes big-glow {
-	from {
-		text-shadow:
-			0 2px 0 var(--ink),
-			0 0 8px #f5c96a60;
-	}
-	to {
-		text-shadow:
-			0 2px 0 var(--ink),
-			0 0 22px #f5c96acc;
 	}
 }
 .short-landscape .stage {
@@ -884,12 +485,6 @@ input:focus-visible {
 .short-portrait .character-stage {
 	display: none;
 }
-.short-portrait .win-presentation {
-	padding: 6px 12px 8px;
-}
-.short-portrait .win-presentation strong {
-	font-size: 28px;
-}
 .reduced *,
 .reduced *::before,
 .reduced *::after {
@@ -916,15 +511,7 @@ input:focus-visible {
 :root:lang(zh) { --font-ui: 'Alegreya Sans', 'Google Sans', 'Petal Chinese', sans-serif; }
 /* Payline geometry and reel order always run left to right. */
 .petal-world { direction: ltr; }
-html:not(:lang(en)) .edition > span:last-child { max-width: 190px; line-height: 1.5; }
-html:not(:lang(en)) .free-spins-kicker { letter-spacing: .08em; }
 html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
-.win-presentation.warn small {
-	color: #ffb59a;
-	font-style: normal;
-	font-weight: 700;
-	white-space: normal;
-}
 
 /* ---------- Mini stage (Stake popout S/L and other tiny frames) ---------- */
 .mini .stage {
@@ -995,9 +582,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	align-self: start;
 	gap: 6px;
 }
-.portrait .purchase-receipt {
-	padding: 6px 10px;
-}
 .short-portrait .game-scene {
 	--p-win-h: min(calc(var(--stage-w-px, 540px) - 54px), calc(var(--mid-h) - 150px));
 	--cab-w: calc(var(--p-win-h) + 22px);
@@ -1029,8 +613,7 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 .petal-world .ui-icon {
 	filter: url(#ink-wobble);
 }
-.scene-shade,
-.character-aura {
+.scene-shade {
 	display: none;
 }
 
@@ -1041,29 +624,8 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	filter: url(#ink-wobble-strong);
 	text-shadow: 0 3px 0 var(--ink) !important;
 }
-.petal-world :is(.eyebrow, .character-caption, .line-detail) {
-	text-shadow: 0 1px 0 var(--ink) !important;
-}
-.petal-world .character-caption strong {
-	-webkit-text-stroke: 1px var(--ink);
-	paint-order: stroke fill;
-	text-shadow: 0 3px 0 var(--ink) !important;
-}
-.petal-world .win-presentation strong {
-	text-shadow: 0 2px 0 var(--ink) !important;
-	animation: none;
-}
 
 /* Flat painted surfaces. */
-.world-selection,
-.header-tools button,
-.win-presentation {
-	border: 2px solid var(--ink);
-}
-.feature-notes {
-	border: 1.5px solid #e7c98c33;
-	background: #120d08b3;
-}
 
 /* ---------- Bet bar v2 (Engine reference layout) ---------- */
 
@@ -1123,10 +685,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 .short-portrait .slot-stage {
 	--win-ratio: 1;
 }
-.feature-notes .world-description > span,
-.feature-notes .feature-hint > span {
-	white-space: normal;
-}
 /* Size the character by the window height (the column is far taller than a character is wide). */
 /* Grandma's drawing leans left (her open hand reaches right): shift her toward the window centre. */
 /* Gnome: gentler lift from the shoulder, and a little smaller so the flowerpot stays in the window. */
@@ -1161,30 +719,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 .stage-rig .char-part {
 	animation-delay: 0.4s;
 }
-.bonus-panel .bonus-card-art .bonus-rig {
-	z-index: 1;
-	height: 100%;
-	max-width: 100%;
-	filter: drop-shadow(0 6px 8px #08180d);
-}
-.bonus-panel .bonus-card-art .bonus-rig img {
-	position: absolute;
-	width: auto;
-	height: auto;
-	filter: none;
-	object-fit: fill;
-}
-.bonus-panel .bonus-card-art .bonus-rig .char-base {
-	inset: 0;
-	width: 100%;
-	height: 100%;
-}
-.bonus-panel .bonus-card:nth-child(2) .bonus-rig {
-	animation-delay: -1.2s;
-}
-.bonus-panel .bonus-card:nth-child(3) .bonus-rig {
-	animation-delay: -2.4s;
-}
 /* No jump on wins or Wilds: the side characters keep their calm idle motion. */
 .character-stage[data-reaction] .character-art {
 	animation: character-idle 4.6s ease-in-out infinite;
@@ -1198,25 +732,13 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 .board-wrap {
 	--cabinet-header-height: 40px;
 }
-.board-wrap .free-spins-banner {
-	top: 6px;
-	left: 20px;
-	right: 20px;
-	height: 28px;
-	border-radius: 8px;
-}
 
 /* Readability of text drawn straight on the room art: an ink outline on the letters and a soft
    dark wash behind each block (painted fill, not a glow). */
 .petal-world .title-lockup .eyebrow,
-.petal-world .character-caption small,
-.petal-world .character-caption > span,
 .petal-world .game-footnote {
 	-webkit-text-stroke: 3px #1a120c;
 	paint-order: stroke fill;
-}
-.petal-world .character-caption strong {
-	-webkit-text-stroke: 4px #1a120c;
 }
 .petal-world .title-lockup h1 {
 	-webkit-text-stroke: 3px var(--ink);
@@ -1225,17 +747,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	padding: 4px 14px 6px 10px;
 	border-radius: 14px;
 	background: #120c0899;
-}
-.character-caption {
-	padding: 8px 16px 10px;
-	border-radius: 16px;
-	background: #120c0899;
-}
-.petal-world .character-caption small {
-	color: #ffd98a;
-}
-.petal-world .character-caption > span {
-	color: #fff3dc;
 }
 .petal-world .game-footnote {
 	color: #f3e4c4;
@@ -1272,20 +783,8 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	gap: 14px;
 	padding: 0;
 }
-.squarish .info-rail .round-details,
 .squarish .info-rail .purchase-summary {
 	grid-column: 1 / -1;
-}
-.squarish .win-presentation {
-	grid-template-columns: auto auto;
-	justify-content: center;
-	align-items: baseline;
-	gap: 14px;
-	padding: 8px 18px;
-}
-.squarish .feature-notes {
-	grid-template-columns: repeat(3, auto);
-	gap: 4px 16px;
 }
 .squarish .game-scene {
 	grid-template-rows: auto auto;
@@ -1300,9 +799,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	width: calc(var(--win-h) * var(--win-ratio, 1.55) + 28px);
 	justify-self: center;
 }
-.squarish .win-presentation {
-	min-width: 280px;
-}
 /* Squarish: reel height = space above the bet bar minus the info row (~150) and the cabinet frame (~66). */
 .squarish .slot-stage {
 	--win-h: min(calc(var(--mid-h) - 236px), calc((var(--stage-w-px, 1280px) - 90px) / var(--win-ratio, 1.55)));
@@ -1312,16 +808,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 }
 /* Phone landscape: compact controls so Bonus Buy stays inside the bar. */
 /* Phones & squarish: reserve the receipt's row so buying a bonus never shifts the board. */
-.portrait .purchase-receipt.empty,
-.squarish .purchase-receipt.empty {
-	display: grid;
-	visibility: hidden;
-}
-.portrait .purchase-receipt,
-.squarish .purchase-receipt {
-	height: 64px;
-	box-sizing: border-box;
-}
 
 /* Double Wild: the card spans two columns, so the character stands full height and centred. */
 
@@ -1332,181 +818,12 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 .info-rail {
 	position: relative;
 }
-.win-presentation:not(.warn) small {
-	font-style: normal;
-	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
-}
 /* The panel sits over the rail without changing its size, so the board never moves. */
-.info-rail.in-feature > :not(.free-spins-panel) {
-	visibility: hidden;
-}
-.free-spins-panel {
-	position: absolute;
-	z-index: 2;
-	top: 50%;
-	left: 0;
-	right: 0;
-	translate: 0 -50%;
-	display: grid;
-	justify-items: center;
-	gap: 2px;
-	padding: 14px 16px 16px;
-	border: 2px solid var(--ink);
-	border-radius: 16px;
-	background: var(--panel);
-	box-shadow:
-		inset 0 0 0 1.5px var(--line-soft),
-		0 0 0 3px #ffd87766,
-		0 8px 24px #0008;
-	text-align: center;
-}
-.blight .free-spins-panel {
-	box-shadow:
-		inset 0 0 0 1.5px var(--line-soft),
-		0 0 0 3px #e48ac266,
-		0 8px 24px #000a;
-}
-.petal-world .free-spins-panel .free-spins-count {
-	margin-bottom: 6px;
-	color: #fff1d0;
-	font-family: var(--display-font);
-	font-size: 26px;
-	font-weight: 800;
-	line-height: 1.1;
-	white-space: nowrap;
-	text-shadow: 0 2px 0 var(--ink);
-}
-.free-spins-label {
-	color: #e7d6b0;
-	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
-}
-.free-spins-total {
-	max-width: 100%;
-	overflow: hidden;
-	color: var(--gold);
-	font-family: var(--display-font);
-	font-size: 44px;
-	font-weight: 800;
-	line-height: 1.05;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	font-variant-numeric: tabular-nums lining-nums;
-	text-shadow: 0 2px 0 var(--ink);
-}
 /* Under the reels (portrait, square windows): one row, counter left, total right. */
-.portrait .free-spins-panel,
-.squarish .free-spins-panel {
-	grid-template-columns: auto auto;
-	grid-template-rows: auto auto;
-	justify-content: center;
-	align-items: center;
-	column-gap: 22px;
-	row-gap: 0;
-	padding: 8px 18px;
-}
-.portrait .free-spins-panel .free-spins-count,
-.squarish .free-spins-panel .free-spins-count {
-	grid-row: 1 / span 2;
-	margin: 0;
-	font-size: 22px;
-}
-.portrait .free-spins-total,
-.squarish .free-spins-total {
-	font-size: 34px;
-}
 
 /* ---------- Free Spins mode: warmer room, glowing frame, petals (Bloom) or embers and ash (Blight) ---------- */
 .scene-art {
 	transition: filter 0.8s ease;
-}
-.petal-world.in-feature .scene-art {
-	filter: brightness(1.02) saturate(1.22) sepia(0.2);
-}
-.blight.in-feature .scene-art {
-	filter: brightness(1.02) saturate(1.35) hue-rotate(-14deg);
-}
-.feature-particles {
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	overflow: hidden;
-	pointer-events: none;
-}
-.feature-particles span {
-	position: absolute;
-	top: -40px;
-	left: calc(var(--i) * 3.3% + 0.5%);
-	width: 22px;
-	height: 30px;
-	border: 2px solid #4a2f22;
-	border-radius: 100% 0 100% 0;
-	background: #f29a8c;
-	opacity: 0.95;
-	animation: feature-petal calc(7s + var(--i) * 0.23s) linear calc(var(--i) * -0.91s) infinite;
-}
-.feature-particles span:nth-child(3n) {
-	background: #fbe6c4;
-}
-.feature-particles span:nth-child(4n + 1) {
-	scale: 0.7;
-}
-@keyframes feature-petal {
-	from {
-		transform: translate(0, 0) rotate(0deg);
-	}
-	50% {
-		transform: translate(46px, 55vh) rotate(210deg);
-	}
-	to {
-		transform: translate(-24px, 115vh) rotate(430deg);
-	}
-}
-.blight .feature-particles span {
-	top: auto;
-	bottom: -20px;
-	width: 12px;
-	height: 12px;
-	border: 1.5px solid #3a1608;
-	border-radius: 50%;
-	background: #ffb062;
-	box-shadow: 0 0 10px 3px #ff6a2a99;
-	animation-name: feature-ember;
-	animation-duration: calc(6s + var(--i) * 0.19s);
-}
-.blight .feature-particles span:nth-child(3n) {
-	width: 10px;
-	height: 6px;
-	border-radius: 40% 60% 50% 50%;
-	background: #8d817a;
-	box-shadow: none;
-	opacity: 0.7;
-}
-@keyframes feature-ember {
-	from {
-		transform: translate(0, 0);
-		opacity: 0;
-	}
-	12% {
-		opacity: 0.9;
-	}
-	55% {
-		transform: translate(-30px, -55vh);
-	}
-	to {
-		transform: translate(26px, -112vh);
-		opacity: 0;
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.feature-particles {
-		display: none;
-	}
 }
 
 /* ---------- Symbols fill the cell: ~88% of the cell height, up to 90% of its width ---------- */
@@ -1530,27 +847,8 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 	align-items: stretch;
 	height: 74px;
 }
-.portrait:not(.short-portrait) .purchase-receipt.empty {
-	display: none;
-}
-.portrait:not(.short-portrait) .info-rail:has(.purchase-receipt:not(.empty)) {
-	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-}
-.portrait:not(.short-portrait) .purchase-receipt {
-	height: 100%;
-}
 /* Short portrait (small phones, tablets): the bet bar already shows the win, so the rail keeps only
    the line detail and the receipt row; a low-balance warning floats over that row. */
-.short-portrait .info-rail > .win-presentation:not(.warn) {
-	display: none;
-}
-.short-portrait .info-rail > .win-presentation.warn {
-	position: absolute;
-	z-index: 2;
-	top: 0;
-	left: 0;
-	right: 0;
-}
 .short-portrait .game-scene {
 	--p-win-h: min(calc(var(--stage-w-px, 540px) - 54px), calc(var(--mid-h) - 164px));
 }
@@ -1618,30 +916,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 .character-figure .character-art { z-index: 1; }
 
 /* Bonus Buy cards: each character stands on a small rug / root stone. */
-.bonus-panel .bonus-card-art .bonus-stand {
-	position: absolute;
-	z-index: 1;
-	left: 50%;
-	bottom: -5%;
-	width: 62%;
-	max-width: 150px;
-	aspect-ratio: 3.6;
-	translate: -50% 0;
-	border-radius: 50%;
-	pointer-events: none;
-	background:
-		radial-gradient(ellipse 24% 22% at 50% 46%, #0b0805b0, #0b080500),
-		radial-gradient(ellipse closest-side, #ead7b2 0 26%, #b9a693 26% 34%, #e4cfa8 34% 46%, #c98f6a 46% 52%, #e2cca5 52% 64%, #a4bfcd 64% 75%, #7f9cae 75% 80%, #7f9cae00 84%);
-	filter: brightness(0.8);
-}
-.bonus-panel.dark-bonus .bonus-card-art .bonus-stand {
-	background:
-		radial-gradient(ellipse 30% 26% at 50% 50%, #050202e6, #05020200),
-		radial-gradient(ellipse closest-side, #3b2a20 0 46%, #2a1b14 46% 66%, #7a4320 66% 71%, #2a1b14 71% 78%, #2a1b1400 82%);
-	box-shadow: 0 0 22px -4px #ff5a1a50;
-	filter: none;
-}
-.bonus-panel .bonus-card-art .bonus-rig { z-index: 2; }
 
 @keyframes stand-light { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 @keyframes stand-light-win { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
@@ -1719,8 +993,6 @@ html:not(:lang(en)) .world-choice small { overflow-wrap: anywhere; }
 /* ---------- Wild and Scatter: the owner's drawings, each on an inked colour tile ---------- */
 
 /* ---------- Wide layouts: the bar shows the win, so the rail belongs to the Bonus Buy sign ---------- */
-.with-sign .info-rail > .win-presentation:not(.warn) { display: none; }
-.with-sign .info-rail > .win-presentation.warn strong { display: none; }
 /* The line being counted is told on the cabinet's lower rail, right under the reels. */
 .board-wrap > .line-detail {
 	position: absolute;

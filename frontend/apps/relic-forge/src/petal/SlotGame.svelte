@@ -24,6 +24,7 @@
  import WinPlaque from './WinPlaque.svelte';
  import BigWinCountUp from './BigWinCountUp.svelte';
  import { createSoundtrack } from './soundtrack';
+ import { frameUrl, loadLater } from './preload';
  import BetControls from './BetControls.svelte';
  import BonusSign from './BonusSign.svelte';
  import GameSettings from './GameSettings.svelte';
@@ -154,7 +155,7 @@
  const shownWin = $derived(winTween.current===win?win:Math.floor(winTween.current/currencyStep(stateBet.currency))*currencyStep(stateBet.currency));
  const shownFeatureWin = $derived(Math.max(0, shownWin - featureBase));
  // Page-relative, like every other picture, so an uploaded build finds them at any path.
- const frameArt = (part: string) => `url('./art/frame/${world.toLowerCase()}-${part}.webp?v=1')`;
+ const frameArt = (part: string) => `url('${frameUrl(world,part)}')`;
  const wait = (ms: number, actual = false) => new Promise<void>(resolve => {
   if (!mounted) return resolve();
   const done = () => { clearTimeout(timer); abort.signal.removeEventListener('abort',done); resolve(); };
@@ -437,6 +438,7 @@
   // Local demo only: ?currency= lets currency/social display be checked without a session.
   if(demo()){const code=new URL(location.href).searchParams.get('currency')?.toUpperCase();stateBet.balanceAmount=1000;stateBet.betAmount=1;stateBet.currency=code&&/^[A-Z]{2,5}$/.test(code)?code:'USD';}
   world=available('BLOOM')?'BLOOM':'BLIGHT';stateBet.activeBetModeKey=world;audio.preload(world);
+  const stopLoading=loadLater(world);
   const resume=stateBet.betToResume;
   if(resume?.state){
    const round=resume as Round;
@@ -446,7 +448,7 @@
     catch(e){fail(e);}
    }else void consume(round,stake,true).then(()=>{if(mounted){stateBet.betToResume=null;busy=false;reaction='idle';}}).catch(fail);
   }else{busy=false;if(replay()){blocked=true;error=tr('This replay has no authoritative round.');}}
-  return()=>{mounted=false;auto=0;abort.abort();clearTimeout(plaqueTimer);window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);clearInterval(timer);media.removeEventListener('change',motion);for(const type of gestures)window.removeEventListener(type,wake,true);window.removeEventListener('click',clickSound,true);window.removeEventListener('pointerdown',skipLinePointer,true);window.removeEventListener('click',skipLineClick,true);window.removeEventListener('pointercancel',cancelLinePointer,true);audio.dispose();};
+  return()=>{mounted=false;auto=0;abort.abort();stopLoading();clearTimeout(plaqueTimer);window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);clearInterval(timer);media.removeEventListener('change',motion);for(const type of gestures)window.removeEventListener(type,wake,true);window.removeEventListener('click',clickSound,true);window.removeEventListener('pointerdown',skipLinePointer,true);window.removeEventListener('click',skipLineClick,true);window.removeEventListener('pointercancel',cancelLinePointer,true);audio.dispose();};
  });
  $effect(()=>audio.setEffects(sound));
  $effect(()=>audio.setMusic(music));
@@ -461,6 +463,7 @@
 <svelte:window onkeydown={keydown} onkeyup={keyup}/>
 <main class="petal-world" class:blight={world==='BLIGHT'} class:in-feature={feature} class:reduced class:portrait class:short-portrait={shortPortrait} class:short-landscape={shortLandscape} class:mini class:squarish class:with-sign={signLayout} data-world={world} data-busy={busy} data-presenting-lines={presentingLines} style:--scene={`url('${roomArt(world,fullRoom)}')`} style:--cabinet={frameArt('cabinet')} style:--corner={frameArt('corner')} style:--reels={frameArt('reels')} style:--card-frame={frameArt('tile-frame')} style:--spin-art={frameArt('spin')} style:--stop-art={frameArt('stop')} style:--knob-art={frameArt('knob')} style:--knob-on-art={frameArt('knob-on')} style:--wild-tile={frameArt('wild-tile')}>
  <div class="scene-art"><RoomFx {world} src={roomArt(world,fullRoom)} {reduced}/></div><div class="scene-shade"></div>
+ {#if feature}<div class="feature-light" aria-hidden="true"></div>{/if}
  {#if feature && !reduced}<div class="feature-particles" aria-hidden="true">{#each Array.from({length:30},(_,i)=>i) as i (i)}<span style:--i={i}></span>{/each}</div>{/if}
  <svg class="svg-defs" aria-hidden="true" focusable="false"><defs>
   <filter id="ink-wobble" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="1.1" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -479,7 +482,7 @@
  <section class="game-scene">
   <CharacterStage {world} {reaction} {feature} {reduced}/>
   <div class="slot-stage">
-   <div class="board-wrap" class:telling={!!lineDetail}><ReelGrid bind:this={reelGrid} {turbo} {quick} {board} {world} spinning={moving} {wilds} sticky={feature} {highlights} {winCells} {bird} birdMs={BIRD_MS} line={showWinningLines ? selectedWin : undefined} {reduced} onreelstop={reelStopped} onanticipate={()=>audio.suspense(suspenseSteps++)}/>
+   <div class="board-wrap" class:telling={!!lineDetail}><ReelGrid bind:this={reelGrid} {turbo} {quick} {board} {world} spinning={moving} {wilds} sticky={feature} {highlights} {winCells} {bird} birdMs={BIRD_MS} spin={freeSpinNumber} line={showWinningLines ? selectedWin : undefined} {reduced} onreelstop={reelStopped} onanticipate={()=>audio.suspense(suspenseSteps++)}/>
     {#if plaque}<WinPlaque {world} amount={plaque.amount} ratio={plaque.ratio} id={plaque.id} format={money}/>{/if}
     <div class="line-detail" aria-live="polite" title={lineDetail}>{lineDetail}</div></div>
   </div>
@@ -507,6 +510,6 @@
  {#if confirmAuto}<AutoPlayConfirm bet={money(bet)} maximum={money(bet*10)} confirm={()=>void startAuto()} close={()=>confirmAuto=false}/>{/if}
  {#if summaryWin!==null}<BigWinCountUp {world} kicker={t('freeSpins')} title={tr('Feature complete')} amount={summaryWin} multiplier={summaryMultiplier} format={money} {reduced} sound={audio.count} oncontinue={(stopAutoplay=false)=>{if(stopAutoplay)auto=0;finishSummary?.();}}/>{/if}
  {#if countedWin!==null}<BigWinCountUp {world} amount={countedWin} multiplier={countedMultiplier} format={money} {reduced} sound={audio.count} oncontinue={(stopAutoplay=false)=>{if(stopAutoplay)auto=0;finishBigWin?.();}}/>{/if}
- {#if panel==='bonus'}<BonusBuy {world} stake={bet} currency={stateBet.currency} balance={stateBet.balanceAmount} format={money} reason={bonusUnavailableReason} close={()=>panel=null} {purchase}/>
+ {#if panel==='bonus'}<BonusBuy {world} stake={bet} currency={stateBet.currency} balance={stateBet.balanceAmount} format={money} reason={bonusUnavailableReason} close={()=>panel=null} {purchase} {reduced}/>
  {:else if panel}<GameSettings {panel} {world} close={()=>panel=null} {reduced} setReduced={v=>reduced=v} {sound} setSound={v=>sound=v} {music} setMusic={v=>music=v} {bet} format={money} {turbo} turboAllowed={!stateConfig.jurisdiction?.disabledTurbo} setTurbo={v=>turbo=v}/>{/if}
 </main>

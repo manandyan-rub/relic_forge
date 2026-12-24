@@ -1,5 +1,5 @@
 <script lang="ts">
- import { tr } from './i18n';
+ import { tr, t, number as num } from './i18n';
 	import { onDestroy, tick, untrack } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import UiIcon from './UiIcon.svelte';
@@ -25,6 +25,7 @@
 		winCells = [],
 		bird = true,
 		birdMs,
+		spin = 0,
 		onreelstop,
 		onanticipate,
 	}: {
@@ -42,6 +43,8 @@
 		/** Let the world's bird fly the counted line; birdMs is one crossing. */
 		bird?: boolean;
 		birdMs?: number;
+		/** The Free Spin being played, for the title rail. */
+		spin?: number;
 		onreelstop?: (reel: number, column: SymbolId[]) => void;
 		onanticipate?: () => void;
 	} = $props();
@@ -338,7 +341,7 @@
 >
 	<div class="cabinet-top">
 		<span><UiIcon name="sparkle" size={17} /></span><span
-			>{world === 'BLOOM' ? tr('THE ENCHANTED GARDEN') : tr('THE WITHERED GARDEN')}</span
+			>{#if sticky}{t('freeSpins')}{#if spin > 0}&nbsp;<b dir="ltr">{num(spin)} / {num(10)}</b>{/if}{:else}{world === 'BLOOM' ? tr('THE ENCHANTED GARDEN') : tr('THE WITHERED GARDEN')}{/if}</span
 		><span><UiIcon name="sparkle" size={17} /></span>
 	</div>
 	<div class="reel-window">
@@ -391,6 +394,7 @@
 	</div>
 	<PaylineBird line={bird && !spinning && phase === 'idle' ? line : undefined} {world} {reduced} flightMs={birdMs} />
 	{#each ['tl', 'tr', 'bl', 'br'] as corner (corner)}<span class="cabinet-growth {corner}" aria-hidden="true"><i></i></span>{/each}
+	{#if sticky}<svg class="cabinet-lamps" aria-hidden="true"><rect class="socket" width="100%" height="100%" rx="17" /><rect class="lamp" width="100%" height="100%" rx="17" /><rect class="lamp b" width="100%" height="100%" rx="17" /></svg>{/if}
 	<div class="cabinet-bottom">
 		<span>{tr("20 FIXED LINES")}</span><span><UiIcon name="flower" size={17} /></span><span
 			>{tr("5,000× MAX WIN")}</span

@@ -104,6 +104,8 @@
 .cabinet-top > span:first-child { justify-self: end; }
 .cabinet-top > span:last-child { justify-self: start; }
 .cabinet-top .ui-icon { color: var(--trim); }
+.cabinet-top b { color: #fff; font: inherit; font-variant-numeric: lining-nums; letter-spacing: 1px; }
+.in-feature .cabinet-top > span { text-transform: uppercase; }
 /* Long titles never widen the case; the reels alone set its width. */
 .cabinet-top,
 .cabinet-bottom { contain: inline-size; }

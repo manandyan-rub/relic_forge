@@ -7,7 +7,7 @@ const sheets = rawSheets as Record<string, SheetMeta>;
 /** Width of the gift on the award screen: as large as fits with the prize above and the button below. */
 export function giftWidth() {
 	const chrome = innerHeight <= 300 ? 64 : innerHeight <= 500 ? 76 : 130;
-	return Math.round(Math.min(innerWidth, (innerHeight - chrome) / 0.88, 660));
+	return Math.round(Math.min(innerWidth, (innerHeight - chrome) / 0.96, 660));
 }
 
 /** The gift animation for this world, in the size that suits the screen (see scripts/prepare-gift.py). */

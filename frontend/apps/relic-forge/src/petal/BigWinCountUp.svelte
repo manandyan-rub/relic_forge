@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tr, t, locale } from './i18n';
 	import { roomArt } from './room';
-	import { art } from './config';
+	import BonusFigure from './BonusFigure.svelte';
 	import { stateBet } from 'state-shared';
 	import { currencyStep } from '../game/currency';
 	import { onMount } from 'svelte';
@@ -63,7 +63,13 @@
 	// The heading climbs with the count: Big from 20×, Mega from 50×, Epic from 100×.
 	const TITLES = { big: 'BIG WIN', mega: 'MEGA WIN', epic: 'EPIC WIN' } as const;
 	const heading = $derived(title ?? tr(TITLES[tier]));
-	const heroes = $derived(world === 'BLOOM' ? ['guardian', 'keeper-symbol'] : ['traveler', 'guardian']);
+	// A long title ("FEATURE COMPLETE") takes two lines, so the characters keep their place beside it.
+	const longTitle = $derived(heading.length > 11 && heading.includes(' '));
+	const titleCharacters = $derived(longTitle ? Math.max(...heading.split(' ').map((word) => word.length)) : heading.length);
+	/** Two of the world's characters cheer from behind the plate. */
+	const heroes = $derived<{ name: string; crop: [number, number] }[]>(world === 'BLOOM'
+		? [{ name: 'bloom-grandma', crop: [0.16, 0.5] }, { name: 'bloom-gnome', crop: [0.255, 0.5] }]
+		: [{ name: 'blight-skull', crop: [0.195, 0.5] }, { name: 'blight-brute', crop: [0.165, 0.5] }]);
 
 	type FxParticle = {
 		kind: 'coin' | 'petal' | 'spark' | 'ring';
@@ -466,9 +472,9 @@
 	</div>
 	<div class="count-content">
 		{#if kicker}<p class="count-kicker">{kicker}</p>{/if}
-		{#key heading}<h2 id={`${id}-heading`} data-text={heading}><span>{heading}</span></h2>{/key}
+		{#key heading}<h2 id={`${id}-heading`} data-text={heading} class:long={longTitle} style:--title-characters={titleCharacters}><span>{heading}</span></h2>{/key}
 		<div class="count-stage">
-			{#each heroes as role, i (role)}<img class="count-hero" class:right={i === 1} src={art(world, role)} alt="" draggable="false" />{/each}
+			{#each heroes as hero, i (hero.name)}<span class="count-hero" class:right={i === 1} aria-hidden="true"><BonusFigure {...hero} {reduced} phase={i * 700} /></span>{/each}
 			<div class="count-plate">
 				<div class="count-amount" dir="ltr" style={`--amount-characters:${Math.max(6, target.length)}`} aria-hidden="true">
 					<strong class="count-target">{target}</strong>
@@ -591,15 +597,18 @@
 		max-width: 94vw;
 		margin: 0;
 		font-family: var(--display-font, serif) !important;
-		font-size: calc(var(--plate) * 0.142);
+		/* One line in wide windows, whatever the language; the size is capped by the tier. */
+		font-size: min(calc(var(--plate) * var(--title-size, 0.142)), calc(var(--plate) * var(--title-room, 0.74) / (var(--title-characters) * 0.69)));
 		font-weight: 900;
 		line-height: 1;
+		white-space: nowrap;
 		letter-spacing: 0.01em;
 		text-align: center;
 		text-transform: uppercase;
 		isolation: isolate;
 		animation: title-slam 0.62s cubic-bezier(0.2, 1.5, 0.36, 1) both;
 	}
+	h2.long { --title-size: 0.094; --title-room: 0.6; max-width: calc(var(--plate) * 0.64); white-space: normal; }
 	h2 span {
 		position: relative;
 		z-index: 1;
@@ -620,27 +629,27 @@
 		filter: drop-shadow(0 calc(var(--plate) * 0.011) 0 #2a1408) drop-shadow(0 0 26px var(--count-glow));
 	}
 	.big-win-count[data-world='BLIGHT'] h2 span { background-image: linear-gradient(180deg, #fff6fc 14%, #ffc4ee 40%, #f06cc6 66%, #a02d84 90%); }
-	.big-win-count[data-tier='mega'] h2 { font-size: calc(var(--plate) * 0.158); }
-	.big-win-count[data-tier='epic'] h2 { font-size: calc(var(--plate) * 0.172); }
-	/* The characters pop up from behind the plate and bounce with the count. */
+	.big-win-count[data-tier='mega'] h2:not(.long) { --title-size: 0.158; }
+	.big-win-count[data-tier='epic'] h2:not(.long) { --title-size: 0.172; }
+	/* The characters pop up behind the plate, full height, and bounce with the count. */
 	.count-stage {
 		position: relative;
 		width: var(--plate);
-		margin-top: calc(var(--plate) * 0.168);
+		margin-top: calc(var(--plate) * 0.19);
 	}
 	.count-hero {
 		position: absolute;
 		bottom: calc(100% - var(--plate) * 0.022);
-		left: calc(var(--plate) * -0.012);
-		width: calc(var(--plate) * 0.36);
+		left: calc(var(--plate) * -0.17);
+		width: calc(var(--plate) * 0.4);
+		aspect-ratio: 1.22;
 		transform-origin: 50% 100%;
 		animation:
 			hero-rise 0.6s cubic-bezier(0.2, 1.25, 0.35, 1) 0.16s both,
 			hero-bounce 0.72s ease-in-out 0.8s infinite alternate;
-		-webkit-user-drag: none;
 	}
 	.count-hero.right {
-		right: calc(var(--plate) * -0.012);
+		right: calc(var(--plate) * -0.17);
 		left: auto;
 		animation-delay: 0.26s, 1.12s;
 	}
@@ -774,9 +783,12 @@
 
 	@media (max-aspect-ratio: 3 / 4) {
 		.count-content { --plate: min(100vw - 48px, 700px); }
-		h2, .big-win-count[data-tier] h2 { font-size: calc(var(--plate) * 0.172); }
-		.count-stage { margin-top: calc(var(--plate) * 0.27); }
-		.count-hero { width: calc(var(--plate) * 0.47); }
+		h2.long { --title-size: 0.172; --title-room: 0.98; max-width: 94vw; }
+		.big-win-count[data-tier] h2:not(.long) { --title-size: 0.19; --title-room: 0.98; }
+		.count-stage { margin-top: calc(var(--plate) * 0.34); }
+		/* Between title and plate on phones: only the upper half shows. */
+		.count-hero { left: calc(var(--plate) * -0.03); width: calc(var(--plate) * 0.5); clip-path: inset(-40% -60% 0); }
+		.count-hero.right { right: calc(var(--plate) * -0.03); left: auto; }
 		.count-plate { min-height: calc(var(--plate) * 0.26); }
 		.count-multiplier { font-size: 1.35rem; }
 	}

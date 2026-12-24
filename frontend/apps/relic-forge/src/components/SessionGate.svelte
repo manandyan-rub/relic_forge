@@ -2,6 +2,7 @@
  import { tr } from '../petal/i18n';
 	import { type Snippet } from 'svelte';
 	import Authenticate from '../petal/SessionAuthenticate.svelte';
+	import PicturesFirst from '../petal/PicturesFirst.svelte';
 	import { stateUrlDerived } from 'state-shared';
 
 	type Props = { children: Snippet };
@@ -17,7 +18,7 @@
 {#if requiresRgsSession}
 	<Authenticate>{@render props.children()}</Authenticate>
 {:else if explicitMock}
-	{@render props.children()}
+	<PicturesFirst>{@render props.children()}</PicturesFirst>
 {:else}
 	<main class="session-error" role="alert">
 		<h1>{tr("The Last Petal")}</h1>

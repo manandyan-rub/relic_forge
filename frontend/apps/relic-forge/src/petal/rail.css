@@ -1,0 +1,230 @@
+/* =====================================================================
+ * The panels beside (or under) the reels: the win, the Free Spins counter
+ * and the receipt of a bought bonus. Same enamel and gilt as the cabinet.
+ * Also what makes Free Spins look like a place of their own: running lamps
+ * round the cabinet, light behind it, and petals or embers in the air.
+ * ===================================================================== */
+.info-rail {
+	--label: #f3d692;
+	--field: #06140cb8;
+	--field-rim: #f0c25a52;
+	position: relative;
+}
+.blight .info-rail { --label: #ffc79a; --field: #16071ab8; --field-rim: #dd956057; }
+
+.win-presentation,
+.free-spins-panel {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: 1px;
+	min-width: 0;
+	padding: 13px 16px 15px;
+	text-align: center;
+	isolation: isolate;
+}
+:is(.win-presentation, .free-spins-panel)::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border: var(--frame, 30px) solid transparent;
+	border-image: var(--cabinet) 120 fill / var(--frame, 30px) / 0 stretch;
+	filter: drop-shadow(0 7px 10px #0a05038c);
+}
+.win-presentation small,
+.free-spins-label {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	color: var(--label);
+	font-size: 12.5px;
+	font-weight: 800;
+	line-height: 1.3;
+	letter-spacing: 0.14em;
+	text-overflow: ellipsis;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.petal-world :is(.win-presentation strong, .free-spins-total) {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	color: var(--win-hi);
+	font-family: var(--display-font);
+	font-size: var(--amount, 38px);
+	font-weight: 900;
+	line-height: 1.12;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums lining-nums;
+	-webkit-text-stroke: 5px var(--ink);
+	paint-order: stroke fill;
+}
+.win-presentation.big strong { animation: amount-glow 0.9s ease-in-out infinite alternate; }
+@keyframes amount-glow { from { filter: brightness(1); } to { filter: brightness(1.28); } }
+.win-presentation.warn { --frame: 24px; padding: 11px 15px; }
+.win-presentation.warn small { color: #ffd0ba; font-size: 15px; letter-spacing: 0; text-transform: none; white-space: normal; }
+
+/* The counter covers the rail without changing its size, so the reels never move. */
+.info-rail.in-feature > :not(.free-spins-panel) { visibility: hidden; }
+.free-spins-panel {
+	position: absolute;
+	z-index: 2;
+	top: 50%;
+	left: 0;
+	right: 0;
+	padding: 20px 14px 21px;
+	translate: 0 -50%;
+	animation: panel-arrive 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes panel-arrive { from { opacity: 0; transform: scale(0.8); } }
+.petal-world .free-spins-count {
+	color: #fff9e6;
+	font-family: var(--display-font);
+	font-size: 26px;
+	font-weight: 900;
+	line-height: 1.1;
+	-webkit-text-stroke: 4px var(--ink);
+	paint-order: stroke fill;
+}
+/* One blossom per Free Spin. */
+.spin-pips { display: grid; grid-template-columns: repeat(5, 26px); gap: 5px 7px; margin: 11px 0 13px; }
+.spin-pips i { display: grid; place-items: center; height: 26px; border-radius: 50%; color: #ffffff30; background: var(--field); --icon-ink: transparent; --icon-accent: transparent; }
+.spin-pips i.played { color: var(--trim); --icon-ink: var(--ink); --icon-accent: #fff6d0; }
+.spin-pips i.now { color: #fff; --icon-ink: var(--ink); --icon-accent: var(--win-lo); background: radial-gradient(closest-side, var(--win-hi), transparent); animation: pip-now 0.8s ease-in-out infinite alternate; }
+@keyframes pip-now { from { transform: scale(0.95); } to { transform: scale(1.2); } }
+
+/* Receipt of a bought bonus */
+.purchase-summary { display: grid; min-height: 0; }
+.purchase-receipt {
+	display: grid;
+	align-content: center;
+	row-gap: 3px;
+	inline-size: 100%;
+	min-width: 0;
+	margin: 0;
+	padding: 7px 11px 8px;
+	border: 2px solid var(--trim);
+	border-radius: 13px;
+	outline: 2px solid var(--ink);
+	color: #fff2d6;
+	background: linear-gradient(180deg, #275a41, #14382a);
+	font-variant-numeric: tabular-nums lining-nums;
+}
+.blight .purchase-receipt { background: linear-gradient(180deg, #57304a, #2f152b); }
+.purchase-receipt.empty { display: none; }
+.receipt-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font-size: 13.5px; line-height: 17px; }
+.receipt-heading > strong { min-width: 0; overflow: hidden; color: var(--trim-hi); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.receipt-heading > strong > span { color: #fff2d6; font-weight: 600; }
+.receipt-multiplier { flex: none; padding: 0 7px; border-radius: 7px; color: var(--ink); background: var(--trim); font-size: 12.5px; font-weight: 900; }
+.receipt-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; margin: 0; text-align: center; }
+.receipt-metrics > div { display: grid; min-width: 0; }
+.receipt-metrics dt { overflow: hidden; color: var(--label); font-size: 11.5px; line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.receipt-metrics dd { min-width: 0; margin: 0; overflow: hidden; color: #fff; font-size: 15px; font-weight: 800; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Under the reels: one row (phones, square windows) ---------- */
+:is(.portrait, .squarish) .free-spins-panel {
+	--amount: 31px;
+	--frame: 26px;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: 18px;
+	min-height: 100%;
+	padding: 9px 22px 10px;
+}
+:is(.portrait, .squarish) .free-spins-count { align-self: end; font-size: 20px !important; white-space: nowrap; }
+:is(.portrait, .squarish) .spin-pips { grid-row: 2; grid-template-columns: repeat(10, minmax(0, 20px)); gap: 3px; margin: 0; }
+:is(.portrait, .squarish) .spin-pips i { height: auto; aspect-ratio: 1; }
+:is(.portrait, .squarish) .free-spins-label { grid-area: 1 / 2; align-self: end; }
+:is(.portrait, .squarish) .free-spins-total { grid-area: 2 / 2; }
+.portrait .win-presentation { --amount: 32px; --frame: 26px; padding: 7px 16px 9px; }
+.portrait .purchase-receipt { padding: 6px 11px; }
+/* Keep the receipt's row when it is empty, so buying a bonus never moves the reels. */
+:is(.portrait, .squarish) .purchase-receipt { height: 64px; }
+:is(.portrait, .squarish) .purchase-receipt.empty { display: grid; visibility: hidden; }
+.squarish .win-presentation { --amount: 32px; --frame: 26px; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 14px; min-width: 280px; padding: 8px 20px; }
+.squarish .info-rail .purchase-summary { grid-column: 1 / -1; }
+/* Tall phones: the receipt stands beside the win instead of under it. */
+.portrait:not(.short-portrait) .info-rail { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; height: 76px; }
+.portrait:not(.short-portrait) .purchase-receipt { height: 100%; }
+.portrait:not(.short-portrait) .purchase-receipt.empty { display: none; }
+.portrait:not(.short-portrait) .info-rail:has(.purchase-receipt:not(.empty)) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+/* Short portrait: the bet bar already shows the win, so only a low-balance warning uses the row. */
+.short-portrait .info-rail > .win-presentation:not(.warn) { display: none; }
+.short-portrait .info-rail > .win-presentation.warn { position: absolute; z-index: 2; top: 0; left: 0; right: 0; }
+.short-portrait .free-spins-panel { padding-block: 5px 6px; min-height: 64px; --amount: 27px; }
+/* Wide layouts: the bar shows the win, so the rail belongs to the Bonus Buy sign. */
+.with-sign .info-rail > .win-presentation:not(.warn) { display: none; }
+.with-sign .info-rail > .win-presentation.warn strong { display: none; }
+.with-sign .free-spins-panel { max-width: 226px; margin-inline: auto; }
+
+/* ---------- Free Spins: lamps, light, petals and embers ---------- */
+.cabinet-lamps { position: absolute; inset: -3.6px -2.6px -2.6px; z-index: 7; width: calc(100% + 5.2px); height: calc(100% + 6.2px); overflow: visible; pointer-events: none; }
+.cabinet-lamps rect { fill: none; stroke-linecap: round; stroke-width: 8.5; stroke-dasharray: 0 26; }
+.cabinet-lamps .socket { stroke: #6b3510; stroke-width: 11; }
+.cabinet-lamps .lamp { stroke: #fffbe0; stroke-dasharray: 0 52; animation: lamps 0.84s steps(1) infinite; }
+.cabinet-lamps .lamp.b { stroke-dashoffset: -26; animation-delay: -0.42s; }
+.blight .cabinet-lamps .socket { stroke: #41162f; }
+.blight .cabinet-lamps .lamp { stroke: #ffe1f6; }
+@keyframes lamps { 0%, 100% { opacity: 1; } 50% { opacity: 0.12; } }
+.portrait .cabinet-lamps rect { stroke-width: 6.5; }
+.portrait .cabinet-lamps .socket { stroke-width: 8.5; }
+.scene-art { transition: filter 0.8s ease; }
+.petal-world.in-feature .scene-art { filter: brightness(0.6) saturate(1.4) sepia(0.12) hue-rotate(-10deg); }
+.petal-world.blight.in-feature .scene-art { filter: brightness(0.86) saturate(1.5) hue-rotate(-14deg); }
+.feature-light {
+	position: absolute;
+	left: 50%;
+	top: 46%;
+	z-index: -1;
+	width: max(150vw, 150vh);
+	aspect-ratio: 1;
+	translate: -50% -50%;
+	background: radial-gradient(closest-side, color-mix(in srgb, var(--win-lo) 62%, transparent), transparent 62%), repeating-conic-gradient(color-mix(in srgb, var(--win-hi) 42%, transparent) 0 7deg, transparent 7deg 20deg);
+	mask-image: radial-gradient(closest-side, #000 30%, #0008 52%, transparent 88%);
+	mix-blend-mode: screen;
+	pointer-events: none;
+	animation: feature-light 60s linear infinite, feature-in 0.9s ease-out;
+}
+@keyframes feature-light { to { transform: rotate(360deg); } }
+@keyframes feature-in { from { opacity: 0; } }
+.feature-particles { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.feature-particles span {
+	position: absolute;
+	top: -40px;
+	left: calc(var(--i) * 3.3% + 0.5%);
+	width: 22px;
+	height: 30px;
+	border: 2px solid #5c2a26;
+	border-radius: 100% 0 100% 0;
+	background: linear-gradient(135deg, #ffd3d8, #f2788a);
+	animation: feature-petal calc(7s + var(--i) * 0.23s) linear calc(var(--i) * -0.91s) infinite;
+}
+.feature-particles span:nth-child(3n) { background: linear-gradient(135deg, #fffbe6, #f6d58c); }
+.feature-particles span:nth-child(4n + 1) { scale: 0.7; }
+@keyframes feature-petal {
+	from { transform: translate(0, 0) rotate(0deg); }
+	50% { transform: translate(46px, 55vh) rotate(210deg); }
+	to { transform: translate(-24px, 115vh) rotate(430deg); }
+}
+.blight .feature-particles span {
+	top: auto;
+	bottom: -20px;
+	width: 26px;
+	height: 26px;
+	border: 0;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, #fff0c0 16%, #ff9a4a 34%, #ff5a2a55 58%, transparent);
+	animation-name: feature-ember;
+	animation-duration: calc(6s + var(--i) * 0.19s);
+}
+.blight .feature-particles span:nth-child(3n) { background: radial-gradient(closest-side, #ffe6fa 16%, #ff7ad8 34%, #c62f9c55 58%, transparent); }
+@keyframes feature-ember {
+	from { transform: translate(0, 0); opacity: 0; }
+	12% { opacity: 1; }
+	55% { transform: translate(-30px, -55vh); }
+	to { transform: translate(26px, -112vh); opacity: 0; }
+}
+.reduced :is(.cabinet-lamps .lamp, .feature-light, .spin-pips i, .free-spins-panel, .win-presentation strong) { animation: none; }

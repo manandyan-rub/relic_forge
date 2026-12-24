@@ -157,12 +157,13 @@
 	<div class="scene-clip" aria-hidden="true">
 		<div class="scene" style:right={`${-sceneExtra}px`}><RoomFx {world} src={roomArt(world)} {reduced} /></div>
 	</div>
+	{#if !reduced}<div class="award-rays" class:lit={rewardRevealed} aria-hidden="true"></div>{/if}
 	<div class="content" class:gift-ready={giftReady} bind:this={content} style:--gift-w={`${giftW}px`} style:translate={`0 ${lift}px`}>
 		<div class="award-reward">
 			<div class="reward-motion" class:revealed={rewardRevealed || reduced} onanimationend={finishReveal}>
 				<p class="kicker">{tr("YOU WON")}</p>
-				<strong class="count" aria-hidden="true">{count}</strong>
-				<h2 id={`${id}-heading`}>{tr("FREE SPINS")}</h2>
+				<strong class="count" data-text={count} aria-hidden="true"><span>{count}</span></strong>
+				<h2 id={`${id}-heading`} data-text={tr("FREE SPINS")} style:--letters={tr("FREE SPINS").length}><span>{tr("FREE SPINS")}</span></h2>
 			</div>
 		</div>
 		<FreeSpinsGift {world} {reduced} onready={reveal} />
@@ -175,9 +176,11 @@
 
 <style>
 	.award {
-		--award-accent: #f0d493;
-		--award-button: #dfc38a;
-		--award-ink: #202317;
+		--award-accent: #ffe9ad;
+		--award-rim: #fff3c4;
+		--award-letters: linear-gradient(180deg, #fffdf0 14%, #ffe58e 42%, #f0a92f 66%, #b8621a 90%);
+		--award-button: linear-gradient(180deg, #fff3bd, #f0c25a 50%, #a9691c);
+		--award-light: #ffe28a;
 		position: fixed;
 		inset: 0;
 		display: none;
@@ -205,9 +208,11 @@
 	}
 
 	.award[data-world='BLIGHT'] {
-		--award-accent: #edc09e;
-		--award-button: #c39474;
-		--award-ink: #25140f;
+		--award-accent: #ffd9c0;
+		--award-rim: #ffe6cb;
+		--award-letters: linear-gradient(180deg, #fff6fc 14%, #ffc4ee 40%, #f06cc6 66%, #a02d84 90%);
+		--award-button: linear-gradient(180deg, #ffe6cb, #e8a572 48%, #a85b31);
+		--award-light: #ff9ce0;
 		background: #160d0b;
 	}
 
@@ -234,12 +239,31 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		background: #0b120c80;
+		background: radial-gradient(ellipse 74% 70% at 50% 46%, #1d4a2a73 0%, #07160dd9 100%);
 	}
 
 	.award[data-world='BLIGHT'] .scene::after {
-		background: #160b0890;
+		background: radial-gradient(ellipse 74% 70% at 50% 46%, #5c1c5473 0%, #17061cde 100%);
 	}
+
+	/* Light turning behind the prize; it brightens when the number lands. */
+	.award-rays {
+		position: absolute;
+		left: 50%;
+		top: 40%;
+		z-index: -1;
+		width: max(130vw, 130vh);
+		aspect-ratio: 1;
+		translate: -50% -50%;
+		background: repeating-conic-gradient(color-mix(in srgb, var(--award-light) 30%, transparent) 0 8deg, transparent 8deg 22.5deg);
+		mask-image: radial-gradient(closest-side, #000 14%, #0006 44%, transparent 76%);
+		opacity: 0.25;
+		pointer-events: none;
+		transition: opacity 0.5s;
+		animation: award-turn 50s linear infinite;
+	}
+	.award-rays.lit { opacity: 1; }
+	@keyframes award-turn { to { transform: rotate(360deg); } }
 
 	.award[data-world='BLIGHT'] .scene {
 		background: var(--award-room) center / cover no-repeat;
@@ -275,36 +299,57 @@
 	}
 
 	.kicker {
-		margin: 0 0 1.4cqw;
+		margin: 0 0 0.6cqw;
 		color: var(--award-accent);
-		font-size: max(min(12px, 5cqw), 2.4cqw);
-		font-weight: 700;
-		letter-spacing: 0.24em;
-		text-shadow: 0 1px 8px #000c;
+		font-size: max(min(14px, 5cqw), 2.9cqw);
+		font-weight: 900;
+		letter-spacing: 0.2em;
+		text-shadow: 0 2px 0 #2a1408, 0 1px 8px #000c;
 	}
 
-	.count {
+	/* Gold letters over their own ink outline, like the big-win titles. */
+	.count,
+	h2 {
+		position: relative;
 		display: block;
+		width: fit-content;
+		margin-inline: auto;
 		font-family: var(--display-font, serif);
-		color: var(--award-accent);
-		font-size: 19cqw;
-		font-weight: 800;
+		font-weight: 900;
+		isolation: isolate;
+	}
+	.count span,
+	h2 span {
+		position: relative;
+		z-index: 1;
+		color: transparent;
+		background: var(--award-letters);
+		-webkit-background-clip: text;
+		background-clip: text;
+		font-family: inherit;
+	}
+	.count::before,
+	h2::before {
+		content: attr(data-text);
+		position: absolute;
+		inset: 0;
+		color: #2a1408;
+		-webkit-text-stroke: 0.17em #2a1408;
+		paint-order: stroke fill;
+		filter: drop-shadow(0 0.06em 0 #2a1408) drop-shadow(0 0 22px color-mix(in srgb, var(--award-light) 60%, transparent));
+	}
+	.count {
+		font-size: 21cqw;
 		font-variant-numeric: tabular-nums lining-nums;
-		line-height: 0.88;
-		letter-spacing: -0.02em;
-		text-shadow: 0 5px 24px #0008;
+		line-height: 0.86;
 	}
 
 	h2 {
-		margin: 1.7cqw 0 0;
-		font-family: var(--display-font, serif);
-		font-size: max(11px, 5cqw);
-		font-weight: 700;
-		line-height: 1.2;
-		letter-spacing: 0.15em;
+		margin-block: 0.4cqw 0;
+		font-size: max(15px, min(9.4cqw, calc(94cqw / (var(--letters, 10) * 0.7))));
+		line-height: 1.1;
+		letter-spacing: 0.02em;
 		white-space: nowrap;
-		/* Reads over the light and stars that rise out of the gift. */
-		text-shadow: 0 0 3px #1a0f06, 0 0 6px #1a0f06, 0 0 12px #1a0f06e6, 0 2px 20px #1a0f06cc;
 	}
 
 	button {
@@ -314,16 +359,20 @@
 		z-index: 2;
 		margin-top: 12px;
 		padding: 14px 26px;
-		border: 1px solid #fff2c870;
-		border-radius: 12px;
+		border: 2.5px solid var(--award-rim);
+		border-radius: 14px;
+		outline: 2.5px solid #2a1408;
 		background: var(--award-button);
-		color: var(--award-ink);
+		color: #2a1408;
 		font: inherit;
-		font-size: 16px;
-		font-weight: 700;
-		line-height: 1.3;
+		font-size: 18px;
+		font-weight: 900;
+		line-height: 1.25;
 		cursor: pointer;
+		transition: transform 0.14s, filter 0.14s;
 	}
+	button:hover { filter: brightness(1.08); transform: translateY(-1.5px); }
+	button:active { transform: translateY(1.5px) scale(0.98); }
 
 	button:focus-visible {
 		outline: 3px solid var(--award-accent);
@@ -341,6 +390,7 @@
 	}
 
 	.reduced .content,
+	.reduced .award-rays,
 	.reduced .reward-motion {
 		animation: none;
 	}
