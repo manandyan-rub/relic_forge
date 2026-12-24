@@ -25,6 +25,8 @@
 	--text: #f7ecd0;
 	--soft: #d9c9a1;
 	--panel-edge: 20px;
+	--gilt: 46px;
+	--gilt-shadow: 0 18px 26px #000c;
 	--field: #06140c9e;
 	--field-rim: #f0c25a4d;
 	--button-ink: #2b1709;
@@ -51,15 +53,6 @@
 	--gold: linear-gradient(180deg, #ffe6cb, #e8a572 44%, #a85b31);
 }
 @keyframes panel-in { from { opacity: 0; transform: translateY(14px) scale(0.965); } }
-.menu-panel::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	border: 46px solid transparent;
-	border-image: var(--cabinet) 120 fill / 46px / 0 stretch;
-	filter: drop-shadow(0 18px 26px #000c);
-}
 .menu-growth {
 	position: absolute;
 	top: -20px;
@@ -94,7 +87,9 @@
 	letter-spacing: 0.17em;
 }
 .menu-panel .muted { color: var(--soft); font-size: 13.5px; }
+/* The ring is 6px wide with its gap; the scroll margin and the paddings below keep it whole. */
 .menu-panel :is(button, input, [tabindex]):focus-visible { outline: 3px solid #fff2c8; outline-offset: 3px; }
+.menu-panel :is(button, input) { scroll-margin: 8px; }
 
 .modal-close {
 	position: absolute;
@@ -301,7 +296,7 @@
 .purchase-side .purchase-total { color: var(--trim-hi); font-weight: 800; }
 .purchase-side .purchase-total dd { font-size: 31px; font-weight: 900; line-height: 1.1; }
 .purchase-side p { margin-bottom: 9px; color: var(--soft); font-size: 14px; }
-.confirmation-actions { display: flex; gap: 12px; margin-top: 16px; padding: 3px; }
+.confirmation-actions { display: flex; gap: 12px; margin-top: 13px; padding: 6px; }
 .menu-panel .bonus-back { font-size: 16px; }
 .menu-panel .bonus-purchase { flex: 1; min-height: 56px; font-size: 21px; }
 
@@ -482,12 +477,14 @@ dialog.auto-confirm::backdrop { background: radial-gradient(ellipse at 50% 45%, 
 .auto-confirm h2 { margin: 4px 0 12px; font-size: 30px; font-style: italic; }
 .auto-confirm p { font-size: 16.5px; }
 .auto-confirm p + p { margin-top: 9px; color: var(--soft); font-size: 15px; }
-.auto-confirm .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; padding: 3px; }
+.auto-confirm .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 17px; padding: 6px; }
 .auto-confirm .actions button { flex: 1 1 auto; font-size: 18px; }
 .auto-confirm .actions button:last-child { flex-grow: 1.6; }
 
 /* ---------- Messages ---------- */
 .round-error {
+	--gilt: 40px;
+	--gilt-shadow: 0 14px 22px #000b;
 	position: absolute;
 	top: 46%;
 	left: 50%;
@@ -501,15 +498,6 @@ dialog.auto-confirm::backdrop { background: radial-gradient(ellipse at 50% 45%, 
 	text-align: center;
 	transform: translate(-50%, -50%);
 	isolation: isolate;
-}
-.round-error::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	border: 40px solid transparent;
-	border-image: var(--cabinet) 120 fill / 40px / 0 stretch;
-	filter: drop-shadow(0 14px 22px #000b);
 }
 /* Before the game exists: no session, or one that could not be opened. */
 .session-error {
@@ -562,7 +550,7 @@ dialog.auto-confirm::backdrop { background: radial-gradient(ellipse at 50% 45%, 
 	.settings-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.auto-confirm { --panel-edge: 18px; }
 	.auto-confirm h2 { margin-bottom: 6px; font-size: 24px; }
-	.auto-confirm .actions { margin-top: 12px; }
+	.auto-confirm .actions { margin-top: 9px; }
 }
 @media (max-width: 900px) and (min-width: 701px) {
 	.paytable tr.high { --cell: 98px; padding-inline: 9px 10px; column-gap: 6px; }
@@ -572,8 +560,7 @@ dialog.auto-confirm::backdrop { background: radial-gradient(ellipse at 50% 45%, 
 	.paytable td small { min-width: 2.3em; font-size: 12px; }
 }
 @media (max-width: 700px) {
-	.menu-panel { --panel-edge: 15px; }
-	.menu-panel::before { border-width: 36px; border-image-width: 36px; }
+	.menu-panel { --panel-edge: 15px; --gilt: 36px; }
 	.menu-growth { width: 74px; top: -14px; }
 	.menu-growth.tl { left: -10px; }
 	.menu-growth.tr { right: -10px; }
@@ -648,28 +635,29 @@ dialog.auto-confirm::backdrop { background: radial-gradient(ellipse at 50% 45%, 
 	.purchase-side dl { margin-bottom: 9px; }
 	.purchase-side dl > div { padding-block: 7px; }
 	.purchase-side p { margin-bottom: 5px; font-size: 13px; line-height: 1.35; }
-	.confirmation-actions { margin-top: 10px; }
+	.confirmation-actions { margin-top: 7px; }
 }
 /* Stake's small popout: no ornament, short headings, everything scrolls. */
 @media (max-height: 300px) {
 	.modal-scrim { --gutter: 4px; }
-	.menu-panel { --panel-edge: 12px; }
-	.menu-panel::before { border-width: 28px; border-image-width: 28px; }
+	.menu-panel { --panel-edge: 12px; --gilt: 28px; }
 	.menu-growth, .menu-panel .eyebrow, .bonus-heading p, .settings-note { display: none; }
 	.modal-close { top: 6px; right: 6px; width: 44px; height: 44px; }
 	.bonus-heading, .dialog-head { padding-bottom: 7px; }
 	.menu-panel :is(.bonus-heading, .dialog-head) h2 { margin: 0; font-size: 19px; }
-	.rules-tabs { display: flex; padding: 3px; }
+	.rules-tabs { display: flex; padding: 3px 6px; }
 	.rules-tabs button { min-height: 32px; padding: 0 10px; white-space: nowrap; }
+	.menu-panel .rules-tabs button:focus-visible { outline-offset: 0; }
 	.tab-panels { padding-top: 8px; }
 	.setting { min-height: 50px; padding-block: 3px; font-size: 16px; }
+	.settings-list { padding-bottom: 6px; }
 	.bonus-card.chosen { flex-direction: row; justify-content: center; padding: 11px; }
 	.bonus-card.chosen .bonus-card-art { display: none; }
 	.bonus-card.chosen h3 { min-width: 0; margin: 0; padding: 2px 12px 3px; font-size: 18px; }
 	.purchase-confirmation { gap: 8px; }
 	.auto-confirm h2 { margin: 0 0 3px; font-size: 20px; }
 	.auto-confirm p, .auto-confirm p + p { margin-top: 2px; font-size: 13px; line-height: 1.3; }
-	.auto-confirm .actions { margin-top: 7px; }
+	.auto-confirm .actions { margin-top: 4px; }
 	.auto-confirm .actions button { min-height: 44px; font-size: 16px; }
 }
 

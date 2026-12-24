@@ -675,21 +675,14 @@
 	}
 	.big-win-count[data-counting='false'] .count-hero { animation-duration: 0.6s, 0.36s; }
 	.count-plate {
+		--gilt: calc(var(--plate) * 0.058);
+		--gilt-shadow: 0 14px 20px rgba(0, 0, 0, 0.62);
 		position: relative;
 		display: grid;
 		place-items: center;
 		min-height: calc(var(--plate) * 0.2);
 		padding: calc(var(--plate) * 0.022) calc(var(--plate) * 0.05);
 		isolation: isolate;
-	}
-	.count-plate::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		border: calc(var(--plate) * 0.058) solid transparent;
-		border-image: var(--cabinet) 120 fill / calc(var(--plate) * 0.058) / 0 stretch;
-		filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.62));
 	}
 	.count-amount {
 		display: grid;

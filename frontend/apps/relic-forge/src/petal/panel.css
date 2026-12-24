@@ -1,0 +1,58 @@
+/* =====================================================================
+ * Every enamel panel: the picture in --cabinet, cut in nine and stretched
+ * to size. --gilt is the size of its corners.
+ *
+ * It is drawn twice. The window scales the game freely, so the cuts usually
+ * fall inside a screen pixel, where they would show as hairlines. The copy
+ * underneath is cut in other places and closes them.
+ * ===================================================================== */
+:is(
+	.reel-cabinet,
+	.bet-controls,
+	.replay-controls,
+	.bet-menu,
+	.bonus-sign,
+	.win-presentation,
+	.free-spins-panel,
+	.count-plate,
+	.menu-panel,
+	.round-error
+)::before,
+:is(
+	.reel-cabinet,
+	.bet-controls,
+	.replay-controls,
+	.bet-menu,
+	.bonus-sign,
+	.win-presentation,
+	.free-spins-panel,
+	.count-plate,
+	.menu-panel,
+	.round-error
+)::after {
+	content: '';
+	position: absolute;
+	inset: var(--gilt-inset, 0);
+	z-index: -1;
+	border: var(--gilt) solid transparent;
+	border-image: var(--cabinet) 120 fill / var(--gilt) / 0 stretch;
+	pointer-events: none;
+}
+:is(
+	.reel-cabinet,
+	.bet-controls,
+	.replay-controls,
+	.bet-menu,
+	.bonus-sign,
+	.win-presentation,
+	.free-spins-panel,
+	.count-plate,
+	.menu-panel,
+	.round-error
+)::after {
+	z-index: -2;
+	border-width: calc(var(--gilt) * 0.75);
+	border-image-slice: 90 fill;
+	border-image-width: calc(var(--gilt) * 0.75);
+	filter: drop-shadow(var(--gilt-shadow));
+}

@@ -2,6 +2,10 @@
  * Bet bar, replay bar and Bonus Buy sign: the same enamel and gilded trim
  * as the reel cabinet. Sizes are set once per layout as variables.
  * ===================================================================== */
+.petal-world :is(.bet-controls, .replay-controls) {
+	--gilt: 34px;
+	--gilt-shadow: 0 8px 12px #0a0503a6;
+}
 .petal-world :is(.bet-controls, .replay-controls, .bonus-buy-button) {
 	--label: #f3d692;
 	--value: #fffaf0;
@@ -41,16 +45,6 @@
 	font-variant-numeric: tabular-nums lining-nums;
 	isolation: isolate;
 }
-.petal-world :is(.bet-controls, .replay-controls)::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	border: 34px solid transparent;
-	border-image: var(--cabinet) 120 fill / 34px / 0 stretch;
-	filter: drop-shadow(0 8px 12px #0a0503a6);
-	pointer-events: none;
-}
 .bet-controls .ui-icon,
 .replay-controls .ui-icon,
 .bonus-buy-button .ui-icon { filter: none !important; }
@@ -81,7 +75,6 @@
 	border: 1.5px solid var(--well-rim);
 	border-radius: 13px;
 	background: var(--well);
-	transition: border-color 0.2s, background 0.2s;
 }
 .bet-controls .readout small {
 	display: flex;
@@ -283,6 +276,8 @@
 .bet-value:hover:not(:disabled) strong { color: var(--trim-hi); }
 .bet-value:disabled strong { opacity: 0.8; }
 .bet-menu {
+	--gilt: 30px;
+	--gilt-shadow: 0 12px 18px #000a;
 	position: absolute;
 	right: 0;
 	bottom: calc(100% + 22px);
@@ -293,15 +288,6 @@
 	padding: 18px;
 	isolation: isolate;
 	animation: menu-in 0.16s ease-out;
-}
-.bet-menu::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	border: 30px solid transparent;
-	border-image: var(--cabinet) 120 fill / 30px / 0 stretch;
-	filter: drop-shadow(0 12px 18px #000a);
 }
 .bet-menu button {
 	height: 46px;
@@ -356,6 +342,8 @@
 
 /* ---------- Bonus Buy sign: beside the reels on wide layouts ---------- */
 .petal-world .bonus-buy-button.bonus-sign {
+	--gilt: 40px;
+	--gilt-shadow: 0 9px 12px #0a0503a6;
 	display: block;
 	flex: none;
 	align-self: center;
@@ -366,15 +354,6 @@
 	outline: 0;
 	background: none;
 	isolation: isolate;
-}
-.bonus-sign::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	border: 40px solid transparent;
-	border-image: var(--cabinet) 120 fill / 40px / 0 stretch;
-	filter: drop-shadow(0 9px 12px #0a0503a6);
 }
 .bonus-face {
 	position: relative;
@@ -536,30 +515,30 @@
 
 /* Portrait: Balance and Bet above, then Bonus Buy, Spin in the middle, Auto play and Turbo. */
 .petal-world.portrait .bet-controls {
-	--bar-h: 182px;
-	--well-h: 58px;
+	--bar-h: 194px;
+	--well-h: 56px;
 	--label-size: 12px;
 	--value-size: 22px;
 	--knob: 60px;
 	--step: 48px;
-	--spin: 116px;
+	--spin: 114px;
 	--rise: 0px;
 	--spin-icon: 44px;
 	max-width: none;
 	margin-bottom: 0;
 	/* Mirrored columns keep Spin exactly in the middle. */
 	grid-template-columns: repeat(2, minmax(0, 1fr)) 60px 60px repeat(2, minmax(0, 1fr));
-	grid-template-rows: 58px 104px;
+	grid-template-rows: 56px 103px;
 	grid-template-areas: 'left left left bet bet bet' 'bonus bonus spin spin autoplay turbo';
 	align-content: center;
-	gap: 4px 7px;
-	padding: 6px 13px 8px;
+	gap: 5px 7px;
+	padding: 0 16px;
 }
 .portrait .bet-controls .bar-left { grid-area: left; width: 100%; gap: 6px; }
 .portrait .bet-controls :is(.bar-right, .bar-center) { display: contents; }
 .portrait .bar-left .readout { max-width: none; padding: 0 13px; }
 .portrait .bet-controls .bet-picker { grid-area: bet; width: 100%; }
-.portrait .bet-controls .bet-value { --room: 122px; min-width: 0; }
+.portrait .bet-controls .bet-value { --room: 118px; min-width: 0; }
 .portrait .bet-controls .spin-button { grid-area: spin; place-self: center; margin: 0; }
 .portrait .bet-controls .secondary-control.token { place-self: center; width: 100% !important; max-width: 92px; }
 .portrait .bet-controls .token:first-child { grid-area: autoplay; }

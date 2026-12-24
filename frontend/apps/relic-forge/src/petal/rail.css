@@ -14,6 +14,8 @@
 
 .win-presentation,
 .free-spins-panel {
+	--gilt: 30px;
+	--gilt-shadow: 0 7px 10px #0a05038c;
 	position: relative;
 	display: grid;
 	justify-items: center;
@@ -24,15 +26,6 @@
 	padding: 13px 16px 15px;
 	text-align: center;
 	isolation: isolate;
-}
-:is(.win-presentation, .free-spins-panel)::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	border: var(--frame, 30px) solid transparent;
-	border-image: var(--cabinet) 120 fill / var(--frame, 30px) / 0 stretch;
-	filter: drop-shadow(0 7px 10px #0a05038c);
 }
 .win-presentation small,
 .free-spins-label {
@@ -65,7 +58,7 @@
 }
 .win-presentation.big strong { animation: amount-glow 0.9s ease-in-out infinite alternate; }
 @keyframes amount-glow { from { filter: brightness(1); } to { filter: brightness(1.28); } }
-.win-presentation.warn { --frame: 24px; padding: 11px 15px; }
+.win-presentation.warn { --gilt: 24px; padding: 11px 15px; }
 .win-presentation.warn small { color: #ffd0ba; font-size: 15px; letter-spacing: 0; text-transform: none; white-space: normal; }
 
 /* The counter covers the rail without changing its size, so the reels never move. */
@@ -136,7 +129,7 @@
 :is(.portrait, .squarish) .free-spins-panel {
 	--amount: 31px;
 	--amount-room: 46cqw;
-	--frame: 26px;
+	--gilt: 26px;
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
 	column-gap: 18px;
@@ -148,12 +141,12 @@
 :is(.portrait, .squarish) .spin-pips i { height: auto; aspect-ratio: 1; }
 :is(.portrait, .squarish) .free-spins-label { grid-area: 1 / 2; align-self: end; }
 :is(.portrait, .squarish) .free-spins-total { grid-area: 2 / 2; }
-.portrait .win-presentation { --amount: 32px; --frame: 26px; padding: 7px 16px 9px; }
+.portrait .win-presentation { --amount: 32px; --gilt: 26px; padding: 7px 16px 9px; }
 .portrait .purchase-receipt { padding: 6px 11px; }
 /* Keep the receipt's row when it is empty, so buying a bonus never moves the reels. */
 :is(.portrait, .squarish) .purchase-receipt { height: 64px; }
 :is(.portrait, .squarish) .purchase-receipt.empty { display: grid; visibility: hidden; }
-.squarish .win-presentation { --amount: 32px; --amount-room: 68cqw; --frame: 26px; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 14px; width: 360px; max-width: 100%; justify-self: center; padding: 8px 20px; }
+.squarish .win-presentation { --amount: 32px; --amount-room: 68cqw; --gilt: 26px; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 14px; width: 360px; max-width: 100%; justify-self: center; padding: 8px 20px; }
 .squarish .info-rail .purchase-summary { grid-column: 1 / -1; }
 /* Tall phones: the receipt stands beside the win instead of under it. */
 .portrait:not(.short-portrait) .info-rail { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; height: 76px; }

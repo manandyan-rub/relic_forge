@@ -1,3 +1,4 @@
+@import './petal/panel.css';
 @import './petal/reels.css';
 @import './petal/menus.css';
 @import './petal/rail.css';
@@ -323,7 +324,7 @@ input:focus-visible {
 /* ---------- Portrait stage (phones) ---------- */
 .portrait .stage {
 	--mid-h: calc(var(--stage-h-px, 960px) - 340px);
-	grid-template-rows: 104px minmax(0, 1fr) 182px;
+	grid-template-rows: 104px minmax(0, 1fr) 194px;
 	row-gap: 6px;
 	padding: 6px 12px 18px;
 }
