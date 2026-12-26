@@ -518,7 +518,7 @@
 		margin: 0;
 		padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
 		border: 0;
-		overflow: auto;
+		overflow: hidden;
 		overscroll-behavior: contain;
 		background: #141e13;
 		color: var(--count-paper);
