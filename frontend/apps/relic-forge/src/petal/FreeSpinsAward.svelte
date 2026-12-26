@@ -156,8 +156,8 @@
 >
 	<div class="scene-clip" aria-hidden="true">
 		<div class="scene" style:right={`${-sceneExtra}px`}><RoomFx {world} src={roomArt(world)} {reduced} /></div>
+		{#if !reduced}<div class="award-rays" class:lit={rewardRevealed}></div>{/if}
 	</div>
-	{#if !reduced}<div class="award-rays" class:lit={rewardRevealed} aria-hidden="true"></div>{/if}
 	<div class="content" class:gift-ready={giftReady} bind:this={content} style:--gift-w={`${giftW}px`} style:translate={`0 ${lift}px`}>
 		<div class="award-reward">
 			<div class="reward-motion" class:revealed={rewardRevealed || reduced} onanimationend={finishReveal}>
@@ -251,7 +251,7 @@
 		position: absolute;
 		left: 50%;
 		top: 40%;
-		z-index: -1;
+		z-index: 1;
 		width: max(130vw, 130vh);
 		aspect-ratio: 1;
 		translate: -50% -50%;
