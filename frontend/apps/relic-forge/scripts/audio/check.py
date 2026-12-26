@@ -1,20 +1,27 @@
-"""Measure every effect: loudness, brightness, notes and the moment it hits."""
-from engine import OUT
-import json, numpy as np, warnings; warnings.filterwarnings('ignore')
-from scipy.io import wavfile; import pyloudnorm as pyln
-import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-J=json.load(open(OUT+'/sfx.json')); names='C C# D D# E F F# G G# A A# B'.split(); SR=44100
-fig,ax=plt.subplots(2,8,figsize=(22,6))
-for wi,w in enumerate(('bloom','blight')):
-    sr,y=wavfile.read(OUT+f'/sfx-{w}.wav'); print('==',w)
-    col=0
-    for k,v in J[w].items():
-        a=y[int(v[0]*SR):int((v[0]+v[1])*SR)].mean(1); n=len(a)
-        f=np.abs(np.fft.rfft(a*np.hanning(n),max(n,1<<16)))**2; fr=np.fft.rfftfreq(max(n,1<<16),1/SR); ch=np.zeros(12)
-        q=(fr>130)&(fr<2400); pc=(np.round(12*np.log2(fr[q]/440)+69)%12).astype(int); np.add.at(ch,pc,f[q]); top=np.argsort(ch)[::-1][:4]
-        e=np.array([np.sqrt((a[i:i+441]**2).mean()) for i in range(0,n-441,220)]); de=np.maximum(0,np.diff(np.log10(e+1e-4))*np.minimum(1,e[1:]/e.max()*2)); on=[round(i*220/SR,2) for i in np.argsort(de)[::-1][:3]]
-        z=np.concatenate([a,np.zeros(max(0,SR//2-n))]); L=pyln.Meter(SR,block_size=min(.4,len(z)/SR*.8)).integrated_loudness(z)
-        cen=(f*fr).sum()/f.sum(); print(f'{k:9s} {v[1]:4.2f}s  {L:6.1f} LUFS  centroid {cen:5.0f} Hz  notes {" ".join(names[i] for i in top)}  onsets {sorted(on)}')
-        if k in('spin','roll','stop1','scatter3','suspense','wild','finish','award'):
-            ax[wi][col].specgram(a+1e-6*np.random.randn(n),NFFT=1024,Fs=SR,noverlap=768,cmap='magma',vmin=-130,vmax=-40); ax[wi][col].set_ylim(0,9000); ax[wi][col].set_title(w+' '+k); col+=1
-plt.tight_layout(); plt.savefig(OUT+'/effects.png',dpi=60)
+"""Measure what was rendered: loudness, brightness, notes and hit times of the effects, seams and balance of the music."""
+import json
+from engine import *
+
+NAMES = 'C C# D D# E F F# G G# A A# B'.split()
+
+
+def spectrum(y): n = max(len(y), 1 << 17); return np.abs(np.fft.rfft(kweight(y).mean(1) * np.hanning(len(y)), n)) ** 2, np.fft.rfftfreq(n, 1 / SR)
+
+
+def effects(w):
+    y = sf.read(f'{OUT}/sfx-{w}.wav', dtype='float32')[0]; print(f'== {w}: effects')
+    for k, (start, length, *loop) in json.load(open(f'{OUT}/sfx-{w}.json')).items():
+        a = y[int(start * SR):int((start + length) * SR)]; P, f = spectrum(a); q = (f > 130) & (f < 3000); chroma = np.zeros(12); np.add.at(chroma, (np.round(12 * np.log2(f[q] / 440) + 69) % 12).astype(int), P[q]); top = [NAMES[i] for i in np.argsort(chroma)[::-1][:4] if chroma[i] > chroma.max() * .02]
+        e = np.sqrt(average((a ** 2).sum(1), 220)); end = np.nonzero(e > e.max() * .1)[0][-1] / SR
+        print(f"{k:9s} {length:4.2f} s {'loop' if loop else '    '} {loudness(np.concatenate([a, a]) if loop else a):6.1f} LUFS  peak {20 * np.log10(np.abs(a).max()):5.1f} dB  centre {(P * f).sum() / P.sum():5.0f} Hz  hits at {e.argmax() / SR:.2f} s, fades by {end:.2f} s  notes {' '.join(top)}")
+
+
+def music(n):
+    y = sf.read(f'{OUT}/{n}.wav', dtype='float32')[0]; twice = np.concatenate([y, y]); step = np.abs(np.diff(np.concatenate([y[-2000:], y[:2000]]), axis=0)).max(1); parts = [loudness(twice[i * SR:(i + 3) * SR], gate=False, block=3.) for i in range(0, int(len(y) / SR), 2)]; P, f = spectrum(y)
+    print(f'{n:15s} {len(y) / SR:6.2f} s {loudness(twice):6.1f} LUFS  peak {20 * np.log10(np.abs(y).max()):5.1f} dB  every 3 s {min(parts):.1f} to {max(parts):.1f}  centre {(P * f).sum() / P.sum():5.0f} Hz  step at the seam {step[1999]:.4f} (largest near it {step.max():.4f})')
+
+
+if __name__ == '__main__':
+    print('== music')
+    for n in ('bloom-bed', 'bloom-tune', 'bloom-feature', 'blight-bed', 'blight-tune', 'blight-feature'): music(n)
+    for w in ('bloom', 'blight'): effects(w)

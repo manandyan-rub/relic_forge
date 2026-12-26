@@ -4,7 +4,7 @@ import map from './audio-map.json';
 /**
  * All of the game's sound on one AudioContext.
  *
- * Music: every world has two layers that run in step, a quiet bed (harp, strings, choir) and the
+ * Music: every world has two layers that run in step, a quiet bed (harp and strings) and the
  * tune over it. The tune joins while someone is playing and steps back after a pause, so a waiting
  * game stays calm. Free Spins have their own, faster version of the same melody.
  * Effects: one file per world, cut into cues by audio-map.json, tuned to the key of its music.
@@ -58,7 +58,7 @@ export function createSoundtrack() {
 	function file(name: string) {
 		let pending = files.get(name);
 		if (!pending) {
-			pending = fetch(`./audio/${name}.mp3?v=1`).then((response) => {
+			pending = fetch(`./audio/${name}.mp3?v=2`).then((response) => {
 				if (!response.ok) throw new Error(`Sound ${name} unavailable`);
 				return response.arrayBuffer();
 			});

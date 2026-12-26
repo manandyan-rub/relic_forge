@@ -1,12 +1,12 @@
 # The Last Petal: Stake Engine submission guide
 
-Prepared 9 November 2026, math re-checked 23 December 2026, front end reworked 24 and 25 December 2026 after the December rejection (low quality assets, poor animations, poor bet UI bar, bad sound design). What changed is in `README.md` › *Stake review response (December 2026)*. Guideline IDs are in brackets (`stake-engine.com/docs/approval-guidelines/*`).
+Prepared 9 November 2026, math re-checked 23 December 2026, front end reworked 24 to 26 December 2026 after the December rejection (low quality assets, poor animations, poor bet UI bar, bad sound design). What changed is in `README.md` › *Stake review response (December 2026)*. Guideline IDs are in brackets (`stake-engine.com/docs/approval-guidelines/*`).
 
 ## 1. What to upload
 
 | Part | Upload this | Notes |
 |---|---|---|
-| Front end | contents of `frontend/apps/relic-forge/build/` (`index.html` at the root) | Rebuild with `pnpm build`. About 76 MB, 222 files, static only, no external hosts. Characters and the gift come in three sizes, and four characters in a larger one for the big-win screen; a player only downloads the size and world they see: about 3.5 MB before the first spin. |
+| Front end | contents of `frontend/apps/relic-forge/build/` (`index.html` at the root) | Rebuild with `pnpm build`. About 78 MB, 222 files, static only, no external hosts. Characters and the gift come in three sizes, and four characters in a larger one for the big-win screen; a player only downloads the size and world they see: about 3.8 MB before the first spin. |
 | Math | the 17 files in `math/games/relic_forge/library/stake_upload/` | Unchanged by the December front-end work: if the math in Studio is already this version, there is nothing to upload. `index.json` + 8 `lookUpTable_*.csv` + 8 `books_*.jsonl.zst` (~320 MB). Regenerate with `run.py --sims 100000` (≈5 min), then rebuild this folder. |
 
 Studio also needs a **3:4 tile and a 16:9 cover** built in the Media editor: bright background, one enlarged character, no extra text such as "BONUS" or "5000x".
@@ -48,7 +48,7 @@ Re-checked 23 December 2026 on the upload files themselves: every one of the 520
 | 77 / 78 / 225 / 188 | Social mode wording, SC/GC, mode names, replay | PASS. A DOM scan with `social=true&currency=XSC` (main screen, after a spin, every rules tab, settings, bet list, Bonus and its confirmation, autoplay, replay) finds no restricted words and no "$". The painted English "BONUS BUY" banner is not used in social mode (text baked into images counts). |
 | 171–174 / 243 | Replay: loads, plays, play again, shows cost, popout S | PASS on the built files against a faked replay server: no wallet calls, footer shows bet, purchase multiplier and real cost (e.g. "$1.00 · 359× · $359.00"), fits and plays at 400×225, 800×450, 1024×576 and 425×812. A real Stake replay is still to be tried. |
 | 217 | No child-like characters | **NEEDS A HUMAN: high risk.** The Bloom traveler (main character, reel symbol, bonus card) can read as a teenager. Consider redrawing him as clearly adult (taller proportions, older face, stubble). |
-| 253 | Distinct from existing titles | NEEDS A HUMAN. Characters, Wild, Scatter, rooms and gifts are the owner's art; low symbols, cabinet, buttons and Bonus Buy backdrops were drawn in code by Claude (AI) for this game; music and effects were composed in code for this game (FluidR3 soundfont, MIT licence, notice shipped in `static/audio`). The count sounds borrowed from Fluppy Flight are gone. |
+| 253 | Distinct from existing titles | NEEDS A HUMAN. Characters, Wild, Scatter, rooms and gifts are the owner's art; low symbols, cabinet, buttons and Bonus Buy backdrops were drawn in code by Claude (AI) for this game; the music was composed in code for this game and is played, like the effects, by public-domain recordings of real instruments and objects (listed in `static/audio/CREDITS.txt`). The count sounds borrowed from Fluppy Flight are gone. |
 
 ## 4. Before you press Submit
 

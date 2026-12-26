@@ -1,0 +1,21 @@
+The Last Petal: sound sources
+
+The music was written for this game. It is played, and the effects are built,
+from recordings that are all in the public domain:
+
+Instruments
+  VSCO 2 Community Edition, Versilian Studios (CC0 1.0)
+  https://github.com/sgossner/VSCO-2-CE
+  Versilian Community Sample Library, Versilian Studios (CC0 1.0)
+  https://github.com/sgossner/VCSL
+
+Wood, coins, cloth, paper, air
+  RPG Audio, Casino Audio, Impact Sounds, Kenney (CC0 1.0)
+  Organic Wooshes, Toolbox Rummaging, Smol Mechanisms and
+  Books, Paper, Writing, Ben Burnes (CC0 1.0)
+
+Birds, wind, owl
+  Courtesy of the National Park Service (public domain)
+  Rocky Mountain, Yellowstone and Yosemite National Parks
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
