@@ -19,6 +19,7 @@
  import FreeSpinsPresentation from './FreeSpinsPresentation.svelte';
  import FreeSpinsAward from './FreeSpinsAward.svelte';
  import { preloadGift } from './gift';
+ import { preloadCheerers, releaseCheerers } from './figures';
  import PurchaseReceipt from './PurchaseReceipt.svelte';
  import WinPresentation from './WinPresentation.svelte';
  import WinPlaque from './WinPlaque.svelte';
@@ -199,7 +200,7 @@
    const done=()=>{
     if(finished)return;finished=true;
     abort.signal.removeEventListener('abort',done);
-    finishBigWin=undefined;countedWin=null;resolve();
+    finishBigWin=undefined;countedWin=null;releaseCheerers();resolve();
    };
    finishBigWin=done;abort.signal.addEventListener('abort',done,{once:true});
   });
@@ -212,7 +213,7 @@
    const done=()=>{
     if(finished)return;finished=true;
     abort.signal.removeEventListener('abort',done);
-    finishSummary=undefined;summaryWin=null;resolve();
+    finishSummary=undefined;summaryWin=null;releaseCheerers();resolve();
    };
    finishSummary=done;abort.signal.addEventListener('abort',done,{once:true});
   });
@@ -319,7 +320,7 @@
    // The feature total always comes from the running total win (setTotalWin); the adapter has
    // already checked that this event's amount equals it.
    freeSpins=0;reaction='ending';
-   if(animate){await wait(500);if(!mounted)return;await presentFeatureSummary(featureWin,stake);summaryShown=true;}
+   if(animate){preloadCheerers(world,true,reduced);await wait(500);if(!mounted)return;await presentFeatureSummary(featureWin,stake);summaryShown=true;}
    feature=false;
   }
   else if(e.type==='wincap') {reaction='big';}
@@ -340,6 +341,10 @@
   const cursor=round.event==null?-1:Number(round.event);
   if(!Number.isInteger(cursor) || cursor < -1 || cursor>=decoded.events.length)throw new Error(tr('Invalid recovery cursor. Reload to recover this round.'));
   feature=false;freeSpinNumber=0;wilds=[];win=0;featureBase=0;summaryShown=false;
+  // The result is known from here on: when it ends on the big-win or feature-total screen, its
+  // characters load while the reels still turn.
+  const hasFeature=decoded.events.some(e=>e.type==='freeSpinTrigger'||e.type==='bonusStart');
+  if(hasFeature||decoded.events.some(e=>e.type==='finalWin'&&e.amount!>=2000))preloadCheerers(world,!hasFeature,reduced);
   for(const e of decoded.events) {
    if(!mounted) return;
    const skip=recovering&&!replay()&&e.index<=cursor;

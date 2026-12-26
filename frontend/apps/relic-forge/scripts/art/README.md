@@ -12,3 +12,5 @@ What is whose:
 pictures are in the git history (`last-petal-rebuild`), and the drawings they came from are still in `art/sources`.
 
 Checked on 24 December 2026 from a fresh checkout: every file it writes is byte for byte the one in `static/art`.
+The Cursed Axe and the characters' winning action were drawn again later that day on another computer, so those files differ in a
+few bytes from a rebuild.

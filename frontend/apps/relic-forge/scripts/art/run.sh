@@ -13,7 +13,7 @@ node renderui.mjs                        # cabinet, corners, reel paper, card fr
 node renderscenes.mjs                    # the six Bonus Buy backdrops
 python3 extract.py                       # characters from the owner's full-size drawings
 python3 busts.py 1116 0                  # portraits on the reels
-python3 busts.py 336 24                  # and their winning action
+python3 busts.py 1008 24                 # and their winning action, drawn large: at its own size the outline has steps
 python3 room.py
 python3 pack.py
 echo "Now start 'pnpm dev' and run: node motion-blur.mjs && python3 motion-blur.py"

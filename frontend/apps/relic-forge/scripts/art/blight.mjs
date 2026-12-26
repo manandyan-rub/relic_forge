@@ -25,31 +25,59 @@ ${G('translate(200 216)', petals + `<circle r="18" fill="#3a0a34"/><circle r="12
 	return svg(body, { size, under: glow(198, 220, 200, 190, hot, w ? 0.28 : 0.35 + 0.4 * p), over: `<g opacity="${n(p * 0.55)}" filter="url(#soft)" style="mix-blend-mode:screen"><circle cx="200" cy="${n(216 + lift)}" r="70" fill="${hot}"/></g>` + chips, rim: RIM, seed: 21, fit: 0.93 });
 }
 
-/* ---------------- Chained flail ---------------- */
-function flail(t, size) {
-	const w = t === null, k = w ? 0 : t, a = w ? 0 : 20 * sin(k);
-	const wood = lin([[0, '#c08a5e'], [0.45, '#7d4a2c'], [1, '#371a10']], 0, 0, 1, 0);
-	const v = (s, r) => `${s}@${r}`;
-	const handle = G('rotate(-24 236 60)', `
-${F('M218 62H254L262 336C262 352 214 352 214 336Z', { fill: wood, vol: v('m', -24), lines: ['M230 110C226 150 236 190 230 236', 'M244 104C250 146 242 190 248 226'], shade: ['M244 56L250 350H272V56Z'] })}
-${[232, 254, 276, 298].map((y) => F(`M211 ${y}L265 ${y - 9}L265 ${y + 8}L211 ${y + 17}Z`, { fill: lin([[0, '#a9546c'], [1, '#4a1730']]), ink: 4, vol: '' })).join('')}
-${F('M208 324H268C274 324 276 330 274 336L268 356C262 368 214 368 208 356L202 336C200 330 202 324 208 324Z', { fill: copper(), vol: v('s', -24) })}
-${F('M210 44H262C270 44 272 50 270 56L264 92C256 100 216 100 208 92L202 56C200 50 202 44 210 44Z', { fill: iron(), vol: v('s', -24), lines: ['M206 72C224 80 248 80 266 72'] })}
-${[[218, 60], [254, 60], [236, 64]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#f3e3f0" stroke="${D}" stroke-width="2.6"/>`).join('')}
-${F('M218 48C214 26 224 14 236 14C248 14 258 26 254 48Z', { fill: iron(), vol: v('s', -24) })}`);
-	const px = 226, py = 34, L = 5; // chain hangs from the cap
-	let chain = '';
-	for (let i = 0; i < L; i++) { const y = 20 + i * 24, tw = a * 0.35 * (i / L); chain += G(`translate(${n(Math.sin((-tw * Math.PI) / 180) * y)} 0)`, i % 2 ? T(`M0 ${y - 8}V${y + 14}`, 8, '#8f8799', '#f0eaf6', '#0008', 4.6) : `<ellipse cx="0" cy="${y + 2}" rx="11" ry="16" fill="none" stroke="${D}" stroke-width="16.5"/><ellipse cx="0" cy="${y + 2}" rx="11" ry="16" fill="none" stroke="#8f8799" stroke-width="7.5"/><path d="M-11 ${y - 2}A11 16 0 0 1 0 ${y - 14}" fill="none" stroke="#f0eaf6" stroke-width="3" stroke-linecap="round"/>`); }
-	const by = 216, R = 74;
-	let back = '', front = '';
-	for (let i = 0; i < 10; i++) { const ang = i * 36 + 18; back += G(`rotate(${ang} 0 ${by})`, F(`M-15 ${by - R + 12}L0 ${by - R - 44}L15 ${by - R + 12}Z`, { fill: lin([[0, '#ffffff'], [0.5, '#a79fb2'], [1, '#4a4354']]), ink: 6.5, vol: '', shade: [`M0 ${by - R - 48}L18 ${by - R + 14}H0Z`] })); }
-	for (const [x, y, s] of [[-30, -20, 1], [22, -36, 0.9], [36, 18, 1], [-8, 24, 1.1], [-44, 26, 0.8]]) front += G(`translate(${x} ${by + y}) scale(${s})`, F('M-15 10L-4 -20C0 -26 6 -26 9 -20L18 8C10 18 -8 18 -15 10Z', { fill: lin([[0, '#ffffff'], [0.4, '#b3abbf'], [1, '#4a4354']]), ink: 5, vol: '', shade: ['M4 -24L20 10L6 18Z'] }));
-	const ball = back + F(ell(0, by, R, R), { fill: rad([[0, '#d8cfe2'], [0.3, '#8b8098'], [0.7, '#42384e'], [1, '#1d1526']], 0.34, 0.3, 0.86), vol: '', ink: 8, shade: [`M-60 ${by + 40}C-20 ${by + 66} 50 ${by + 50} 70 ${by - 20}L90 ${by + 90}H-90Z`] }) + front + `<ellipse cx="-32" cy="${by - 40}" rx="14" ry="8" fill="#fff" opacity=".8" transform="rotate(-38 -32 ${by - 40})"/>`;
-	const swing = G(`translate(${px} ${py}) rotate(${n(22 + a)})`, chain + ball);
-	const trail = w ? '' : `<g opacity="${n(Math.abs(cos(k)) * 0.5)}" transform="translate(${px} ${py}) rotate(${n(22 + a - 11 * Math.sign(cos(k)))})" filter="url(#soft)" style="mix-blend-mode:screen"><circle cx="0" cy="${by}" r="${R}" fill="${ember}"/></g>`;
-	const body = handle + swing;
-	const sp = w ? '' : [[60, 300, 0.24], [250, 330, 0.74], [150, 370, 0.5]].map(([x, y, c]) => glint(x, y, 36 * bump(k, c, 0.12), bump(k, c, 0.12), '#ffd29a')).join('');
-	return svg(G('translate(0 14)', body), { size, under: trail, over: sp, rim: RIM, seed: 23, fit: 0.9 });
+/* ---------------- Cursed axe ---------------- */
+function axe(t, size) {
+	const w = t === null, k = w ? 0 : t;
+	const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
+	// winds up, chops once, settles
+	const swing = w ? 0 : k < 0.36 ? -27 * ease(k / 0.36) : k < 0.47 ? -27 + 50 * Math.pow((k - 0.36) / 0.11, 1.7) : k < 0.8 ? 23 * (1 - ease((k - 0.47) / 0.33)) : 0;
+	const place = `translate(${n(-37 - swing * (swing < 0 ? 1.5 : 0.6))} 4) rotate(${n(13 + swing)} 200 330)`;
+	const p = w ? 0.85 : 0.6 + 0.4 * bump(k, 0.44, 0.34);
+	const r = 13 + swing, V = (s) => `${s}@${Math.round(r)}`;
+	const wood = lin([[0, '#c98d5c'], [0.4, '#84502f'], [1, '#33170e']], 0, 0, 1, 0);
+	const crack = (d, wd) => line(d, wd + 6, '#3a0a34') + line(d, wd + 1.5, hot, n(p)) + `<g opacity="${n(p)}">${line(d, wd * 0.4, '#fff0fb')}</g>`;
+	const blade = (m) => {
+		const X = (dx) => n(200 + m * dx);
+		const edge = `C${X(150)} 74 ${X(170)} 104 ${X(173)} 128L${X(161)} 137L${X(175)} 146C${X(177)} 172 ${X(170)} 200 ${X(158)} 222L${X(147)} 220L${X(151)} 234C${X(140)} 254 ${X(124)} 272 ${X(102)} 290`;
+		const inner = `C${X(124)} 226 ${X(140)} 192 ${X(140)} 156C${X(140)} 118 ${X(124)} 84 ${X(98)} 54`;
+		const steel = m < 0 ? lin([[0, '#a79db5'], [0.4, '#776c86'], [1, '#3a3147']], 0.2, 0, 0.8, 1) : lin([[0, '#8d829c'], [0.4, '#5a5069'], [1, '#231b2f']], 0.1, 0, 0.9, 1);
+		const bright = m < 0 ? lin([[0, '#ffffff'], [0.45, '#e2dbea'], [1, '#9a90a8']], 0, 0, 0.6, 1) : lin([[0, '#fbf8ff'], [0.45, '#bdb4c9'], [1, '#6d6379']], 0, 0, 0.6, 1);
+		const lit = rad([[0, hot, 0.75], [0.5, hot, 0.32], [1, hot, 0]], 0.5, 0.5, 0.5);
+		return F(`M${X(16)} 108C${X(50)} 106 ${X(86)} 84 ${X(102)} 22${edge}C${X(90)} 232 ${X(52)} 206 ${X(16)} 204Z`, {
+			fill: steel, vol: V('m'), ink: 8,
+			extra: `<defs>${bright[1]}${lit[1]}</defs>
+<path d="M${X(16)} 108C${X(50)} 106 ${X(86)} 84 ${X(102)} 22L${X(98)} 54C${X(84)} 96 ${X(56)} 122 ${X(16)} 128Z" fill="#fff" opacity="${m < 0 ? 0.3 : 0.18}"/>
+<path d="M${X(16)} 204C${X(52)} 206 ${X(90)} 232 ${X(102)} 290L${X(98)} 258C${X(84)} 216 ${X(56)} 190 ${X(16)} 184Z" fill="#12061a" opacity=".5"/>
+<path d="M${X(102)} 22${edge}L${X(98)} 258${inner}Z" fill="url(#${bright[0]})"/>
+<path d="M${X(98)} 258${inner}" fill="none" stroke="${D}" stroke-width="3.4" opacity=".75"/>
+${[['M20 128L58 118L74 150L44 164L20 150Z', '#fff', 0.1], ['M58 118L92 78L112 112L74 150Z', '#fff', 0.15], ['M74 150L112 112L134 152L104 176Z', '#000', 0.1], ['M44 164L74 150L104 176L78 200L40 188Z', '#000', 0.16], ['M104 176L134 152L124 206L98 240L78 200Z', '#fff', 0.07]].map(([d, c, o]) => `<path d="${d.replace(/([ML])(\d+)/g, (_, a, b) => a + X(Number(b)))}" fill="${c}" opacity="${o}"/>`).join('')}
+<circle cx="200" cy="156" r="104" fill="url(#${lit[0]})" opacity="${n(p)}"/>
+<path d="M${X(92)} 246C${X(114)} 220 ${X(129)} 190 ${X(129)} 156C${X(129)} 122 ${X(114)} 92 ${X(92)} 66" fill="none" stroke="#fff" stroke-width="2.6" opacity=".35"/>
+${[[150, 92, 142, 100], [160, 116, 150, 122], [163, 172, 150, 170], [156, 196, 146, 190], [132, 250, 126, 240], [128, 58, 122, 68]].map(([a, b, c, d]) => `<path d="M${X(a)} ${b}L${X(c)} ${d}" stroke="${D}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>`).join('')}
+<path d="M${X(112)} 44C${X(142)} 78 ${X(158)} 108 ${X(162)} 126" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity="${m < 0 ? 0.95 : 0.7}"/>
+<path d="M${X(66)} 118C${X(80)} 128 ${X(74)} 142 ${X(88)} 150M${X(60)} 196C${X(74)} 190 ${X(80)} 200 ${X(94)} 204" fill="none" stroke="${D}" stroke-width="3" stroke-linecap="round" opacity=".55"/>`,
+			shade: m > 0 ? [`M${X(60)} 200C${X(90)} 190 ${X(120)} 170 ${X(140)} 120L${X(180)} 120V300H${X(60)}Z`] : [],
+		}) + crack(`M${X(34)} 142L${X(52)} 136L${X(62)} 146L${X(84)} 136L${X(100)} 142`, 3.8) + crack(`M${X(34)} 172L${X(54)} 178L${X(66)} 170L${X(86)} 182`, 3.8) + crack(`M${X(62)} 146L${X(72)} 158`, 2.6);
+	};
+	const petals = [0, 72, 144, 216, 288].map((a) => G(`rotate(${a})`, `<path d="M0 -10C-29 -26 -28 -64 0 -82C28 -64 29 -26 0 -10Z" fill="#3a0a34" stroke="#3a0a34" stroke-width="22" stroke-linejoin="round"/><path d="M0 -10C-29 -26 -28 -64 0 -82C28 -64 29 -26 0 -10Z" fill="${hot}" fill-opacity="${n(0.5 + 0.4 * p)}" stroke="#ff9bdd" stroke-width="7" stroke-linejoin="round"/><path d="M0 -24V-60" stroke="#fff0fb" stroke-width="6" stroke-linecap="round" opacity="${n(p)}"/>`)).join('');
+	const body = G(place, `
+${F('M184 96C188 66 194 36 200 6C206 36 212 66 216 96Z', { fill: lin([[0, '#ffffff'], [0.45, '#b9b1c4'], [1, '#4a4354']], 0, 0, 1, 0.2), ink: 7, vol: '', shade: ['M200 0L224 100H200Z'] })}
+${F('M184 80H216L218 352H182Z', { fill: wood, vol: V('m'), ink: 7.5, shade: ['M206 80H226V352H208Z'], lines: ['M192 228C189 262 194 300 190 338', 'M203 236C207 270 201 306 205 340'] })}
+${blade(1)}${blade(-1)}
+${F('M176 92H224C230 92 233 96 232 102L228 208C228 214 224 218 218 218H182C176 218 172 214 172 208L168 102C167 96 170 92 176 92Z', { fill: iron(1, 0.6), vol: V('s'), ink: 7, shade: ['M208 92H236V218H214Z'] })}
+${[[182, 106], [218, 106], [184, 204], [216, 204]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#f3e3f0" stroke="${D}" stroke-width="2.8"/>`).join('')}
+${F(ell(200, 156, 37, 37), { fill: copper(), vol: V('s'), ink: 7 })}
+<circle cx="200" cy="156" r="29" fill="#2a0a2c"/><circle cx="200" cy="156" r="29" fill="none" stroke="${D}" stroke-width="3.5"/>
+${G('translate(200 158) scale(.33)', petals + `<circle r="19" fill="#3a0a34"/><circle r="14" fill="#fff0fb"/>`)}
+${F('M214 300C232 300 240 316 262 314C256 324 264 334 258 346C246 334 232 336 212 326Z', { fill: lin([[0, '#a04a64'], [1, '#3d1228']]), ink: 4.6, vol: 's', lines: ['M222 312C234 318 242 324 252 326'] })}
+${[250, 270, 290, 310].map((y) => F(`M178 ${y}L222 ${y - 8}L222 ${y + 8}L178 ${y + 16}Z`, { fill: lin([[0, '#b85a74'], [1, '#4a1730']]), ink: 4.4, vol: '' })).join('')}
+${F('M174 334H226C232 334 235 339 233 345L226 366C218 378 182 378 174 366L167 345C165 339 168 334 174 334Z', { fill: copper(), vol: V('s'), ink: 6.5 })}
+${F(ell(200, 352, 8, 8), { fill: lin([[0, '#ff9bdd'], [1, '#a01a78']]), vol: '', ink: 3.4 })}`);
+	const slash = w ? 0 : bump(k, 0.47, 0.13);
+	const trail = slash > 0.03 ? `<g opacity="${n(slash)}" style="mix-blend-mode:screen"><path d="M64 96C130 0 300 -12 372 118C306 40 160 34 64 96Z" fill="#ffd3f1" filter="url(#soft2)"/><path d="M52 112C120 -10 316 -24 392 136C320 34 150 26 52 112Z" fill="${hot}" opacity=".55" filter="url(#soft)"/></g>` : '';
+	const halo = `<g transform="${place}" opacity="${n(0.4 * p)}" filter="url(#soft)" style="mix-blend-mode:screen"><circle cx="200" cy="156" r="44" fill="${hot}"/></g>`;
+	const spark = w ? glint(52, 88, 27, 0.95) : glint(52, 88, 30 * bump(k, 0.12, 0.12), bump(k, 0.12, 0.12)) + glint(330, 96, 44 * bump(k, 0.56, 0.12), bump(k, 0.56, 0.12));
+	return svg(body, { size, under: glow(196, 160, 205, 180, hot, w ? 0.26 : 0.22 + 0.45 * slash), over: halo + trail + spark, rim: RIM, seed: 31, fit: 0.9 });
 }
 
 /* ---------------- Belt pouch ---------------- */
@@ -114,4 +142,4 @@ ${F('M172 358H230C236 358 238 364 236 370L230 386C224 396 178 396 172 386L166 37
 	const over = hit > 0.03 ? `<g opacity="${n(hit)}">${[...Array(10)].map((_, i) => { const an = (i / 10) * TAU, q = 40 + 230 * (k - 0.38); return `<path d="M${n(312 + Math.cos(an) * q)} ${n(118 + Math.sin(an) * q)}l7 -4l3 9l-9 4Z" fill="${i % 2 ? hot : '#ffd29a'}" stroke="${D}" stroke-width="2"/>`; }).join('')}<path d="${star4(312, 118, 66, 0.2)}" fill="#fff" style="mix-blend-mode:screen"/></g>` : '';
 	return svg(body, { size, over, under: hit > 0.03 ? glow(312, 118, 130, 130, ember, 0.85 * hit) : '', rim: RIM, seed: 29, fit: 0.9 });
 }
-export const props = { 'blight-flower': stone, 'blight-lantern': flail, 'blight-key': pouch, 'blight-book': shears, 'blight-mushroom': club };
+export const props = { 'blight-flower': stone, 'blight-lantern': axe, 'blight-key': pouch, 'blight-book': shears, 'blight-mushroom': club };

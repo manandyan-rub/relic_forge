@@ -7,6 +7,8 @@ export interface SheetMeta {
 	frameMs: number;
 	/** Play the frames there and back: a swing between two still poses. */
 	pingpong?: boolean;
+	/** A sheet cut to the figure: the part of the full frame it covers (left, top, width, height as shares). */
+	box?: number[];
 }
 
 export interface SheetLoopOptions {
@@ -102,6 +104,18 @@ function loadFrames(cacheKey: string, url: string, meta: SheetMeta): Promise<Fra
 /** Download and cut a sheet ahead of time. */
 export function preloadSheet(cacheKey: string, url: string, meta: SheetMeta) {
 	void loadFrames(cacheKey, url, meta).catch(() => {});
+}
+
+/** The same for a sheet that is sure to be shown: it counts as playing, so the budget cannot drop it, until released. */
+export function holdSheet(cacheKey: string, url: string, meta: SheetMeta): () => void {
+	playing.set(cacheKey, (playing.get(cacheKey) ?? 0) + 1);
+	preloadSheet(cacheKey, url, meta);
+	let held = true;
+	return () => {
+		if (!held) return;
+		held = false;
+		playing.set(cacheKey, Math.max(0, (playing.get(cacheKey) ?? 1) - 1));
+	};
 }
 
 const HD = '-hd';

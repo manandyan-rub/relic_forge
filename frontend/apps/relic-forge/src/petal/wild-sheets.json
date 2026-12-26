@@ -23,6 +23,20 @@
     "frameW": 216,
     "rows": 7
   },
+  "blight-brute-xl": {
+    "box": [
+      0.0963,
+      0.1601,
+      0.80741,
+      0.77165
+    ],
+    "cols": 8,
+    "count": 56,
+    "frameH": 882,
+    "frameMs": 50,
+    "frameW": 654,
+    "rows": 7
+  },
   "blight-keeper": {
     "cols": 10,
     "count": 80,
@@ -69,6 +83,20 @@
     "frameH": 305,
     "frameMs": 50,
     "frameW": 216,
+    "rows": 7
+  },
+  "blight-skull-xl": {
+    "box": [
+      0.1679,
+      0.20035,
+      0.66543,
+      0.73141
+    ],
+    "cols": 8,
+    "count": 56,
+    "frameH": 836,
+    "frameMs": 50,
+    "frameW": 539,
     "rows": 7
   },
   "blight-stage-keeper": {
@@ -122,6 +150,20 @@
     "frameW": 216,
     "rows": 8
   },
+  "bloom-gnome-xl": {
+    "box": [
+      0.14938,
+      0.25284,
+      0.70494,
+      0.68066
+    ],
+    "cols": 10,
+    "count": 80,
+    "frameH": 778,
+    "frameMs": 50,
+    "frameW": 571,
+    "rows": 8
+  },
   "bloom-grandma": {
     "cols": 8,
     "count": 48,
@@ -144,6 +186,20 @@
     "frameH": 305,
     "frameMs": 50,
     "frameW": 216,
+    "rows": 6
+  },
+  "bloom-grandma-xl": {
+    "box": [
+      0.18889,
+      0.17148,
+      0.74815,
+      0.76203
+    ],
+    "cols": 8,
+    "count": 48,
+    "frameH": 871,
+    "frameMs": 50,
+    "frameW": 606,
     "rows": 6
   },
   "bloom-stage-bro": {

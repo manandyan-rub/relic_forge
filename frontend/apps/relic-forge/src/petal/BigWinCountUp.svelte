@@ -2,6 +2,7 @@
 	import { tr, t, locale } from './i18n';
 	import { roomArt } from './room';
 	import BonusFigure from './BonusFigure.svelte';
+	import { cheerers } from './figures';
 	import { stateBet } from 'state-shared';
 	import { currencyStep } from '../game/currency';
 	import { onMount } from 'svelte';
@@ -79,10 +80,6 @@
 		window.addEventListener('resize', fit);
 		return { destroy: () => window.removeEventListener('resize', fit) };
 	}
-	/** Two of the world's characters cheer from behind the plate. */
-	const heroes = $derived<{ name: string; crop: [number, number] }[]>(world === 'BLOOM'
-		? [{ name: 'bloom-grandma', crop: [0.16, 0.5] }, { name: 'bloom-gnome', crop: [0.255, 0.5] }]
-		: [{ name: 'blight-skull', crop: [0.195, 0.5] }, { name: 'blight-brute', crop: [0.165, 0.5] }]);
 
 	type FxParticle = {
 		kind: 'coin' | 'petal' | 'spark' | 'ring';
@@ -487,7 +484,7 @@
 		{#if kicker}<p class="count-kicker">{kicker}</p>{/if}
 		{#key heading}<h2 id={`${id}-heading`} data-text={heading} class:long={longTitle} style:--title-characters={titleCharacters} use:fitTitle><span>{heading}</span></h2>{/key}
 		<div class="count-stage">
-			{#each heroes as hero, i (hero.name)}<span class="count-hero" class:right={i === 1} aria-hidden="true"><BonusFigure {...hero} {reduced} phase={i * 700} /></span>{/each}
+			{#each cheerers[world] as hero, i (hero.name)}<span class="count-hero" class:right={i === 1} aria-hidden="true"><BonusFigure {...hero} {reduced} large /></span>{/each}
 			<div class="count-plate">
 				<div class="count-amount" dir="ltr" style={`--amount-characters:${Math.max(6, target.length)}`} aria-hidden="true">
 					<strong class="count-target">{target}</strong>

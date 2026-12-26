@@ -7,11 +7,11 @@ const PARTS = ['cabinet', 'corner', 'reels', 'tile-frame', 'spin', 'stop', 'knob
 const symbols = Object.keys(rules.paytable);
 
 export const frameUrl = (world: World, part: string) => `./art/frame/${world.toLowerCase()}-${part}.webp?v=1`;
-export const blurUrl = (world: World, symbol: string) => `./art/blur/${world.toLowerCase()}-${symbol}.webp?v=1`;
-export const winSheetUrl = (world: World, symbol: string) => `./art/win/${world.toLowerCase()}-${symbol}.webp?v=1`;
+export const blurUrl = (world: World, symbol: string) => `./art/blur/${world.toLowerCase()}-${symbol}.webp?v=2`;
+export const winSheetUrl = (world: World, symbol: string) => `./art/win/${world.toLowerCase()}-${symbol}.webp?v=2`;
 
 /** The companion beside the reels, in the sizes this screen can use. */
-const companion = (world: World) => (innerWidth < 700 ? ['-sm'] : ['', '-hd']).map((size) => `./art/wild/${world === 'BLOOM' ? 'bloom-stage-bro' : 'blight-stage-keeper'}${size}-still.webp?v=29`);
+const companion = (world: World) => (innerWidth < 700 ? ['-sm'] : ['', '-hd']).map((size) => `./art/wild/${world === 'BLOOM' ? 'bloom-stage-bro' : 'blight-stage-keeper'}${size}-still.webp?v=31`);
 
 /** Everything the first screen and the first spin of a world show: about 1 MB. */
 export const firstScreen = (world: World) => [

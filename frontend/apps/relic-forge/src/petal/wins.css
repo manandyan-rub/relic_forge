@@ -169,7 +169,10 @@
 	display: flex;
 	align-items: flex-end;
 	justify-content: center;
+	/* A wide figure ends under the painted frame, never in the thin strip outside it. */
+	clip-path: inset(-50% -2px);
 }
+:is(.portrait, .mini) .char-wild-stage { clip-path: inset(-50% -4px); }
 /* A pool of light on the ground under the character. */
 .char-wild-stage::after {
 	content: '';

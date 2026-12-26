@@ -19,7 +19,7 @@ for w in('bloom','blight'):
     for n in HIGH:
         im=Image.open(f'busts/{w}-{n}.png').convert('RGBA'); im=im.resize((558,round(558*im.height/im.width)),Image.LANCZOS)
         save(im,f"{w}-{'keeper-symbol' if n=='keeper' else n}.webp",90)
-        s,m=sheet([Image.open(f'busts/{w}-{n}-{i:02d}.png').convert('RGBA') for i in range(24)]); save(s,f'win/{w}-{n}.webp',80); meta[f'{w}-{n}']=m
+        s,m=sheet([Image.open(f'busts/{w}-{n}-{i:02d}.png').convert('RGBA').resize((336,238),Image.LANCZOS) for i in range(24)]); save(s,f'win/{w}-{n}.webp',80); meta[f'{w}-{n}']=m
     U='ui/'
     save(Image.open(U+f'{w}-tile-frame.png').convert('RGBA'),f'frame/{w}-tile-frame.webp',92)
     save(Image.open(U+f'{w}-cabinet.png').convert('RGBA'),f'frame/{w}-cabinet.webp',92)
